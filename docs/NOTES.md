@@ -14,6 +14,11 @@
 - **Remove destination + rename for atomic replacement:** rejected; it breaks atomicity. Use `os.Rename` on POSIX and `MoveFileExW(MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)` on Windows.
 - **Put all settings in `config.yaml`:** rejected; secrets remain in `config_dir/.env`, other knobs in `config.yaml`, `GSBWIFI_*` overrides win.
 - **CAPTCHA automation:** rejected; detect `captcha_required`, back off, never solve/forward CAPTCHA or OTP.
+- **OS service / autostart (2026-12-09, Mefamex):** rejected for good. The app works only while it is open; no systemd/launchd/Task Scheduler units, no restart service. Double click = foreground `run`.
+- **Removing the no-args + non-TTY guard so every no-args start runs:** rejected; it mixes up raw-binary GUI starts, pipes and CI. Launchers (or an OS shortcut) should call `run` explicitly instead (open question Q-1 in `docs/ASK.md`).
+- **PID file as the single-run lock:** replaced on 2026-12-09 (#5); a reused PID after a crash or power loss blocked `run`. The OS lock (`flock` / `LockFileEx` on offset `0x7FFFFFF0`) is the only truth; the PID inside `run.lock` is informational.
+- **Deleting `run.lock` in `Release`:** rejected; after unlock + close, a process that already opened the old inode and one that creates a new file can both hold "the" lock. The file is truncated and kept.
+- **`golang.org/x/term@latest`:** not bumped on 2026-12-09; it requires Go 1.26. Only `x/sys` was raised (v0.44.0, needs Go 1.25).
 
 ## Verified Constraints and Thresholds
 
@@ -37,3 +42,19 @@
 - `internal/portal.ReasonOf` returns fixed reason labels only (DNS, connection refused/reset/unreachable, timeout, TLS, HTTP 4xx/5xx, invalid credentials, CAPTCHA/OTP, cross-host redirect, invalid redirect, etc.); raw error strings are inspected locally but never returned as log detail. `HTTPStatusOf` extracts numeric status only. `CodeOf` remains canonical `last_error`.
 - `logx.AnalyzeFile` reads a supplied log or `gsbwifi-alive.log` + rotated siblings; `logx.Analyze` is tolerant of non-slog lines; `logx.Sanitize` scrubs checksum-valid T.C. Kimlik No + obvious `password/sifre/secret/token/authorization/cookie/jsessionid/sessionid/api_key/private_key` key-value forms + `GSBWIFI_SIFRE` + `GSBWIFI_TC_KIMLIK`. `logx.RenderAnalysis` + `cmdLogsInspect` expose human + JSON + filters; `logs --export` remains stricter sanitized support bundle path.
 - `docs/LOGGING.md` is the canonical diagnostic guide. If a friend sends raw logs, inspect `logs inspect --file`; ask for `logs inspect` / `logs inspect --json` or `logs --export --redact-level strict` when secrets/PII are suspected; never ask for `.env`.
+
+## GSBWIFI portal facts (live, 2026-12-09)
+
+- **Two different logouts.** `GET /logout` is Spring Security web logout: 302 to `/cikisSon.html?logout=1`, the page says "Logout Successful", but the **internet session stays**. The portal button "Oturumu Sonlandır" / "End Session" ends the internet session: a PrimeFaces AJAX POST of form `servisUpdateForm` to `/index.html` with source `servisUpdateForm:j_idt127`, `javax.faces.partial.ajax=true`, `javax.faces.partial.execute=@all` (PrimeFaces 6 default when no `process`), the page's `javax.faces.ViewState` and header `Faces-Request: partial/ajax`. It needs the `JSESSIONID` web session, so a cookie jar is required. Verified by clicking the button in a real browser; the Go implementation is not yet tested live.
+- **`generate_204` is not trustworthy on GSBWIFI.** After End Session, `connectivitycheck.gstatic.com/generate_204` still answered 204 while arbitrary sites failed. A logout or connectivity check must also test the portal root (`/` redirects to `/login.html` when logged out) or a non-whitelisted URL. Open item in `docs/TODO.md`.
+- **Quota.** The "Kota Bilgileri" tab shows two packages, `Sosyal Media` and `Toplam`, each with `Paket Tipi`, `Toplam Kota (MB)`, `Toplam Kalan Kota (MB)`, `Başlangıç Tarihi`, `Sona Erme Tarihi`, `Kalan Kota Zamanı` (for example `22 gn 2 sa 54 dk 50 sn`). The portal says the data refreshes every 5 minutes. Reading it needs login, `JSESSIONID` and ViewState. Keep MB as numbers, dates and remaining time as raw strings; never output name, location, session/login time or recent activity from that page.
+- **Login response classes.** 401, failure redirects and rejection text (Turkish case folding in `portal/textmatch.go`) are `invalid_credentials` and stop automatic login; an unknown 200 or a 403 is `login_failed` and is retried with backoff (#3, #4).
+- **The older Python implementation** (`python-GSBwifi-alive`) still exists on the developer machine; it does not honor `run.lock`. Two auto-login apps on one machine fight over the portal; run only one.
+
+## Build, release and code rules (2026-12-09)
+
+- **Version:** `-X main.version=vX.Y.Z` wins; without it `debug.ReadBuildInfo` gives the module version for `go install ...@vX.Y.Z`; otherwise `dev`. `make`, `scripts/build.sh` and GoReleaser all inject a `v`-prefixed version. `plugin.yaml` `version` must equal the newest released version heading in `CHANGELOG.md` (test enforced).
+- **Go:** module minimum `go 1.25.0`; `govulncheck` runs on stable Go because release binaries are built with it (Go 1.25 stdlib findings are not in shipped binaries).
+- **CI:** test matrix ubuntu/windows/macos; separate job runs `govulncheck` and `staticcheck` for `GOOS=linux|windows|darwin`. Tests must isolate `HOME`, `APPDATA`, `LOCALAPPDATA`, `USERPROFILE` and use `filepath`, never hard-coded `/`.
+- **File size:** no non-test Go file over 250 lines (`cmd/gsbwifi-alive/modular_test.go`). Split by concern in the same package; a split is a pure move (compare sorted non-import lines before and after).
+- **Update check:** notify only, never download or replace the binary; at most one GitHub request per 24 h, cached in the state dir; silent on network errors or portal pages; opt out with `update_check: false` / `GSBWIFI_UPDATE_CHECK=false`.

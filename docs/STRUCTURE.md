@@ -15,12 +15,14 @@
     - gsbwifi-alive/     # Thin `main.go`; `version`; calls `internal/cli.Main`
 - internal/              # Private application packages
     - cli/               # CLI dispatch, run/once/check/status/logout/logs/paths, settings, dotenv, logging, usage
-    - config/            # Config loading, validation, env, platform paths
+    - config/            # Config loading, config.yaml, validation, env, .env parser, platform paths
     - daemon/            # Keep-alive loop, backoff, runtime state
+    - fsutil/            # Atomic file write/replace (POSIX rename, Windows MoveFileExW)
     - logx/              # Structured slog, masking, rotation, KVKK export
     - netinfo/           # Optional SSID adapters
-    - plugin/            # NerveDispatch/wifiSentinel JSON schemas + status
+    - plugin/            # NerveDispatch/wifiSentinel JSON schemas + status + run.lock (OS file lock)
     - portal/            # Hardened captive-portal HTTP client
+    - update/            # GitHub Releases check (notify only), semver compare
 - launchers/             # Double-click launcher templates
     - windows/           # `.cmd`
     - darwin/            # `.command`
@@ -49,21 +51,26 @@
 - `internal/cli/config_show.go` # `show`, masked status + validation + next steps.
 - `internal/cli/config_init.go` # `init`, generated `config.yaml`, `--force`.
 - `internal/cli/config_path.go` # `path`.
-- `internal/cli/dotenv.go` # safe `.env` upsert, quoting, `0600`, atomic rename.
-- `internal/cli/file_rename_other.go` # POSIX atomic rename replace.
-- `internal/cli/file_rename_windows.go` # Windows `MoveFileExW` replace.
+- `internal/config/dotenv.go` # the only `.env` parser/writer: `ParseDotEnv`, `UpsertDotEnv`, quoting.
+- `internal/config/config_file.go` # `config.yaml` reading; `internal/config/validate.go` # `Validate`, `Secrets`, placeholders.
+- `internal/fsutil/atomic.go` # atomic write; `rename_other.go` / `rename_windows.go` replace.
+- `internal/cli/update.go` # `update`, `--json`; `internal/cli/update_notify.go` # background notice in `run`.
+- `internal/update/check.go` # GitHub Releases request, 24 h cache; `semver.go` # `Newer`.
 - `internal/cli/pause.go` # no-args pause + conditions.
 - `internal/cli/pause_windows.go` # Windows `GetConsoleProcessList`.
 - `internal/cli/pause_other.go` # non-Windows no-op.
 - `internal/cli/interactive.go` # no-args + missing-credentials guidance + terminal checks.
-- `internal/cli/usage.go` # root help.
+- `internal/cli/usage.go` # root help; `internal/cli/usage_commands.go` # per-command help table.
 - `internal/logx/logger.go` # `slog` setup, levels, masking integration, output/file logging.
 - `internal/logx/secret.go` # `Secret`, T.C. Kimlik masking, sensitive attr redaction.
 - `internal/logx/rotate.go` # `5 MB × 5` rotation.
-- `internal/logx/export.go` # `logs --export`, strict/standard anonymization.
-- `internal/logx/analyze.go` # `logs inspect`, log parsing, problem localization, recommendations, safe scrub.
+- `internal/logx/export.go` # `logs --export` flow; `redact.go` # strict/standard anonymization; `export_zip.go` # zip writer.
+- `internal/logx/analyze.go` # `logs inspect` entry (`Analyze`, `AnalyzeFile`); `analyze_{types,parse,findings,recommend,render,sanitize}.go` # parsing, problem localization, recommendations, output, safe scrub.
 - `docs/LOGGING.md` # log schema, phases, error/reason map, diagnostic + safe sharing guide.
 - `internal/plugin/status.go` # canonical status JSON.
+- `internal/plugin/lock.go` # single-run lock; `flock_unix.go`, `flock_windows.go`, `flock_other.go`.
+- `internal/portal/{client,check,login,logout,errors,reason,textmatch}.go` # HTTP client, connectivity check, login, web logout, error codes, safe reasons, Turkish text matching.
+- `cmd/gsbwifi-alive/modular_test.go` # 250-line limit for production Go files.
 - `internal/plugin/paths.go` # canonical paths JSON.
 - `plugin.yaml` # NerveDispatch plugin manifest.
 - `scripts/build.sh` # cross-compile `CGO_ENABLED=0`, launchers, archives, checksums.

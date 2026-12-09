@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **`update` command :** `gsbwifi-alive update` (and `--json`) checks GitHub Releases for a newer version. It only reports, it never downloads. At most one request per 24 hours (cached in the state dir); network errors and captive-portal pages are ignored silently. While `run` is active it checks 2 minutes after start and then every 6 hours, printing one notice per new version. Disable with `update_check: false` or `GSBWIFI_UPDATE_CHECK=false` (also in `plugin.yaml`).
+- **`login_failed` error code :** an unrecognized 200 response or a 403 after login is now `login_failed` (reason `unrecognized_login_response`) instead of `invalid_credentials`, so automatic login is not stopped for a response that is not a real password rejection (#3, #4).
+
+### Changed
+
+- **Captive-portal check :** a 204 from the test URL means connected; a 200 with an empty body or from a non-`generate_204` URL also counts as connected, anything else on 200 is `portal_login_needed` (#3, #4).
+- **Credentials as `logx.Secret` :** `TCKimlik` and `Sifre` print `***` when formatted or logged; `.Reveal()` is used only for login, validation and masking (G-4).
+- **One `.env` parser :** `internal/config/dotenv.go` (`ParseDotEnv`, `UpsertDotEnv`) replaces the second parser in `internal/cli` (M-5).
+- **Smaller files :** `logx/analyze.go`, `portal/portal.go`, `logx/export.go`, `config/config.go` and `cli/usage.go` split by concern with no code changes; a test now fails on any non-test Go file over 250 lines (M-6..M-9, M-12).
+- **Version :** builds without `-ldflags` (`go install ...@vX.Y.Z`) report the module version instead of `dev`; GoReleaser injects `v`-prefixed versions; a test keeps `plugin.yaml` in step with the newest CHANGELOG release (X-6).
+- **Minimum Go 1.25 :** required by `golang.org/x/sys` v0.44.0.
+
+### Fixed
+
+- **Stale `run.lock` after a crash (#5) :** the single-run lock is now an OS file lock (`flock` / `LockFileEx`), so a leftover file with a reused PID no longer blocks `run`; the error message shows the lock path. Release keeps the file instead of deleting it, which closes an inode race where two processes could both hold the lock.
+- **`settings set` kept backslashes (#1)** and **commands after legacy flags are rejected (#2)** (community PRs).
+
+### Security
+
+- **GO-2026-5024 (#6) :** `golang.org/x/sys` bumped from v0.30.0 to v0.44.0.
+
+### CI
+
+- Tests portable on Windows and macOS (isolated `APPDATA`/`LOCALAPPDATA`/`USERPROFILE`, path separators).
+- `govulncheck` (stable Go) and `staticcheck` jobs for linux, windows and darwin.
+
 ## 2026-12-09 | v0.1.2 | Safer login, honest status, double-click setup
 
 ### Security
