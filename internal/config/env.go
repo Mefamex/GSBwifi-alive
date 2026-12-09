@@ -1,7 +1,6 @@
 package config
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -25,43 +24,7 @@ func readDotEnv(path string) (map[string]string, error) {
 		}
 		return nil, fmt.Errorf("read env file %s: %w", path, err)
 	}
-	data = bytes.TrimPrefix(data, []byte{0xEF, 0xBB, 0xBF})
-
-	values := make(map[string]string)
-	for _, rawLine := range strings.Split(string(data), "\n") {
-		line := strings.TrimSpace(strings.TrimSuffix(rawLine, "\r"))
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		line = strings.TrimPrefix(line, "export ")
-		key, value, ok := strings.Cut(line, "=")
-		if !ok {
-			continue
-		}
-		key = strings.TrimSpace(key)
-		if key == "" {
-			continue
-		}
-		values[key] = parseDotEnvValue(strings.TrimSpace(value))
-	}
-	return values, nil
-}
-
-func parseDotEnvValue(value string) string {
-	if len(value) >= 2 {
-		switch {
-		case strings.HasPrefix(value, `"`) && strings.HasSuffix(value, `"`):
-			unquoted := value[1 : len(value)-1]
-			replacer := strings.NewReplacer(`\n`, "\n", `\r`, "\r", `\t`, "\t", `\"`, `"`, `\\`, `\`)
-			return replacer.Replace(unquoted)
-		case strings.HasPrefix(value, "'") && strings.HasSuffix(value, "'"):
-			return value[1 : len(value)-1]
-		}
-	}
-	if idx := strings.Index(value, " #"); idx >= 0 {
-		value = value[:idx]
-	}
-	return strings.TrimSpace(value)
+	return ParseDotEnv(string(data)), nil
 }
 
 func environMap(environ []string) map[string]string {

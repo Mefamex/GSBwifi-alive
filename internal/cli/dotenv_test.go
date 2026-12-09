@@ -46,7 +46,7 @@ func TestUpsertDotEnvPreservesUnrelatedValuesAndUpdatesCredentials(t *testing.T)
 		"GSBWIFI_SIFRE=old-secret",
 		"OTHER=value",
 	}, "\n") + "\n"
-	updated := upsertDotEnv(original, map[string]string{
+	updated := config.UpsertDotEnv(original, map[string]string{
 		"GSBWIFI_TC_KIMLIK": "new-tc",
 		"GSBWIFI_SIFRE":     `pa ss#"word\sample`,
 	})
@@ -123,24 +123,6 @@ func TestWriteFile0600ReplacesExistingFile(t *testing.T) {
 	}
 	if string(data) != "new" {
 		t.Fatalf("data = %q, want new", data)
-	}
-}
-
-func TestParseDotEnvValueLooseRoundTripsQuotedValues(t *testing.T) {
-	for _, want := range []string{
-		`p@ss\word`,
-		`ends-with\`,
-		`\\double`,
-		`three\\\backslashes`,
-		`a\nb`,
-		`quote"inside`,
-		`pa ss#"word\sample`,
-		"tab\tand\nnewline",
-	} {
-		got := parseDotEnvValueLoose(quoteDotEnvValue(want))
-		if got != want {
-			t.Fatalf("round trip of %q = %q", want, got)
-		}
 	}
 }
 

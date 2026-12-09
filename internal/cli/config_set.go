@@ -39,7 +39,7 @@ func setCredentials(args []string, stdin *os.File, stdout, stderr io.Writer) int
 
 	existing := map[string]string{}
 	if data, readErr := os.ReadFile(paths.EnvFile); readErr == nil {
-		existing = parseDotEnvMap(string(data))
+		existing = config.ParseDotEnv(string(data))
 	} else if !errors.Is(readErr, os.ErrNotExist) {
 		fmt.Fprintf(stderr, ".env okunamadı: %v\n", readErr)
 		return exitError
@@ -115,7 +115,7 @@ func setCredentials(args []string, stdin *os.File, stdout, stderr io.Writer) int
 	if b, err := os.ReadFile(paths.EnvFile); err == nil {
 		original = string(b)
 	}
-	content := upsertDotEnv(original, updates)
+	content := config.UpsertDotEnv(original, updates)
 	if err := fsutil.WriteFileAtomic(paths.EnvFile, []byte(content), 0o600); err != nil {
 		fmt.Fprintf(stderr, ".env yazılamadı: %v\n", err)
 		return exitError

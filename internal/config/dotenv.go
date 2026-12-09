@@ -1,12 +1,15 @@
-package cli
+package config
 
 import (
+	"sort"
 	"strings"
 )
 
-func parseDotEnvMap(content string) map[string]string {
-	values := map[string]string{}
+// ParseDotEnv parses dotenv content: BOM, CRLF, blank lines, "#" comments,
+// optional "export " prefix, double/single quotes and " #" trailing comments.
+func ParseDotEnv(content string) map[string]string {
 	content = strings.TrimPrefix(content, "\uFEFF")
+	values := make(map[string]string)
 	for _, rawLine := range strings.Split(content, "\n") {
 		line := strings.TrimSpace(strings.TrimSuffix(rawLine, "\r"))
 		if line == "" || strings.HasPrefix(line, "#") {
@@ -21,32 +24,44 @@ func parseDotEnvMap(content string) map[string]string {
 		if key == "" {
 			continue
 		}
-		values[key] = parseDotEnvValueLoose(strings.TrimSpace(value))
+		values[key] = parseDotEnvValue(strings.TrimSpace(value))
 	}
 	return values
 }
 
-func parseDotEnvValueLoose(value string) string {
+func parseDotEnvValue(value string) string {
 	if len(value) >= 2 {
-		if strings.HasPrefix(value, "\"") && strings.HasSuffix(value, "\"") {
+		switch {
+		case strings.HasPrefix(value, `"`) && strings.HasSuffix(value, `"`):
 			unquoted := value[1 : len(value)-1]
-			replacer := strings.NewReplacer(`\n`, "\n", `\r`, "\r", `\t`, "\t", `\"`, "\"", `\\`, `\`)
+			replacer := strings.NewReplacer(`\n`, "\n", `\r`, "\r", `\t`, "\t", `\"`, `"`, `\\`, `\`)
 			return replacer.Replace(unquoted)
-		}
-		if strings.HasPrefix(value, "'") && strings.HasSuffix(value, "'") {
+		case strings.HasPrefix(value, "'") && strings.HasSuffix(value, "'"):
 			return value[1 : len(value)-1]
 		}
 	}
-	return value
+	if idx := strings.Index(value, " #"); idx >= 0 {
+		value = value[:idx]
+	}
+	return strings.TrimSpace(value)
 }
 
-func upsertDotEnv(original string, updates map[string]string) string {
+// UpsertDotEnv returns original with the given keys replaced in place
+// (comments and unrelated keys kept) and missing keys appended.
+func UpsertDotEnv(original string, updates map[string]string) string {
+	keys := make([]string, 0, len(updates))
+	for key := range updates {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+
 	if strings.TrimSpace(original) == "" {
 		var b strings.Builder
 		b.WriteString("# GSBWIFI kimlik bilgileri (gsbwifi-alive tarafından yönetilir)\n")
 		b.WriteString("# Bu dosya gizlidir; paylaşmayın. İzin: 0600\n\n")
-		b.WriteString("GSBWIFI_TC_KIMLIK=" + quoteDotEnvValue(updates["GSBWIFI_TC_KIMLIK"]) + "\n")
-		b.WriteString("GSBWIFI_SIFRE=" + quoteDotEnvValue(updates["GSBWIFI_SIFRE"]) + "\n")
+		for _, key := range keys {
+			b.WriteString(key + "=" + QuoteDotEnvValue(updates[key]) + "\n")
+		}
 		return b.String()
 	}
 
@@ -67,20 +82,21 @@ func upsertDotEnv(original string, updates map[string]string) string {
 		}
 		key = strings.TrimSpace(key)
 		if newValue, exists := updates[key]; exists {
-			lines[i] = key + "=" + quoteDotEnvValue(newValue)
+			lines[i] = key + "=" + QuoteDotEnvValue(newValue)
 			seen[key] = true
 		}
 	}
-	for _, key := range []string{"GSBWIFI_TC_KIMLIK", "GSBWIFI_SIFRE"} {
+	for _, key := range keys {
 		if seen[key] {
 			continue
 		}
-		lines = append(lines, key+"="+quoteDotEnvValue(updates[key]))
+		lines = append(lines, key+"="+QuoteDotEnvValue(updates[key]))
 	}
 	return strings.Join(lines, "\n") + "\n"
 }
 
-func quoteDotEnvValue(v string) string {
+// QuoteDotEnvValue quotes v when ParseDotEnv would otherwise change it.
+func QuoteDotEnvValue(v string) string {
 	if v == "" {
 		return ""
 	}
