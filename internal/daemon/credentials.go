@@ -21,7 +21,7 @@ func (d *Daemon) currentCredentialKey() string {
 			envMod = info.ModTime().UTC().Format(time.RFC3339Nano)
 		}
 	}
-	return d.cfg.Credentials.TCKimlik + "\x00" + d.cfg.Credentials.Sifre + "\x00" + envMod
+	return d.cfg.Credentials.TCKimlik.Reveal() + "\x00" + d.cfg.Credentials.Sifre.Reveal() + "\x00" + envMod
 }
 
 // refreshCredentialState re-reads the configuration while automatic login is

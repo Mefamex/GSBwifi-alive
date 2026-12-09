@@ -56,7 +56,7 @@ func (d *Daemon) login(ctx context.Context, c *cycle, result portal.CheckResult)
 
 	started := time.Now()
 	c.info("portal login started", "login", "portal_host", d.portalHost())
-	loginErr := d.portal.Login(ctx, d.cfg.Credentials.TCKimlik, d.cfg.Credentials.Sifre)
+	loginErr := d.portal.Login(ctx, d.cfg.Credentials.TCKimlik.Reveal(), d.cfg.Credentials.Sifre.Reveal())
 	c.loginMS = durationMS(started)
 	if loginErr == nil {
 		c.info("portal login request accepted", "login",

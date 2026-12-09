@@ -1,12 +1,15 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/Mefamex/GSBwifi-alive/internal/logx"
 )
 
 const (
@@ -142,7 +145,7 @@ func TestLoadPriority(t *testing.T) {
 	if cfg.Portal.LoginURL != "https://dotenv.example/login" {
 		t.Fatalf(".env should override yaml, got %s", cfg.Portal.LoginURL)
 	}
-	if cfg.Credentials.TCKimlik != validTC || cfg.Credentials.Sifre != testPassword {
+	if cfg.Credentials.TCKimlik.Reveal() != validTC || cfg.Credentials.Sifre.Reveal() != testPassword {
 		t.Fatalf("credentials not loaded from .env: %+v", cfg.Credentials)
 	}
 	if cfg.CheckInterval != 90*time.Second {
@@ -181,7 +184,7 @@ func TestLoadIgnoresWorkingDirectoryDotEnv(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Credentials.TCKimlik != "" || cfg.Credentials.Sifre != "" {
+	if cfg.Credentials.TCKimlik.Reveal() != "" || cfg.Credentials.Sifre.Reveal() != "" {
 		t.Fatalf("CWD .env must be ignored, got %+v", cfg.Credentials)
 	}
 }
@@ -203,7 +206,7 @@ func TestLoadInvalidIntervalEnv(t *testing.T) {
 func TestValidate(t *testing.T) {
 	base := func() *Config {
 		cfg := Defaults()
-		cfg.Credentials = Credentials{TCKimlik: validTC, Sifre: testPassword}
+		cfg.Credentials = Credentials{TCKimlik: logx.Secret(validTC), Sifre: logx.Secret(testPassword)}
 		return cfg
 	}
 
@@ -247,7 +250,7 @@ func TestSecretsAndWarnings(t *testing.T) {
 	}
 	cfg := Defaults()
 	cfg.Paths = paths
-	cfg.Credentials = Credentials{TCKimlik: validTC, Sifre: testPassword}
+	cfg.Credentials = Credentials{TCKimlik: logx.Secret(validTC), Sifre: logx.Secret(testPassword)}
 
 	secrets := cfg.Secrets()
 	if len(secrets) != 2 {
@@ -282,5 +285,18 @@ func TestNewPathsFor(t *testing.T) {
 	}
 	if paths.LogDir != filepath.Join("/tmp/root", "state", "logs") {
 		t.Fatalf("unexpected log dir: %s", paths.LogDir)
+	}
+}
+
+func TestCredentialsNeverFormatPlainValues(t *testing.T) {
+	creds := Credentials{TCKimlik: logx.Secret(validTC), Sifre: logx.Secret(testPassword)}
+	for _, verb := range []string{"%v", "%+v", "%#v", "%s"} {
+		out := fmt.Sprintf(verb, creds)
+		if strings.Contains(out, validTC) || strings.Contains(out, testPassword) {
+			t.Fatalf("%s leaked credentials: %q", verb, out)
+		}
+	}
+	if creds.TCKimlik.Reveal() != validTC || creds.Sifre.Reveal() != testPassword {
+		t.Fatal("Reveal must return the original values")
 	}
 }

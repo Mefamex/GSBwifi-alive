@@ -171,7 +171,7 @@ func TestConfigSetTCOnlyKeepsPasswordWithBackslash(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Credentials.Sifre != password {
-		t.Fatalf("password after tc-only updates = %q, want %q", cfg.Credentials.Sifre, password)
+	if cfg.Credentials.Sifre.Reveal() != password {
+		t.Fatalf("password after tc-only updates = %q, want %q", cfg.Credentials.Sifre.Reveal(), password)
 	}
 }

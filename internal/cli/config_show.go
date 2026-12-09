@@ -30,8 +30,8 @@ func cmdConfigShow(args []string, stdout, stderr io.Writer) int {
 	fmt.Fprintf(stdout, "config_dir   %s\n", paths.ConfigDir)
 	fmt.Fprintf(stdout, "log_dir      %s\n", paths.LogDir)
 	fmt.Fprintf(stdout, "state_dir    %s\n", paths.StateDir)
-	fmt.Fprintf(stdout, "tc_kimlik    %s\n", maskedCredential(cfg.Credentials.TCKimlik))
-	fmt.Fprintf(stdout, "sifre        %s\n", maskedCredential(cfg.Credentials.Sifre))
+	fmt.Fprintf(stdout, "tc_kimlik    %s\n", maskedCredential(cfg.Credentials.TCKimlik.Reveal()))
+	fmt.Fprintf(stdout, "sifre        %s\n", maskedCredential(cfg.Credentials.Sifre.Reveal()))
 	fmt.Fprintf(stdout, "log_level    %s\n", valueOrDefault(cfg.LogLevel, "info"))
 	fmt.Fprintf(stdout, "check_interval %ds\n", int(cfg.CheckInterval.Seconds()))
 	if cfg.TargetSSID != "" {

@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/Mefamex/GSBwifi-alive/internal/logx"
 )
 
 const envPrefix = "GSBWIFI_"
@@ -101,9 +103,9 @@ func applyKey(cfg *Config, key, value string) error {
 	}
 	switch key {
 	case "GSBWIFI_TC_KIMLIK":
-		cfg.Credentials.TCKimlik = value
+		cfg.Credentials.TCKimlik = logx.Secret(value)
 	case "GSBWIFI_SIFRE":
-		cfg.Credentials.Sifre = value
+		cfg.Credentials.Sifre = logx.Secret(value)
 	case "GSBWIFI_TARGET_SSID":
 		cfg.TargetSSID = value
 	case "GSBWIFI_CHECK_INTERVAL":

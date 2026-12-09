@@ -84,7 +84,7 @@ func runTestLogin(ctx context.Context, client *portal.Portal, cfg *config.Config
 		return exitError
 	}
 	started := time.Now()
-	err := client.Login(ctx, cfg.Credentials.TCKimlik, cfg.Credentials.Sifre)
+	err := client.Login(ctx, cfg.Credentials.TCKimlik.Reveal(), cfg.Credentials.Sifre.Reveal())
 	if err != nil {
 		report.TestLogin = string(portal.CodeOf(err))
 		checkPhase(logger, checkID, "test_login",

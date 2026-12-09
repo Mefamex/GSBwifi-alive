@@ -31,11 +31,12 @@ const (
 	MinCheckInterval     = 5 * time.Second
 )
 
-// Credentials holds the portal login credentials. Values are never logged:
-// callers must wrap them in logx.Secret before logging.
+// Credentials holds the portal login credentials as logx.Secret so that
+// formatting or logging them prints "***". Use Reveal() only at the login
+// call and for validation.
 type Credentials struct {
-	TCKimlik string
-	Sifre    string
+	TCKimlik logx.Secret
+	Sifre    logx.Secret
 }
 
 // Portal holds captive-portal endpoints and form details.
@@ -239,11 +240,11 @@ func (c *Config) EnsureDirs() error {
 // support bundles.
 func (c *Config) Secrets() []string {
 	var secrets []string
-	if c.Credentials.TCKimlik != "" {
-		secrets = append(secrets, c.Credentials.TCKimlik)
+	if c.Credentials.TCKimlik.Reveal() != "" {
+		secrets = append(secrets, c.Credentials.TCKimlik.Reveal())
 	}
-	if c.Credentials.Sifre != "" {
-		secrets = append(secrets, c.Credentials.Sifre)
+	if c.Credentials.Sifre.Reveal() != "" {
+		secrets = append(secrets, c.Credentials.Sifre.Reveal())
 	}
 	return secrets
 }
@@ -258,14 +259,14 @@ func (c *Config) Warnings() []string {
 func (c *Config) Validate() error {
 	var problems []string
 
-	if !logx.ValidTC(c.Credentials.TCKimlik) {
-		if isPlaceholder(c.Credentials.TCKimlik) {
+	if !logx.ValidTC(c.Credentials.TCKimlik.Reveal()) {
+		if isPlaceholder(c.Credentials.TCKimlik.Reveal()) {
 			problems = append(problems, "GSBWIFI_TC_KIMLIK ayarlı değil. Ayarlamak için: gsbwifi-alive settings set")
 		} else {
 			problems = append(problems, "GSBWIFI_TC_KIMLIK 11 haneli geçerli bir T.C. Kimlik No olmalı. Düzeltmek için: gsbwifi-alive settings set")
 		}
 	}
-	if isPlaceholder(c.Credentials.Sifre) {
+	if isPlaceholder(c.Credentials.Sifre.Reveal()) {
 		problems = append(problems, "GSBWIFI_SIFRE ayarlı değil. Ayarlamak için: gsbwifi-alive settings set")
 	}
 	if c.CheckInterval < MinCheckInterval {
