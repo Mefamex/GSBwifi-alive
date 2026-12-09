@@ -16,6 +16,7 @@ func TestReasonOfReturnsSafeClassifiedReasons(t *testing.T) {
 	}{
 		{name: "nil", err: nil, want: ""},
 		{name: "invalid credentials", err: &Error{Code: CodeInvalidCredentials, Err: errors.New("portal rejected the credentials")}, want: "portal_rejected_credentials"},
+		{name: "unrecognized login", err: &Error{Code: CodeLoginFailed, Err: errors.New("unrecognized login response")}, want: "unrecognized_login_response"},
 		{name: "captcha", err: &Error{Code: CodeCaptchaRequired, Err: errors.New("portal requires human verification")}, want: "captcha_or_otp"},
 		{name: "timeout", err: &Error{Code: CodeTimeout, Err: context.DeadlineExceeded}, want: "timeout"},
 		{name: "cancelled", err: &Error{Code: CodeNetworkError, Err: context.Canceled}, want: "context_cancelled"},

@@ -272,3 +272,131 @@ func TestCodeOfNil(t *testing.T) {
 		t.Fatal("plain error must map to network_error")
 	}
 }
+
+func TestCheckInternetGenerate204With200HTMLNeedsLogin(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("<html><form>login</form></html>"))
+	}))
+	defer server.Close()
+
+	p, err := New(testConfig("https://portal.example/login", "https://portal.example/logout", server.URL+"/generate_204"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := p.CheckInternet(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Status != StatusPortalLoginNeeded {
+		t.Fatalf("unexpected status %s", result.Status)
+	}
+}
+
+func TestCheckInternetGenerate204With200EmptyIsConnected(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+
+	p, err := New(testConfig("https://portal.example/login", "https://portal.example/logout", server.URL+"/generate_204"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := p.CheckInternet(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Status != StatusConnected {
+		t.Fatalf("unexpected status %s", result.Status)
+	}
+}
+
+func TestCheckInternetCustomURL200IsConnected(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok"))
+	}))
+	defer server.Close()
+
+	p, err := New(testConfig("https://portal.example/login", "https://portal.example/logout", server.URL+"/ping"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := p.CheckInternet(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Status != StatusConnected {
+		t.Fatalf("unexpected status %s", result.Status)
+	}
+}
+
+func TestLoginSuccessTextTurkishUppercase(t *testing.T) {
+	bodies := []string{"<p>GİRİŞ BAŞARILI</p>", "<p>GIRIS BASARILI</p>"}
+	for _, body := range bodies {
+		func() {
+			p, _ := newTLSPortal(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				_, _ = w.Write([]byte(body))
+			}), time.Second)
+			if err := p.Login(context.Background(), "test-user", "secret"); err != nil {
+				t.Fatalf("expected success for body %q: %v", body, err)
+			}
+		}()
+	}
+}
+
+func TestLoginUnknown200IsLoginFailed(t *testing.T) {
+	p, _ := newTLSPortal(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<p>Bakım çalışması</p>"))
+	}), time.Second)
+
+	err := p.Login(context.Background(), "test-user", "secret")
+	if CodeOf(err) != CodeLoginFailed {
+		t.Fatalf("unexpected code %s (%v)", CodeOf(err), err)
+	}
+}
+
+func TestLoginRejectionTextIsInvalidCredentials(t *testing.T) {
+	p, _ := newTLSPortal(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<p>Kullanıcı adı veya şifre HATALI</p>"))
+	}), time.Second)
+
+	err := p.Login(context.Background(), "test-user", "wrong")
+	if CodeOf(err) != CodeInvalidCredentials {
+		t.Fatalf("unexpected code %s (%v)", CodeOf(err), err)
+	}
+}
+
+func TestLogin403IsLoginFailed(t *testing.T) {
+	p, _ := newTLSPortal(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusForbidden)
+	}), time.Second)
+
+	err := p.Login(context.Background(), "test-user", "secret")
+	if CodeOf(err) != CodeLoginFailed {
+		t.Fatalf("unexpected code %s (%v)", CodeOf(err), err)
+	}
+}
+
+func TestLogin401IsInvalidCredentials(t *testing.T) {
+	p, _ := newTLSPortal(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusUnauthorized)
+	}), time.Second)
+
+	err := p.Login(context.Background(), "test-user", "secret")
+	if CodeOf(err) != CodeInvalidCredentials {
+		t.Fatalf("unexpected code %s (%v)", CodeOf(err), err)
+	}
+}
+
+func TestCaptchaMarkerUppercase(t *testing.T) {
+	p, _ := newTLSPortal(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("GÜVENLİK KODU"))
+	}), time.Second)
+
+	err := p.Login(context.Background(), "test-user", "secret")
+	if CodeOf(err) != CodeCaptchaRequired {
+		t.Fatalf("unexpected code %s (%v)", CodeOf(err), err)
+	}
+}

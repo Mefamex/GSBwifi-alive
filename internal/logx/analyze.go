@@ -294,6 +294,8 @@ func recommendationFor(code, reason, phase, message string) string {
 	switch code {
 	case "invalid_credentials":
 		return "kimlik sorunu: `GSBWIFI_TC_KIMLIK` + `GSBWIFI_SIFRE`, `settings show`, `check --test-login`; TC checksum ve şifreyi `settings set` ile kontrol et; sırları loglara/issue'ya koyma."
+	case "login_failed":
+		return "giriş tanınmadı: portal ne başarı ne de net bir red döndü (bakım, kota/cihaz limiti, 403/WAF olabilir); otomatik giriş backoff ile tekrar dener. Portalı tarayıcıdan kontrol et; `success_text` ayarını doğrula."
 	case "captcha_required":
 		return "CAPTCHA / insan doğrulaması: otomatik çözme yok; portalı tarayıcıdan elle kontrol et, manuel giriş yap, backoff/check_interval'i uzun tut, OTP/CAPTCHA loglama."
 	case "timeout":

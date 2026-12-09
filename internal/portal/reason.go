@@ -42,6 +42,9 @@ func ReasonOf(err error) string {
 	if strings.Contains(lower, "portal rejected the credentials") {
 		return "portal_rejected_credentials"
 	}
+	if strings.Contains(lower, "unrecognized login response") {
+		return "unrecognized_login_response"
+	}
 	if code == CodeCaptchaRequired {
 		return "captcha_or_otp"
 	}

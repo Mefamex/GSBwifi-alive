@@ -44,9 +44,11 @@ const (
 	CodeTimeout            ErrorCode = "timeout"
 	CodeCrossHostRedirect  ErrorCode = "cross_host_redirect"
 	CodeInvalidCredentials ErrorCode = "invalid_credentials"
-	CodeCaptchaRequired    ErrorCode = "captcha_required"
-	CodeHTTPError          ErrorCode = "http_error"
-	CodeNetworkError       ErrorCode = "network_error"
+	// CodeLoginFailed is a login that did not succeed but was not a confirmed credential rejection; it is retried with backoff.
+	CodeLoginFailed     ErrorCode = "login_failed"
+	CodeCaptchaRequired ErrorCode = "captcha_required"
+	CodeHTTPError       ErrorCode = "http_error"
+	CodeNetworkError    ErrorCode = "network_error"
 )
 
 // Error is a classified portal error. It never contains a response body.
@@ -191,12 +193,21 @@ func (p *Portal) CheckInternet(ctx context.Context) (CheckResult, error) {
 		return CheckResult{Status: StatusDisconnected}, classify(err)
 	}
 	defer resp.Body.Close()
-	drain(resp.Body)
 
 	switch code := resp.StatusCode; {
-	case code == http.StatusOK || code == http.StatusNoContent:
+	case code == http.StatusNoContent:
+		drain(resp.Body)
 		return CheckResult{Status: StatusConnected}, nil
+	case code == http.StatusOK:
+		body, _ := readLimited(resp.Body, 4096)
+		if strings.TrimSpace(body) == "" || !expects204(p.test) {
+			return CheckResult{Status: StatusConnected}, nil
+		}
+		// A generate_204 endpoint answered 200 with content: a captive portal
+		// intercepted the request without redirecting. The body is never logged.
+		return CheckResult{Status: StatusPortalLoginNeeded}, nil
 	case code >= 300 && code < 400:
+		drain(resp.Body)
 		location := strings.TrimSpace(resp.Header.Get("Location"))
 		if location == "" {
 			return CheckResult{Status: StatusDisconnected}, &Error{Code: CodeHTTPError, Err: errors.New("redirect without Location")}
@@ -210,6 +221,7 @@ func (p *Portal) CheckInternet(ctx context.Context) (CheckResult, error) {
 		}
 		return CheckResult{Status: StatusDisconnected}, &Error{Code: CodeCrossHostRedirect, Err: errors.New("redirect target is not the configured portal host")}
 	default:
+		drain(resp.Body)
 		return CheckResult{Status: StatusDisconnected}, &Error{Code: CodeHTTPError, Err: fmt.Errorf("unexpected status %d", code)}
 	}
 }
@@ -268,13 +280,22 @@ func (p *Portal) Login(ctx context.Context, tcKimlik, sifre string) error {
 		if containsCaptcha(body) {
 			return &Error{Code: CodeCaptchaRequired, Err: errors.New("portal requires human verification")}
 		}
-		return &Error{Code: CodeInvalidCredentials, Err: errors.New("portal rejected the credentials")}
-	case code == http.StatusUnauthorized || code == http.StatusForbidden:
+		if containsRejection(body) {
+			return &Error{Code: CodeInvalidCredentials, Err: errors.New("portal rejected the credentials")}
+		}
+		return &Error{Code: CodeLoginFailed, Err: errors.New("unrecognized login response")}
+	case code == http.StatusUnauthorized:
 		body, _ := readLimited(resp.Body, 64*1024)
 		if containsCaptcha(body) {
 			return &Error{Code: CodeCaptchaRequired, Err: errors.New("portal requires human verification")}
 		}
 		return &Error{Code: CodeInvalidCredentials, Err: fmt.Errorf("portal returned status %d", code)}
+	case code == http.StatusForbidden:
+		body, _ := readLimited(resp.Body, 64*1024)
+		if containsCaptcha(body) {
+			return &Error{Code: CodeCaptchaRequired, Err: errors.New("portal requires human verification")}
+		}
+		return &Error{Code: CodeLoginFailed, Err: fmt.Errorf("portal returned status %d", code)}
 	default:
 		return &Error{Code: CodeHTTPError, Err: fmt.Errorf("unexpected status %d", code)}
 	}
@@ -388,29 +409,31 @@ func readLimited(body io.Reader, limit int64) (string, error) {
 }
 
 func containsSuccess(body, successText string) bool {
-	successText = strings.TrimSpace(successText)
-	if successText == "" {
-		return false
-	}
-	return strings.Contains(strings.ToLower(body), strings.ToLower(successText))
+	return containsFolded(body, successText)
 }
 
 var captchaMarkers = []string{
 	"captcha",
-	"doğrulama kodu",
 	"dogrulama kodu",
-	"güvenlik kodu",
 	"guvenlik kodu",
-	"tek kullanımlık şifre",
 	"tek kullanimlik sifre",
 }
 
 func containsCaptcha(body string) bool {
-	lower := strings.ToLower(body)
 	for _, marker := range captchaMarkers {
-		if strings.Contains(lower, marker) {
+		if containsFolded(body, marker) {
 			return true
 		}
 	}
 	return false
+}
+
+// expects204 reports whether the test URL is a "generate_204" style endpoint
+// that answers 204 on a real connection, so any non-empty 200 means a portal.
+func expects204(u *url.URL) bool {
+	if u == nil {
+		return false
+	}
+	path := strings.ToLower(u.Path)
+	return strings.HasSuffix(path, "generate_204") || strings.HasSuffix(path, "/204") || strings.HasSuffix(path, "gen_204")
 }
