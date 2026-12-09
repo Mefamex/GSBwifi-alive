@@ -1,0 +1,96 @@
+package config
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"strings"
+	"time"
+
+	"gopkg.in/yaml.v3"
+)
+
+type fileConfig struct {
+	TargetSSID    string      `yaml:"target_ssid"`
+	CheckInterval int         `yaml:"check_interval"`
+	UpdateCheck   *bool       `yaml:"update_check"`
+	LogLevel      string      `yaml:"log_level"`
+	LoginURL      string      `yaml:"login_url"`
+	LogoutURL     string      `yaml:"logout_url"`
+	TestURL       string      `yaml:"test_url"`
+	UsernameField string      `yaml:"username_field"`
+	PasswordField string      `yaml:"password_field"`
+	SuccessText   string      `yaml:"success_text"`
+	Portal        *filePortal `yaml:"portal"`
+}
+
+type filePortal struct {
+	LoginURL      string `yaml:"login_url"`
+	LogoutURL     string `yaml:"logout_url"`
+	TestURL       string `yaml:"test_url"`
+	UsernameField string `yaml:"username_field"`
+	PasswordField string `yaml:"password_field"`
+	SuccessText   string `yaml:"success_text"`
+}
+
+func applyConfigFile(cfg *Config, path string, required bool) error {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) && !required {
+			return nil
+		}
+		return fmt.Errorf("read config file %s: %w", path, err)
+	}
+
+	var fc fileConfig
+	if err := yaml.Unmarshal(data, &fc); err != nil {
+		return fmt.Errorf("parse config file %s: %w", path, err)
+	}
+
+	if fc.TargetSSID != "" {
+		cfg.TargetSSID = fc.TargetSSID
+	}
+	if fc.CheckInterval != 0 {
+		cfg.CheckInterval = time.Duration(fc.CheckInterval) * time.Second
+	}
+	if fc.UpdateCheck != nil {
+		cfg.UpdateCheck = *fc.UpdateCheck
+	}
+	if strings.TrimSpace(fc.LogLevel) != "" {
+		cfg.LogLevel = strings.TrimSpace(fc.LogLevel)
+	}
+	applyPortalFile(cfg, filePortal{
+		LoginURL:      fc.LoginURL,
+		LogoutURL:     fc.LogoutURL,
+		TestURL:       fc.TestURL,
+		UsernameField: fc.UsernameField,
+		PasswordField: fc.PasswordField,
+		SuccessText:   fc.SuccessText,
+	})
+	if fc.Portal != nil {
+		applyPortalFile(cfg, *fc.Portal)
+	}
+	return nil
+}
+
+func applyPortalFile(cfg *Config, fp filePortal) {
+	if fp.LoginURL != "" {
+		cfg.Portal.LoginURL = fp.LoginURL
+	}
+	if fp.LogoutURL != "" {
+		cfg.Portal.LogoutURL = fp.LogoutURL
+	}
+	if fp.TestURL != "" {
+		cfg.Portal.TestURL = fp.TestURL
+	}
+	if fp.UsernameField != "" {
+		cfg.Portal.UsernameField = fp.UsernameField
+	}
+	if fp.PasswordField != "" {
+		cfg.Portal.PasswordField = fp.PasswordField
+	}
+	if fp.SuccessText != "" {
+		cfg.Portal.SuccessText = fp.SuccessText
+	}
+}

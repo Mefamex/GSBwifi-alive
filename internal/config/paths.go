@@ -102,3 +102,19 @@ func ResolvePaths(configFile string) (Paths, error) {
 	}
 	return paths, nil
 }
+
+// ConfigFileName is the default configuration file name inside ConfigDir.
+const ConfigFileName = "config.yaml"
+
+// DotEnvFileName is the credential file name inside ConfigDir.
+const DotEnvFileName = ".env"
+
+// NewPathsFor returns a Paths value rooted at the supplied directory. It is
+// primarily useful for tests and embedding.
+func NewPathsFor(root string) Paths {
+	return buildPaths(
+		filepath.Join(root, "config"),
+		filepath.Join(root, "state"),
+		filepath.Join(root, "state", "logs"),
+	)
+}
