@@ -160,8 +160,13 @@ func TestRunLockTakesOverStaleLock(t *testing.T) {
 	if err := lock.Release(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(LockPath(dir)); !errors.Is(err, os.ErrNotExist) {
-		t.Fatalf("lock file must be removed, stat err = %v", err)
+	if _, err := os.Stat(LockPath(dir)); err != nil {
+		t.Fatalf("lock file must be kept after release to avoid an inode race, stat err = %v", err)
+	}
+	if again, err := AcquireLock(dir); err != nil {
+		t.Fatalf("re-acquire after release: %v", err)
+	} else {
+		_ = again.Release()
 	}
 	if _, held := LockHeld(filepath.Dir(LockPath(dir))); held {
 		t.Fatal("released lock must not be held")

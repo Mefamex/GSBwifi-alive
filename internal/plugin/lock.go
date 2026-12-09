@@ -3,7 +3,6 @@ package plugin
 import (
 	"errors"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -95,16 +94,18 @@ func readLockPID(path string) int {
 // PID returns the PID written by this lock holder.
 func (l *Lock) PID() int { return l.pid }
 
-// Release unlocks, closes and removes the lock file.
+// Release unlocks and closes the lock file. The file itself is kept on
+// purpose: removing it after unlocking would let a process that already
+// opened the old inode and a process that creates a new file both hold
+// "the" lock. A leftover run.lock is harmless because only the OS lock
+// counts; the PID inside is informational.
 func (l *Lock) Release() error {
 	if l == nil || l.file == nil {
 		return nil
 	}
+	_ = l.file.Truncate(0)
 	_ = unlockFile(l.file)
-	closeErr := l.file.Close()
+	err := l.file.Close()
 	l.file = nil
-	if err := os.Remove(l.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return err
-	}
-	return closeErr
+	return err
 }
