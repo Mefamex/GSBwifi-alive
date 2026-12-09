@@ -74,9 +74,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Release binaries are built with the latest stable Go, so scan the
+      # standard library of that toolchain rather than the go.mod minimum.
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: stable
           cache: true
       - name: govulncheck
         run: |
