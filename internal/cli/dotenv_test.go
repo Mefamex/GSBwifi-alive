@@ -130,7 +130,8 @@ func TestParseDotEnvValueLooseRoundTripsQuotedValues(t *testing.T) {
 	for _, want := range []string{
 		`p@ss\word`,
 		`ends-with\`,
-		`\double`,
+		`\\double`,
+		`three\\\backslashes`,
 		`a\nb`,
 		`quote"inside`,
 		`pa ss#"word\sample`,
