@@ -56,7 +56,7 @@ func AcquireLock(stateDir string) (*Lock, error) {
 	}
 	pid := os.Getpid()
 	if err := file.Truncate(0); err == nil {
-		_, err = file.WriteAt([]byte(strconv.Itoa(pid)+"\n"), 0)
+		_, _ = file.WriteAt([]byte(strconv.Itoa(pid)+"\n"), 0)
 	}
 	// A failed PID write is not fatal: the OS lock is what matters.
 	return &Lock{path: path, pid: pid, file: file}, nil

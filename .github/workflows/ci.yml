@@ -70,7 +70,7 @@ jobs:
         run: go build -trimpath -o dist/gsbwifi-alive ./cmd/gsbwifi-alive
 
   vulncheck:
-    name: govulncheck
+    name: govulncheck + staticcheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -86,6 +86,12 @@ jobs:
           govulncheck ./...
           GOOS=windows govulncheck ./...
           GOOS=darwin govulncheck ./...
+      - name: staticcheck
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@latest
+          staticcheck ./...
+          GOOS=windows staticcheck ./...
+          GOOS=darwin staticcheck ./...
 
   secrets:
     name: gitleaks

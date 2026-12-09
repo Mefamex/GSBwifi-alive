@@ -39,17 +39,3 @@ func resolvePaths(configPath string) (config.Paths, error) {
 	}
 	return config.ResolvePaths(configPath)
 }
-
-func loadValidConfig(configPath string) (*config.Config, error) {
-	cfg, err := config.Load(config.LoadOptions{ConfigFile: configPath})
-	if err != nil {
-		return nil, err
-	}
-	if err := cfg.Validate(); err != nil {
-		return nil, err
-	}
-	if err := cfg.EnsureDirs(); err != nil {
-		return nil, err
-	}
-	return cfg, nil
-}
