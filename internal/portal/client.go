@@ -2,8 +2,12 @@ package portal
 
 import (
 	"crypto/tls"
+	"fmt"
+	"io"
 	"net"
 	"net/http"
+	"net/url"
+	"strings"
 	"time"
 )
 
@@ -41,4 +45,109 @@ func noRedirect(*http.Request, []*http.Request) error {
 	// Returning ErrUseLastResponse exposes the original 3xx response to the
 	// caller instead of following the Location header.
 	return http.ErrUseLastResponse
+}
+
+// Config holds portal endpoints and form details.
+type Config struct {
+	LoginURL      string
+	LogoutURL     string
+	TestURL       string
+	UsernameField string
+	PasswordField string
+	SuccessText   string
+	Timeout       time.Duration
+	UserAgent     string
+}
+
+// Portal is a hardened captive-portal client.
+type Portal struct {
+	cfg    Config
+	login  *url.URL
+	logout *url.URL
+	test   *url.URL
+	client *http.Client
+}
+
+// New builds a portal client with the hardened HTTP transport.
+func New(cfg Config) (*Portal, error) {
+	return NewWithClient(cfg, nil)
+}
+
+// NewWithClient builds a portal client using the supplied HTTP client's
+// transport (useful for embedding and tests). Redirect and timeout rules are
+// always enforced regardless of the supplied client.
+func NewWithClient(cfg Config, base *http.Client) (*Portal, error) {
+	login, err := parseURL("login", cfg.LoginURL, true)
+	if err != nil {
+		return nil, err
+	}
+	logout, err := parseURL("logout", cfg.LogoutURL, false)
+	if err != nil {
+		return nil, err
+	}
+	test, err := parseURL("test", cfg.TestURL, false)
+	if err != nil {
+		return nil, err
+	}
+
+	timeout := cfg.Timeout
+	if timeout <= 0 {
+		timeout = defaultTimeout
+	}
+	if cfg.UserAgent == "" {
+		cfg.UserAgent = defaultUserAgent
+	}
+	client := newHTTPClient(timeout)
+	if base != nil {
+		client.Transport = base.Transport
+		client.Jar = base.Jar
+		if base.Transport == nil {
+			client.Transport = newHTTPClient(timeout).Transport
+		}
+	}
+
+	return &Portal{cfg: cfg, login: login, logout: logout, test: test, client: client}, nil
+}
+
+func parseURL(name, raw string, required bool) (*url.URL, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		if required {
+			return nil, fmt.Errorf("%s url must not be empty", name)
+		}
+		return nil, nil
+	}
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return nil, fmt.Errorf("parse %s url: %w", name, err)
+	}
+	if parsed.Host == "" {
+		return nil, fmt.Errorf("%s url must include a host", name)
+	}
+	return parsed, nil
+}
+
+// LoginHost returns the host credentials are allowed to reach.
+func (p *Portal) LoginHost() string { return p.login.Host }
+
+// clientFor returns a copy of the client with redirect following disabled.
+func (p *Portal) clientFor() *http.Client {
+	client := *p.client
+	client.CheckRedirect = noRedirect
+	if client.Timeout <= 0 {
+		client.Timeout = defaultTimeout
+	}
+	return &client
+}
+
+func drain(body io.Reader) {
+	_, _ = io.Copy(io.Discard, io.LimitReader(body, 4096))
+}
+
+func readLimited(body io.Reader, limit int64) (string, error) {
+	data, err := io.ReadAll(io.LimitReader(body, limit))
+	if err != nil {
+		return "", err
+	}
+	return string(data), nil
 }
