@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"regexp"
 	"testing"
 
 	"gopkg.in/yaml.v3"
@@ -53,5 +54,31 @@ func TestPluginYAMLMatchesProgramContract(t *testing.T) {
 		if !hasYes {
 			t.Error("export-logs action must pass --yes for non-interactive runs")
 		}
+	}
+}
+
+// plugin.yaml must announce the newest release recorded in CHANGELOG.md so
+// NerveDispatch shows the same version the binary reports.
+func TestPluginYAMLVersionMatchesChangelog(t *testing.T) {
+	data, err := os.ReadFile("../../plugin.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Version string `yaml:"version"`
+	}
+	if err := yaml.Unmarshal(data, &doc); err != nil {
+		t.Fatal(err)
+	}
+	changelog, err := os.ReadFile("../../CHANGELOG.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	match := regexp.MustCompile(`(?m)^## \d{4}-\d{2}-\d{2} \| v(\d+\.\d+\.\d+) \|`).FindSubmatch(changelog)
+	if match == nil {
+		t.Fatal("CHANGELOG.md has no released version heading")
+	}
+	if doc.Version != string(match[1]) {
+		t.Fatalf("plugin.yaml version %q != newest CHANGELOG release %q", doc.Version, match[1])
 	}
 }

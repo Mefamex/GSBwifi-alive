@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"runtime/debug"
 	"strings"
 )
 
@@ -19,9 +20,7 @@ const (
 )
 
 func Main(appVersion string, args []string, stdout, stderr io.Writer) int {
-	if appVersion != "" {
-		version = appVersion
-	}
+	version = resolveVersion(appVersion, debug.ReadBuildInfo)
 	code := run(args, stdout, stderr)
 	maybePauseBeforeExit(args, code)
 	return code
@@ -153,4 +152,19 @@ func extractVerbose(args []string) []string {
 		out = append(out, arg)
 	}
 	return out
+}
+
+// resolveVersion returns the release version injected with -ldflags. Builds
+// without it (go install module@vX, go run) fall back to the module version
+// recorded by the Go toolchain, and finally to "dev".
+func resolveVersion(injected string, buildInfo func() (*debug.BuildInfo, bool)) string {
+	if injected != "" && injected != "dev" {
+		return injected
+	}
+	if info, ok := buildInfo(); ok && info != nil {
+		if v := info.Main.Version; v != "" && v != "(devel)" {
+			return v
+		}
+	}
+	return "dev"
 }
