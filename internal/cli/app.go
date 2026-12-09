@@ -63,6 +63,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdLogout(args[1:], stdout, stderr)
 	case "check":
 		return cmdCheck(args[1:], stdout, stderr)
+	case "update":
+		return cmdUpdate(args[1:], stdout, stderr)
 	case "paths":
 		return cmdPaths(args[1:], stdout, stderr)
 	case "logs":

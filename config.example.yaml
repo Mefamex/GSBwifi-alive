@@ -17,6 +17,9 @@ check_interval: 60
 # debug sorun giderme içindir (kaynak satırı ekler); info normal çalışmadır.
 log_level: info
 
+# Yeni sürüm çıktığında yalnızca bildirir; hiçbir şey indirmez/kurmaz. Günde en fazla bir istek.
+update_check: true
+
 portal:
   # Giriş yalnızca HTTPS üzerinden yapılır; TLS doğrulaması kapatılamaz.
   login_url: "https://wifi.gsb.gov.tr/j_spring_security_check"

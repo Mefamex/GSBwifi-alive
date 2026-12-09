@@ -79,6 +79,17 @@ var commandHelps = map[string]commandHelp{
 			"gsbwifi-alive check --test-login",
 		},
 	},
+	"update": {
+		Summary: "Yeni sürüm var mı kontrol et (yalnızca bildirir)",
+		Flags: []flagHelp{
+			{Name: "config", Value: "dosya", Description: "config.yaml yolu (veya GSBWIFI_CONFIG)"},
+			{Name: "json", Description: "Sonucu JSON olarak yazdır"},
+		},
+		Examples: []string{
+			"gsbwifi-alive update",
+			"gsbwifi-alive update --json",
+		},
+	},
 	"paths": {
 		Summary: "Platform standardı yolları göster",
 		Flags: []flagHelp{
@@ -213,7 +224,7 @@ func cmdHelp(args []string, stdout, stderr io.Writer) int {
 func suggestCommand(input string) string {
 	commands := []string{
 		"run", "once", "status", "logout", "check", "paths",
-		"logs", "config", "settings", "version", "help",
+		"logs", "config", "settings", "update", "version", "help",
 	}
 	lower := input
 	for _, command := range commands {
@@ -241,6 +252,7 @@ Komutlar:
   config     Kimlik bilgisi ve ayarları yönet (set, show, init, path)
   settings   config için kısa kullanıcı komutu; argümansız show
   version    Sürümü yazdır
+  update     Yeni sürüm var mı kontrol et (yalnızca bildirir)
   help       Bu metni göster; help <komut> ile komut yardımı
 
 Seçenekler (ilgili komutlarda):

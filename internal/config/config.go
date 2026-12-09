@@ -54,6 +54,7 @@ type Config struct {
 	Credentials   Credentials
 	TargetSSID    string
 	CheckInterval time.Duration
+	UpdateCheck   bool
 	LogLevel      string
 	Portal        Portal
 	Paths         Paths
@@ -74,6 +75,7 @@ type LoadOptions struct {
 type fileConfig struct {
 	TargetSSID    string      `yaml:"target_ssid"`
 	CheckInterval int         `yaml:"check_interval"`
+	UpdateCheck   *bool       `yaml:"update_check"`
 	LogLevel      string      `yaml:"log_level"`
 	LoginURL      string      `yaml:"login_url"`
 	LogoutURL     string      `yaml:"logout_url"`
@@ -97,6 +99,7 @@ type filePortal struct {
 func Defaults() *Config {
 	return &Config{
 		CheckInterval: DefaultCheckInterval,
+		UpdateCheck:   true,
 		LogLevel:      "info",
 		Portal: Portal{
 			LoginURL:      DefaultLoginURL,
@@ -183,6 +186,9 @@ func applyConfigFile(cfg *Config, path string, required bool) error {
 	}
 	if fc.CheckInterval != 0 {
 		cfg.CheckInterval = time.Duration(fc.CheckInterval) * time.Second
+	}
+	if fc.UpdateCheck != nil {
+		cfg.UpdateCheck = *fc.UpdateCheck
 	}
 	if strings.TrimSpace(fc.LogLevel) != "" {
 		cfg.LogLevel = strings.TrimSpace(fc.LogLevel)

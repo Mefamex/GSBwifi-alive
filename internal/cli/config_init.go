@@ -56,6 +56,9 @@ check_interval: 60
 # debug: sorun giderme (kaynak satırı ekler)
 log_level: info
 
+# Yeni sürüm çıktığında yalnızca bildirir; hiçbir şey indirmez/kurmaz. Günde en fazla bir istek.
+update_check: true
+
 # İsteğe bağlı SSID filtresi. Boş bırakılırsa SSID filtresi uygulanmaz.
 # GSBWIFI dışındaki ağlarda giriş denenmesini istemiyorsanız "GSBWIFI" yazın.
 target_ssid: ""

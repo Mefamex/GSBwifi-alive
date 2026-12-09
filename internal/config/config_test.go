@@ -264,6 +264,30 @@ func TestSecretsAndWarnings(t *testing.T) {
 	}
 }
 
+func TestUpdateCheckSetting(t *testing.T) {
+	root := t.TempDir()
+	paths := NewPathsFor(root)
+	if err := os.MkdirAll(paths.ConfigDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+
+	cfg, err := Load(LoadOptions{Paths: &paths, Environ: []string{"GSBWIFI_UPDATE_CHECK=false"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.UpdateCheck {
+		t.Fatal("GSBWIFI_UPDATE_CHECK=false must disable update checks")
+	}
+
+	if !Defaults().UpdateCheck {
+		t.Fatal("update checks must default to enabled")
+	}
+
+	if _, err := Load(LoadOptions{Paths: &paths, Environ: []string{"GSBWIFI_UPDATE_CHECK=belki"}}); err == nil {
+		t.Fatal("expected an error for an invalid GSBWIFI_UPDATE_CHECK value")
+	}
+}
+
 func TestParseDotEnvValue(t *testing.T) {
 	cases := map[string]string{
 		`"a b"`:         "a b",

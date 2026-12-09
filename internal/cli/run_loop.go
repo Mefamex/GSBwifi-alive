@@ -51,6 +51,9 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if env.cfg.UpdateCheck {
+		go notifyUpdates(ctx, env, stdout)
+	}
 	if err := runner.Run(ctx); err != nil {
 		env.log.Error("daemon stopped with error",
 			"phase", "run_error",

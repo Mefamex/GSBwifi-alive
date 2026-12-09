@@ -63,6 +63,10 @@ config_schema:
     type: string
     default: "info"
     label: "Log Seviyesi"
+  GSBWIFI_UPDATE_CHECK:
+    type: boolean
+    default: true
+    label: "Güncelleme Kontrolü (yalnızca bildirir)"
 
 actions:
   - id: login-now
