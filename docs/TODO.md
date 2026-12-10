@@ -113,6 +113,6 @@ Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-
 - [x] **T-12** `Makefile` var; kalan: argümansız `help`, `.DEFAULT_GOAL := help`, `lint` yalnızca kontrol + `fmt` ayrı, `install` `docs/NOTES.local.md`, `remove` `clean` + hooks unset. **partial**
 - [x] **T-13** Belge bütünlük kontrolü; README link check kısmi; `docs/STRUCTURE`, `docs/features`, `docs/ASKED`, broken links, long dash, template link checks. **partial**
 - [x] **P-4** CI'a `staticcheck ./...`; `honnef.co/go/tools/cmd/staticcheck@latest`; kalan lokal bulgu M-10 `loadValidConfig`. **partial**
-- [ ] **H-1** Public repo hijyeni; `git log -p origin/main..HEAD` taraması `/mnt/|/home/|C:\Users`, `gitleaks`; push yok. **partial**
+- [x] **H-1** Public repo hijyeni; `git log -p origin/main..HEAD` taraması `/mnt/|/home/|C:\Users`, `gitleaks`; push yok. **partial**
 - [x] **H-2** `plan.md`, `docs/archive/plan-2026-12-08.md`, not + link güncelleme; root sadeleştirme. **partial**
-- [ ] **H-3** `docs/NOTES.md`: `v0.1.0` lightweight; sonraki tag `git tag -a`; etiket değiştirme yok.
+- [x] **H-3** `docs/NOTES.md`: `v0.1.0` lightweight; sonraki tag `git tag -a`; etiket değiştirme yok.

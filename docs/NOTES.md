@@ -109,6 +109,9 @@ Update this file whenever:
 
 ## 7. Build, release and code rules (2026-12-09)
 
+- **Tags:** `v0.1.0` is a lightweight tag; `v0.1.1` and `v0.1.2` are annotated. Never move or rewrite a published tag; create the next one with `git tag -a vX.Y.Z -m ...` (H-3).
+- **Public history hygiene (2026-12-11):** full-history scan of all refs found no personal absolute paths, phone numbers/WhatsApp IDs or real T.C. Kimlik No; `gitleaks detect --log-opts=--all` found no leaks (75 commits). Re-run before each release: `git log -p --all | grep -E '(/mnt/|/home/|/Users/)[A-Za-z0-9._-]+'` and `gitleaks detect --redact --log-opts=--all` (H-1).
+
 - **Version:** `-X main.version=vX.Y.Z` wins; without it `debug.ReadBuildInfo` gives the module version for `go install ...@vX.Y.Z`; otherwise `dev`. `make`, `scripts/build.sh` and GoReleaser all inject a `v`-prefixed version. `plugin.yaml` `version` must equal the newest released version heading in `CHANGELOG.md` (test enforced).
 - **Go:** module minimum `go 1.25.0`; `govulncheck` runs on stable Go because release binaries are built with it (Go 1.25 stdlib findings are not in shipped binaries).
 - **CI:** test matrix ubuntu/windows/macos; separate job runs `govulncheck` and `staticcheck` for `GOOS=linux|windows|darwin`. Tests must isolate `HOME`, `APPDATA`, `LOCALAPPDATA`, `USERPROFILE` and use `filepath`, never hard-coded `/`.
