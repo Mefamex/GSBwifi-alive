@@ -6,36 +6,67 @@ before:
   hooks:
     - go mod tidy
 
+# Single release path (P-3): `make snapshot` locally, `goreleaser release`
+# for a tag. Each OS has its own build and archive so the matching
+# double-click launcher ships beside the binary.
 builds:
-  - id: gsbwifi-alive
+  - &build
+    id: linux
     main: ./cmd/gsbwifi-alive
     binary: gsbwifi-alive
     env:
       - CGO_ENABLED=0
-    goos:
-      - linux
-      - windows
-      - darwin
-    goarch:
-      - amd64
-      - arm64
-    ignore:
-      - goos: windows
-        goarch: arm64
+    goos: [linux]
+    goarch: [amd64, arm64]
     flags:
       - -trimpath
     ldflags:
       - -s -w
       - -X main.version=v{{ .Version }}
+  - <<: *build
+    id: darwin
+    goos: [darwin]
+  - <<: *build
+    id: windows
+    goos: [windows]
+    goarch: [amd64]
 
 archives:
-  - id: default
+  - id: linux
+    ids: [linux]
     formats: [tar.gz]
-    format_overrides:
-      - goos: windows
-        formats: [zip]
-    name_template: >-
-      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    name_template: &archive_name "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - &readme README*.md
+      - &license LICENSE*
+      - &changelog CHANGELOG.md
+      - src: launchers/gsbwifi-alive-launcher.sh
+        strip_parent: true
+        info: { mode: 0755 }
+      - src: launchers/gsbwifi-alive.desktop
+        strip_parent: true
+        info: { mode: 0755 }
+  - id: darwin
+    ids: [darwin]
+    formats: [tar.gz]
+    name_template: *archive_name
+    files:
+      - *readme
+      - *license
+      - *changelog
+      - src: launchers/gsbwifi-alive.command
+        strip_parent: true
+        info: { mode: 0755 }
+  - id: windows
+    ids: [windows]
+    formats: [zip]
+    name_template: *archive_name
+    files:
+      - *readme
+      - *license
+      - *changelog
+      - src: launchers/gsbwifi-alive.cmd
+        strip_parent: true
 
 checksum:
   name_template: checksums.txt

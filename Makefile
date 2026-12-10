@@ -28,8 +28,7 @@ run: build ## Build and run in the foreground
 build: ## Build ./gsbwifi-alive for this OS
 	CGO_ENABLED=0 $(GO) build -trimpath -ldflags "-s -w -X main.version=$(VERSION)" -o $(BINARY) $(PKG)
 
-dist: ## Cross-platform archives in dist/
-	VERSION=$(VERSION) sh scripts/build.sh
+dist: snapshot ## Cross-platform archives in dist/ (same as snapshot)
 
 # Verification
 test: ## go test
@@ -61,7 +60,7 @@ hooks: ## git config core.hooksPath .githooks
 	git config core.hooksPath .githooks
 	chmod +x .githooks/pre-commit .githooks/pre-push
 
-snapshot: ## goreleaser snapshot
+snapshot: ## Release archives in dist/ with GoReleaser, no publish
 	goreleaser release --snapshot --clean
 
 # Cleanup

@@ -84,8 +84,8 @@ Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-
 - [x] **M-6** `logx/analyze.go` 536 satır; öneri metinleri kodun içinde; `parse`, `findings`, `recommend`, `render`, `sanitize`, `analyze` bölünmesi.
 - [ ] **N-1** `config` / `settings` iki komut; bayrak takma adlarının küçültülmesi; V-4 kalan alias temizliği. **partial**
 - [x] **N-2** `internal/plugin` adı içeriği anlatmıyor; `internal/state` veya gerekçe. **partial**
-- [ ] **P-2** planlanan `daemon/state.go` + `Secret` kullanımı; `state.go` var, `Secret` G-4'e bağlı. **partial**
-- [ ] **P-3** iki yayın yolu; GoReleaser tek yol, başlatıcılar `files:`, `scripts/build.sh`, `make dist`, snapshot/release workflow; `README` yayın adımları. **partial**
+- [x] **P-2** planlanan `daemon/state.go` + `Secret` kullanımı; `state.go` var, `Secret` G-4'e bağlı. **partial**
+- [x] **P-3** iki yayın yolu; GoReleaser tek yol, başlatıcılar `files:`, `scripts/build.sh`, `make dist`, snapshot/release workflow; `README` yayın adımları. **partial**
 - [x] **T-3** eksik `docs/`: `docs/ASKED/_TEMPLATE.md`, `docs/NOTES.local.example.md`, `docs/features/README.md`, `docs/features/_TEMPLATE.md`, feature dosyaları; `docs/ASK.md` kısmi. **partial**
 - [x] **T-4** `docs/TODO.md` şablon kural bloğu + bölüm yapısını tamamlama. *(Bu liste yalnızca kalan maddeleri ekler.)*
 - [x] **T-6** `docs/NOTES.md` felsefe/kural blokları + numaralı bölümler.

@@ -39,7 +39,6 @@
     - windows/           # `.cmd`
     - darwin/            # `.command`
     - linux/             # `.desktop` + `.sh`
-- scripts/               # Build + verification tools; `build.sh`
 - docs/                  # TODO, NOTES, STRUCTURE, ASK + ASKED/ decisions, features/, completion log
 - dist/                  # (generated) Builds + release artifacts
 - .env.example           # Credential template; real `.env` is local/private
@@ -89,7 +88,8 @@
 - `internal/plugin/quota.go` # quota contract + `QuotaRefreshInterval`.
 - `internal/plugin/paths.go` # canonical paths JSON.
 - `plugin.yaml` # NerveDispatch plugin manifest.
-- `scripts/build.sh` # cross-compile `CGO_ENABLED=0`, launchers, archives, checksums.
+- `.goreleaser.yaml` # single release path: per-OS builds + archives with launchers, checksums, draft release.
+- `.github/workflows/release.yml` # on `v*` tag: test + GoReleaser draft release.
 - `Makefile` # `test`, `test-race`, `lint`, `build`, `dist`, `snapshot`.
 - `CHANGELOG.md` # release notes.
 - `README.md` # install, usage, configuration, launchers, security, integrations, release.

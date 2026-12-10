@@ -41,7 +41,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 ## 3. Teknoloji Yığını ve Gereksinimler
 
 - Release binary kullanıcıya Go, ek çalışma zamanı, yönetici hakkı veya ek paket istemez. `CGO_ENABLED=0`; Linux, macOS, Windows; AMD64, ARM64.
-- Kaynaktan derleme Go 1.25+. `Makefile`, `.goreleaser.yaml`, `scripts/build.sh`. Release arşivinde `scripts/build.sh` gerekmez.
+- Kaynaktan derleme Go 1.25+. `make build` bu işletim sistemi için derler; `make snapshot` (GoReleaser) yayınla aynı arşivleri üretir. Release arşivinde ikisi de gerekmez.
 - Etkileşimli kurulum için terminal. Etkileşimsiz çalıştırma için `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE` ya da önceden kayıtlı kimlik; şifre `--password-stdin` ile verilebilir.
 - SSID okuma için Windows 11 (24H2+), macOS 14+, macOS 15+ konum izni istenebilir. Temel portal tespiti SSID istemez. Portal Wi-Fi rastgele MAC özelliğini kapatın. `sudo` kullanılmaz.
 - `target_ssid` Türkçe karakter içeriyorsa Windows'ta eşleşmeyebilir (`netsh` OEM kod sayfası, CP857); bu durumda boş bırakın.
@@ -145,7 +145,7 @@ Linux `systemd --user`, `ExecStart=%h/.local/bin/gsbwifi-alive run`, `Restart=on
 
 - [`cmd/`](./cmd/); [`cmd/gsbwifi-alive/`](./cmd/gsbwifi-alive/) `internal/cli`.
 - [`internal/`](./internal/): `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `plugin`, `portal`.
-- [`launchers/`](./launchers/); [`scripts/`](./scripts/); [`scripts/build.sh`](./scripts/build.sh).
+- [`launchers/`](./launchers/).
 - [`docs/`](./docs/): `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `LOGGING`.
 - `dist/`; [`config.example.yaml`](./config.example.yaml); [`.env.example`](./.env.example).
 - [`plugin.yaml`](./plugin.yaml); [`Makefile`](./Makefile); [`CHANGELOG.md`](./CHANGELOG.md); [`LICENSE`](./LICENSE); [`docs/archive/plan-2026-12-08.md`](./docs/archive/plan-2026-12-08.md).
