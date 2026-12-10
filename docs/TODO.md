@@ -82,7 +82,7 @@ Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-
 - [x] **G-4** `Secret` tipi tanımlı ama kimlik bilgileri düz `string`; `Credentials.TCKimlik`, `Credentials.Sifre` `logx.Secret`, tek `Reveal()` login çağrısı, `LogValue=***`, sızıntı testi.
 - [x] **M-5** `.env` iki ayrı ayrıştırıcıyla okunuyor; `internal/config/dotenv.go`, `ParseDotEnv`, `UpsertDotEnv`, round-trip testleri; `internal/cli/dotenv.go` silinmesi.
 - [x] **M-6** `logx/analyze.go` 536 satır; öneri metinleri kodun içinde; `parse`, `findings`, `recommend`, `render`, `sanitize`, `analyze` bölünmesi.
-- [ ] **N-1** `config` / `settings` iki komut; bayrak takma adlarının küçültülmesi; V-4 kalan alias temizliği. **partial**
+- [ ] **N-1** `config` / `settings` iki komut; bayrak takma adlarının küçültülmesi; V-4 kalan alias temizliği. **partial** Bekliyor: V-4 gizli takma adları bir sürüm tutuyor; bir sonraki yayından sonra kaldırılacak.
 - [x] **N-2** `internal/plugin` adı içeriği anlatmıyor; `internal/state` veya gerekçe. **partial**
 - [x] **P-2** planlanan `daemon/state.go` + `Secret` kullanımı; `state.go` var, `Secret` G-4'e bağlı. **partial**
 - [x] **P-3** iki yayın yolu; GoReleaser tek yol, başlatıcılar `files:`, `scripts/build.sh`, `make dist`, snapshot/release workflow; `README` yayın adımları. **partial**
@@ -98,7 +98,7 @@ Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-
 
 - [ ] **W-5** (Bu repoda değil) wifiSentinel `ParseHelperStatus` alt dize yerine JSON `state` okuma; `docs/NOTES.md` not + `docs/TODO` backlog; ayrı wifiSentinel işi. **partial note/todo**
 - [x] **X-4** SSID ayrıştırma saf fonksiyon + testler ve konum izni notu yapıldı; kalan: README "Platform notları"na "`target_ssid` Türkçe karakter içeriyorsa Windows'ta (`netsh` OEM kod sayfası, CP857) eşleşmeyebilir; boş bırakın" notu (kod sayfası dönüşümü eklenmeyecek). **partial**
-- [ ] **X-3** Windows `0600` gerçek ACL değil; X-3 tek satır + `icacls` + unit test; `docs` notu. **partial**
+- [x] **X-3** Windows `0600` gerçek ACL değil; X-3 tek satır + `icacls` + unit test; `docs` notu. **partial**
 - [x] **M-7** `portal.go` birden çok sorumluluk; `check`, `login`, `logout`, `errors`, `reason` ayrımı; `ReasonOf` tablosu.
 - [x] **M-8** `logx/export.go` üç sorumluluk; `redact`, `export`, `zip` ayrımı.
 - [x] **M-9** `config/config.go` yükleme ve doğrulama bir arada; `config`, `file`, `validate` ayrımı.

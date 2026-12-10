@@ -12,6 +12,19 @@
 
 ---
 
+### 2026-12-11 02:40-03:20 +03:00 - Template conformance, hygiene, naming, single release path
+- **Changes (all on `main`):**
+  - `725730d` T-3/T-10/T-11 `docs/features/` (5 feature docs + index), `docs/ASKED/` (3 decisions), `NOTES.local.example.md`, `*.local` ignore, template links.
+  - `fc5cc9c` T-4..T-8 template rule blocks in TODO, TODO.DONE, NOTES, STRUCTURE, CHANGELOG.
+  - `8738930` T-9/T-12 pre-push `make verify`, pre-commit blocks `*.local` + runs gitleaks; `make help` default (`LC_ALL=C` for Turkish locale).
+  - `5fb99a0` H-2 `plan.md` -> `docs/archive/plan-2026-12-08.md`.
+  - `8b88f1e` T-13 docs integrity tests (long dash, relative links, template link, feature index, Decided Gate).
+  - `0fab0c4` H-1 full-history scan clean, H-3 tag rule.
+  - `fbd520c` N-2/N-5/N-6 naming decisions, X-6 version variable kept.
+  - `76fe493` P-3 GoReleaser single path with per-OS launchers, tag-triggered draft release workflow; `scripts/build.sh` removed.
+- **Root Cause / Problem:** remaining template (T-*), hygiene (H-*), naming (N-*) and release-path (P-3) items of the 2026-12-09 feedback report.
+- **Verification:** `make verify` (pre-push hook) on every push -> all packages ok; `goreleaser check` ok; `goreleaser release --snapshot --clean` -> 5 archives, each with its launcher, binary reports `v0.1.2-SNAPSHOT-...`; history scan + `gitleaks detect --log-opts=--all` -> no leaks.
+
 ### 2026-12-09 (evening) - Feedback backlog, issues #1-#6, update check, file splits
 - **Changes (all on `main`, CI green on linux/windows/macos):**
   - `9d1d438` CI tests portable on Windows/macOS.
