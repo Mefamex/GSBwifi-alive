@@ -148,7 +148,7 @@ Linux `systemd --user`, `ExecStart=%h/.local/bin/gsbwifi-alive run`, `Restart=on
 - [`launchers/`](./launchers/); [`scripts/`](./scripts/); [`scripts/build.sh`](./scripts/build.sh).
 - [`docs/`](./docs/): `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `LOGGING`.
 - `dist/`; [`config.example.yaml`](./config.example.yaml); [`.env.example`](./.env.example).
-- [`plugin.yaml`](./plugin.yaml); [`Makefile`](./Makefile); [`CHANGELOG.md`](./CHANGELOG.md); [`LICENSE`](./LICENSE); [`plan.md`](./plan.md).
+- [`plugin.yaml`](./plugin.yaml); [`Makefile`](./Makefile); [`CHANGELOG.md`](./CHANGELOG.md); [`LICENSE`](./LICENSE); [`docs/archive/plan-2026-12-08.md`](./docs/archive/plan-2026-12-08.md).
 - [`README.md`](./README.md); [`README.tr.md`](./README.tr.md); [`.gitignore`](./.gitignore); [`.gitattributes`](./.gitattributes); [`.githooks/`](./.githooks/); [`.github/`](./.github/); [`.goreleaser.yaml`](./.goreleaser.yaml).
 - [`go.mod`](./go.mod); [`go.sum`](./go.sum); `.gitignore`; binary commit edilmez.
 

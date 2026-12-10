@@ -93,4 +93,4 @@
 - `Makefile` # `test`, `test-race`, `lint`, `build`, `dist`, `snapshot`.
 - `CHANGELOG.md` # release notes.
 - `README.md` # install, usage, configuration, launchers, security, integrations, release.
-- `plan.md` # original Go migration + contract plan.
+- `docs/archive/plan-2026-12-08.md` # original Go migration + contract plan (archived, V-6).
