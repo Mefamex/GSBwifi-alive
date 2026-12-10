@@ -84,6 +84,7 @@ Update this file whenever:
 - Windows SmartScreen and macOS Gatekeeper can block unsigned binaries; `.command` needs executable permission; `.desktop` needs executable permission + desktop trust; Linux raw binaries opened from file manager may not get a terminal, use shipped launcher.
 - macOS state/config paths, Linux XDG paths, Windows `%APPDATA%` / `%LOCALAPPDATA%`; no Unix-only shared code; `syscall.SIGTERM` is used only for graceful shutdown and cross-compiles.
 - Real live GSBWIFI smoke, NerveDispatch, wifiSentinel, and desktop GUI checks require external systems/credentials; not inferred as tested.
+- **Turkish locale and `[a-z]`:** with `LANG=tr_TR.UTF-8`, `grep`/`awk` ranges like `[a-z]` do not match `i`. Scripts and Makefile recipes that use character ranges must set `LC_ALL=C` (seen in `make help` on 2026-12-11).
 
 ---
 

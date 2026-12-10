@@ -17,7 +17,10 @@ while IFS= read -r path; do
 	.env.example | */.env.example)
 		continue
 		;;
-	.env | */.env | .env.* | *.env | *.log | *.log.* | state.json | */state.json | dist/*)
+	*.example.* | */*.example.*)
+		continue
+		;;
+	.env | */.env | .env.* | *.env | *.log | *.log.* | state.json | */state.json | dist/* | *.local | *.local.* | */*.local | */*.local.*)
 		printf 'pre-commit: yasakli dosya stage edilmis: %s\n' "$path" >&2
 		fail=1
 		;;
@@ -63,6 +66,16 @@ if [ -s "$tmp" ]; then
 		printf 'pre-commit: checksum gecerli T.C. Kimlik No bulundu: %s\n' "$tc" >&2
 		fail=1
 	done < <(cut -f2- "$tmp" | grep -oE '[0-9]{11}' | sort -u || true)
+fi
+
+# 6) gitleaks (second layer; CI mirrors it) ----------------------------------
+if command -v gitleaks >/dev/null 2>&1; then
+	if ! gitleaks protect --staged --redact --no-banner >&2; then
+		printf 'pre-commit: gitleaks gizli bilgi buldu.\n' >&2
+		fail=1
+	fi
+else
+	printf 'pre-commit: UYARI gitleaks kurulu degil; yalnizca yukaridaki regex kontrolleri calisti.\n' >&2
 fi
 
 if [ "$fail" -ne 0 ]; then

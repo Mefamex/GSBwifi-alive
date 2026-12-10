@@ -91,7 +91,7 @@ Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-
 - [x] **T-6** `docs/NOTES.md` felsefe/kural blokları + numaralı bölümler.
 - [x] **T-7** `docs/STRUCTURE.md` anti-rot kuralı; elle tutulan liste yerine generated/checked map; mevcut referans drift.
 - [x] **T-8** `CHANGELOG.md` şablon başlık + kayıt + kural bloğu.
-- [ ] **T-9** `.githooks/pre-push`, pre-commit güncellemeleri; hooks kurulumu; gitleaks fallback; `*.local` engeli; docs hook notu. **partial**
+- [x] **T-9** `.githooks/pre-push`, pre-commit güncellemeleri; hooks kurulumu; gitleaks fallback; `*.local` engeli; docs hook notu. **partial**
 - [ ] **X-6** sürüm sayısı altı yerde; `internal/cli.app.version` sil; version `cmd` + ldflags; portal `UserAgent`; `plugin.yaml` yayın sürümü; `git describe`. **partial** 2026-12-09: tek kaynak `main.version` (ldflags) + `debug.ReadBuildInfo` yedeği, GoReleaser `v` öneki, `plugin.yaml` = CHANGELOG testi; kalan: `internal/cli` paket değişkeni `version` hâlâ var (silinmedi, `Main` dolduruyor).
 
 ### Düşük
@@ -110,7 +110,7 @@ Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-
 - [x] **T-5** `docs/TODO.DONE.md` kayıt kuralları + katalog kalıpları.
 - [x] **T-10** `.gitignore`, `.gitattributes`; `*.local`, `*.local.*`, `!*.example.*`, `[Project Name]`, eksikler. **partial**
 - [x] **T-11** `<!-- Template: https://github.com/Mefamex/mfmx-project-conventions ... -->` bağlantı yorumu. **partial**
-- [ ] **T-12** `Makefile` var; kalan: argümansız `help`, `.DEFAULT_GOAL := help`, `lint` yalnızca kontrol + `fmt` ayrı, `install` `docs/NOTES.local.md`, `remove` `clean` + hooks unset. **partial**
+- [x] **T-12** `Makefile` var; kalan: argümansız `help`, `.DEFAULT_GOAL := help`, `lint` yalnızca kontrol + `fmt` ayrı, `install` `docs/NOTES.local.md`, `remove` `clean` + hooks unset. **partial**
 - [ ] **T-13** Belge bütünlük kontrolü; README link check kısmi; `docs/STRUCTURE`, `docs/features`, `docs/ASKED`, broken links, long dash, template link checks. **partial**
 - [x] **P-4** CI'a `staticcheck ./...`; `honnef.co/go/tools/cmd/staticcheck@latest`; kalan lokal bulgu M-10 `loadValidConfig`. **partial**
 - [ ] **H-1** Public repo hijyeni; `git log -p origin/main..HEAD` taraması `/mnt/|/home/|C:\Users`, `gitleaks`; push yok. **partial**

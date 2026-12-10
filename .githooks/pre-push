@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# gsbwifi-alive pre-push hook: runs the full verification before a push.
+#
+# Enable with: make install (git config core.hooksPath .githooks)
+# Team repos can block direct pushes: export PROTECTED_BRANCHES="main"
+#
+# Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there.
+set -euo pipefail
+
+PROTECTED_BRANCHES="${PROTECTED_BRANCHES:-}"
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+	target="${remote_ref#refs/heads/}"
+	for protected in $PROTECTED_BRANCHES; do
+		if [ "$target" = "$protected" ]; then
+			echo "pre-push: '$target' dalina dogrudan push engellendi; PR acin." >&2
+			exit 1
+		fi
+	done
+done
+
+echo "==> pre-push: make verify"
+make verify
