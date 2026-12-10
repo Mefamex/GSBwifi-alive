@@ -126,7 +126,7 @@ gsbwifi-alive logs --export --redact-level strict
 ## Source pointers
 
 - `internal/logx/logger.go`, `secret.go`, `rotate.go`, `export.go`
-- `internal/logx/analyze.go`, `internal/cli/logs.go`, `internal/cli/logs_inspect.go`
+- `internal/logx/analyze.go`, `internal/cli/cmd_logs.go`, `internal/cli/cmd_logs_inspect.go`
 - `internal/daemon/daemon.go`
 - `internal/portal/portal.go`, `reason.go`
-- `internal/cli/check.go`, `once.go`, `run.go`, `logout.go`, `config_*.go`
+- `internal/cli/cmd_check.go`, `once.go`, `run.go`, `logout.go`, `config_*.go`

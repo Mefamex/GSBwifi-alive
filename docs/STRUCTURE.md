@@ -38,29 +38,31 @@
 
 - `cmd/gsbwifi-alive/main.go` # thin CLI entrypoint and release version.
 - `internal/cli/app.go` # root dispatch + legacy aliases + `Main`.
-- `internal/cli/run.go` # `run`, interactive setup fallback, log-level, daemon startup.
-- `internal/cli/once.go` # single check, status output, log-level.
-- `internal/cli/check.go` # diagnostic check + report; optional login/logout tests + saved quota.
-- `internal/cli/quota.go` # read-only portal quota; human + `quota --json`.
-- `internal/cli/status.go` # `status`, `status --json`, printable status + quota.
-- `internal/cli/logout.go` # `EndSession`, status update + log-level.
-- `internal/cli/paths.go` # `paths`, `paths --json`.
-- `internal/cli/logs.go` # `logs`, export, anonymization plumbing.
-- `internal/cli/logs_inspect.go` # `logs inspect`, `--file`, `--json`, filters, rotated reading.
-- `internal/cli/config.go` # `config` / `settings` dispatch + scenario help.
-- `internal/cli/config_set.go` # `set`, credential prompts, flags, `.env` update.
-- `internal/cli/config_show.go` # `show`, masked status + validation + next steps.
-- `internal/cli/config_init.go` # `init`, generated `config.yaml`, `--force`.
-- `internal/cli/config_path.go` # `path`.
+- `internal/cli/cmd_run.go` # `run`, interactive setup fallback, log-level, daemon startup.
+- `internal/cli/cmd_once.go` # single check, status output, log-level.
+- `internal/cli/cmd_check.go` # diagnostic check + report; optional login/logout tests + saved quota.
+- `internal/cli/cmd_quota.go` # read-only portal quota; human + `quota --json`.
+- `internal/cli/cmd_status.go` # `status`, `status --json`, printable status + quota.
+- `internal/cli/cmd_logout.go` # `EndSession`, status update + log-level.
+- `internal/cli/cmd_paths.go` # `paths`, `paths --json`.
+- `internal/cli/cmd_logs.go` # `logs`, export, anonymization plumbing.
+- `internal/cli/cmd_logs_inspect.go` # `logs inspect`, `--file`, `--json`, filters, rotated reading.
+- `internal/cli/settings.go` # `config` / `settings` dispatch + scenario help.
+- `internal/cli/settings_set.go` # `set`, credential prompts, flags, `.env` update.
+- `internal/cli/settings_show.go` # `show`, masked status + validation + next steps.
+- `internal/cli/settings_init.go` # `init`, generated `config.yaml`, `--force`.
+- `internal/cli/settings_path.go` # `path`.
 - `internal/config/dotenv.go` # the only `.env` parser/writer: `ParseDotEnv`, `UpsertDotEnv`, quoting.
 - `internal/config/config_file.go` # `config.yaml` reading; `internal/config/validate.go` # `Validate`, `Secrets`, placeholders.
 - `internal/fsutil/atomic.go` # atomic write; `rename_other.go` / `rename_windows.go` replace.
-- `internal/cli/update.go` # `update`, `--json`; `internal/cli/update_notify.go` # background notice in `run`.
+- `internal/cli/cmd_update.go` # `update`, `--json`; `internal/cli/cmd_update_notify.go` # background notice in `run`.
 - `internal/update/check.go` # GitHub Releases request, 24 h cache; `semver.go` # `Newer`.
-- `internal/cli/pause.go` # no-args pause + conditions.
-- `internal/cli/pause_windows.go` # Windows `GetConsoleProcessList`.
-- `internal/cli/pause_other.go` # non-Windows no-op.
-- `internal/cli/interactive.go` # no-args + missing-credentials guidance + terminal checks.
+- `internal/cli/terminal_pause.go` # no-args pause + conditions.
+- `internal/cli/terminal_pause_windows.go` # Windows `GetConsoleProcessList`.
+- `internal/cli/terminal_pause_other.go` # non-Windows no-op.
+- `internal/cli/cmd_launch.go` # no-args double-click flow + missing-credentials guidance.
+- `internal/cli/terminal.go` # the only terminal detection (`isInteractiveTerminal`, `stdinIsTerminal`, `stdoutIsTerminal`).
+- File prefixes in `internal/cli`: `cmd_*` one command each, `settings_*` the settings/config command, `runtime*` shared setup, `terminal*` terminal + pause, `output*` printing helpers, `usage*` help.
 - `internal/cli/usage.go` # root help; `internal/cli/usage_commands.go` # per-command help table.
 - `internal/logx/logger.go` # `slog` setup, levels, masking integration, output/file logging.
 - `internal/logx/secret.go` # `Secret`, T.C. Kimlik masking, sensitive attr redaction.

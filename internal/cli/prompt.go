@@ -85,8 +85,3 @@ func promptLine(label string) (string, error) {
 func promptSecret(label string) (string, error) {
 	return newPrompter(os.Stdin, os.Stdout).secret(label)
 }
-
-// stdinIsTerminal reports whether standard input is attached to a terminal.
-func stdinIsTerminal() bool {
-	return term.IsTerminal(int(os.Stdin.Fd()))
-}

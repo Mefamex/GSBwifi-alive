@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"os"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/config"
 	"github.com/Mefamex/GSBwifi-alive/internal/logx"
@@ -150,4 +151,11 @@ func warnPermissions(cfg *config.Config, logger *slog.Logger) {
 	for _, warning := range cfg.Warnings() {
 		logger.Warn("configuration permissions", "warning", warning)
 	}
+}
+
+func resolvePaths(configPath string) (config.Paths, error) {
+	if configPath == "" {
+		configPath = os.Getenv("GSBWIFI_CONFIG")
+	}
+	return config.ResolvePaths(configPath)
 }

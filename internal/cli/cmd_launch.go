@@ -3,7 +3,6 @@ package cli
 import (
 	"fmt"
 	"io"
-	"os"
 	"strings"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/config"
@@ -86,16 +85,4 @@ func printCredentialHint(w io.Writer, configPath string) {
 	if configPath != "" {
 		fmt.Fprintf(w, "  • Özel config:    gsbwifi-alive settings set --config %s\n", configPath)
 	}
-}
-
-func isInteractiveTerminal() bool {
-	return stdinIsTerminal() && stdoutIsTerminal()
-}
-
-func stdoutIsTerminal() bool {
-	file, err := os.Stdout.Stat()
-	if err != nil {
-		return false
-	}
-	return (file.Mode() & os.ModeCharDevice) != 0
 }

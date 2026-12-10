@@ -5,8 +5,6 @@ import (
 	"io"
 	"os"
 	"strings"
-
-	"github.com/Mefamex/GSBwifi-alive/internal/config"
 )
 
 func orDash(value string) string {
@@ -31,11 +29,4 @@ func writeJSON(w io.Writer, value any) error {
 	encoder.SetIndent("", "  ")
 	encoder.SetEscapeHTML(false)
 	return encoder.Encode(value)
-}
-
-func resolvePaths(configPath string) (config.Paths, error) {
-	if configPath == "" {
-		configPath = os.Getenv("GSBWIFI_CONFIG")
-	}
-	return config.ResolvePaths(configPath)
 }
