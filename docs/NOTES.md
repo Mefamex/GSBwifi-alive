@@ -109,6 +109,11 @@ Update this file whenever:
 
 ## 7. Build, release and code rules (2026-12-09)
 
+- **Names (N-2, N-5, N-6):**
+  - `internal/plugin` keeps its name: it is the NerveDispatch plugin interface (status/paths contracts, quota in status, run lock), not general state; see its package comment.
+  - `GSBwifi-alive` is the repository name (README H1, URLs); `gsbwifi-alive` is the binary, module path suffix and document titles.
+  - `GSBWIFI_TC_KIMLIK` and `GSBWIFI_SIFRE` stay Turkish: they name Turkish identity fields users recognise, are already in released docs and user `.env` files, and are covered by `config_schema` tests; renaming would break existing setups. All other names are English.
+  - Commit scopes in use: `cli`, `config`, `daemon`, `portal`, `logx`, `plugin`, `update`, `fsutil`, `netinfo`, `launcher`, `release`, `ci`, `docs`; prefer the package name.
 - **Tags:** `v0.1.0` is a lightweight tag; `v0.1.1` and `v0.1.2` are annotated. Never move or rewrite a published tag; create the next one with `git tag -a vX.Y.Z -m ...` (H-3).
 - **Public history hygiene (2026-12-11):** full-history scan of all refs found no personal absolute paths, phone numbers/WhatsApp IDs or real T.C. Kimlik No; `gitleaks detect --log-opts=--all` found no leaks (75 commits). Re-run before each release: `git log -p --all | grep -E '(/mnt/|/home/|/Users/)[A-Za-z0-9._-]+'` and `gitleaks detect --redact --log-opts=--all` (H-1).
 
