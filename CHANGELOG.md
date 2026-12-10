@@ -1,5 +1,7 @@
 # Changelog
 
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
+
 ## Unreleased
 
 ### Added

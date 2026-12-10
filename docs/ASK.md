@@ -2,6 +2,8 @@
 
 > **Core Principle:** *"Never code on an unverified assumption."*
 
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
+
 ---
 
 ## 1. Open Questions
@@ -44,3 +46,13 @@ Mefamex kararları (2026-12-09): V-1 ... V-10 önerildiği gibi onaylandı. The 
 | D-16 | Go minimum | Go 1.25 (x/sys v0.44.0 for GO-2026-5024); x/term not bumped (needs Go 1.26). | Claude; security fix with the smallest toolchain jump. |
 | D-17 | Community PRs #1, #2 | Squash-merged. | Mefamex: "Evet, merge et". |
 | D-18 | Push / release | Claude may push to `main` without asking; tag and GitHub release are done together with Mefamex at the end of the day. | Mefamex (2026-12-09). |
+
+---
+
+## 3. Decided Gate
+
+One line per decided topic; details in `docs/ASKED/`.
+
+- **End Session logout:** `logout` uses the portal's End Session, not `GET /logout`; live test only with Mefamex. ([end-session-logout](./ASKED/end-session-logout.md))
+- **Portal quota:** read-only `quota` + persistent status, 5-minute refresh while `run` is open. ([portal-quota](./ASKED/portal-quota.md))
+- **No OS service:** never a service or autostart. ([no-os-service](./ASKED/no-os-service.md))

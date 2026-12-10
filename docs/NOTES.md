@@ -1,5 +1,7 @@
 # NOTES — Engineering Memory and Technical Constraints
 
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
+
 ## Architecture Decisions and Trade-offs
 
 - `cmd/gsbwifi-alive` stays a thin `main`. Reusable/testable CLI logic lives in `internal/cli`; existing core packages remain `internal/config`, `internal/daemon`, `internal/logx`, `internal/netinfo`, `internal/plugin`, `internal/portal`.

@@ -3,6 +3,8 @@
 > **Context Anchor:**
 > `gsbwifi-alive` provides a secure cross-platform GSBWIFI captive-portal keep-alive CLI. The current milestone (after v0.1.2) is finishing the feedback backlog, quota + End Session, and the next release with Mefamex. Remaining live checks require real GSBWIFI credentials/network or external NerveDispatch/wifiSentinel installations.
 
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
+
 ---
 
 ## 1. Developer Quick Inbox
@@ -57,7 +59,7 @@ Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-
 - [ ] **N-2** `internal/plugin` adı içeriği anlatmıyor; `internal/state` veya gerekçe. **partial**
 - [ ] **P-2** planlanan `daemon/state.go` + `Secret` kullanımı; `state.go` var, `Secret` G-4'e bağlı. **partial**
 - [ ] **P-3** iki yayın yolu; GoReleaser tek yol, başlatıcılar `files:`, `scripts/build.sh`, `make dist`, snapshot/release workflow; `README` yayın adımları. **partial**
-- [ ] **T-3** eksik `docs/`: `docs/ASKED/_TEMPLATE.md`, `docs/NOTES.local.example.md`, `docs/features/README.md`, `docs/features/_TEMPLATE.md`, feature dosyaları; `docs/ASK.md` kısmi. **partial**
+- [x] **T-3** eksik `docs/`: `docs/ASKED/_TEMPLATE.md`, `docs/NOTES.local.example.md`, `docs/features/README.md`, `docs/features/_TEMPLATE.md`, feature dosyaları; `docs/ASK.md` kısmi. **partial**
 - [ ] **T-4** `docs/TODO.md` şablon kural bloğu + bölüm yapısını tamamlama. *(Bu liste yalnızca kalan maddeleri ekler.)*
 - [ ] **T-6** `docs/NOTES.md` felsefe/kural blokları + numaralı bölümler.
 - [ ] **T-7** `docs/STRUCTURE.md` anti-rot kuralı; elle tutulan liste yerine generated/checked map; mevcut referans drift.
@@ -79,8 +81,8 @@ Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-
 - [ ] **N-5** Küçük adlandırma tutarsızlıkları; commit scope listesi; `file_rename_*` -> `fsutil` referansları; `GSBwifi-alive` H1. **partial**
 - [ ] **N-6** Türkçe ortam değişkeni adları; `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE` uyumluluk gerekçesi `docs/NOTES.md`. **partial**
 - [ ] **T-5** `docs/TODO.DONE.md` kayıt kuralları + katalog kalıpları.
-- [ ] **T-10** `.gitignore`, `.gitattributes`; `*.local`, `*.local.*`, `!*.example.*`, `[Project Name]`, eksikler. **partial**
-- [ ] **T-11** `<!-- Template: https://github.com/Mefamex/mfmx-project-conventions ... -->` bağlantı yorumu. **partial**
+- [x] **T-10** `.gitignore`, `.gitattributes`; `*.local`, `*.local.*`, `!*.example.*`, `[Project Name]`, eksikler. **partial**
+- [x] **T-11** `<!-- Template: https://github.com/Mefamex/mfmx-project-conventions ... -->` bağlantı yorumu. **partial**
 - [ ] **T-12** `Makefile` var; kalan: argümansız `help`, `.DEFAULT_GOAL := help`, `lint` yalnızca kontrol + `fmt` ayrı, `install` `docs/NOTES.local.md`, `remove` `clean` + hooks unset. **partial**
 - [ ] **T-13** Belge bütünlük kontrolü; README link check kısmi; `docs/STRUCTURE`, `docs/features`, `docs/ASKED`, broken links, long dash, template link checks. **partial**
 - [x] **P-4** CI'a `staticcheck ./...`; `honnef.co/go/tools/cmd/staticcheck@latest`; kalan lokal bulgu M-10 `loadValidConfig`. **partial**

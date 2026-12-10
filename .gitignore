@@ -1,4 +1,4 @@
-# Secrets and local configuration — never commit these.
+# Secrets and local configuration - never commit these.
 .env
 .env.*
 !.env.example
@@ -20,6 +20,11 @@ gsbwifi-alive-support-*.zip
 # OS noise
 .DS_Store
 Thumbs.db
+
+# Private / local notes and overrides (e.g. docs/NOTES.local.md); templates (*.example.*) stay tracked
+*.local
+*.local.*
+!*.example.*
 
 # Local scratch
 _BRIEF.md

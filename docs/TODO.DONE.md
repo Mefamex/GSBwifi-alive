@@ -2,6 +2,8 @@
 
 > Latest first. Verification lines are repeatable commands + short results; no raw logs or secrets.
 
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
+
 ---
 
 ### 2026-12-09 (evening) - Feedback backlog, issues #1-#6, update check, file splits

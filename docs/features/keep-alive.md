@@ -1,0 +1,67 @@
+# Keep-alive
+
+> **What It Does:** Keeps a GSBWIFI captive-portal session alive: checks connectivity in a loop and logs in again when the portal asks for it.  
+> **Status:** Active  
+> **Private notes:** No  
+> **Last verified:** 2026-12-11, commit `7f343ef` (unit tests only; live portal not re-tested since 2026-12-09)  
+> **Verification command:** `go test -count=1 ./internal/daemon/ ./internal/portal/` -> `ok` for both
+
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
+
+---
+
+## 1. Invariants (DO NOT)
+
+- Never send credentials to any host other than `portal.login_url`'s host, never over plain HTTP, never follow redirects on login.
+- Never keep retrying after `invalid_credentials`; automatic login stays off until the credentials change or the program restarts (account lockout risk).
+- Never solve or forward CAPTCHA/OTP; report `captcha_required` and back off.
+- Never run as an OS service or autostart entry; it works only while the app is open (`docs/ASK.md` D-14).
+- Never let two instances run; `run` holds `run.lock` with an OS file lock.
+
+---
+
+## 2. How It Works
+
+1. `run` (or double click) acquires `run.lock`, loads config, starts `daemon.Run`.
+2. Each cycle: optional SSID filter, `Portal.CheckInternet` on `portal.test_url`.
+3. 204 (or empty 200) means connected; a portal answer means `portal_login_needed` and `Portal.Login` POSTs the form to `portal.login_url`, then checks again.
+4. Result goes to `state.json` (`status --json` contract) and the log.
+5. Next delay: `check_interval` when connected; 10 s while disconnected; doubling up to 5 min on `login_failed`, up to 15 min on `captcha_required`.
+
+---
+
+## 3. Settings and Environment Variables
+
+`check_interval` / `GSBWIFI_CHECK_INTERVAL` (default 60 s, minimum 5 s), `target_ssid` / `GSBWIFI_TARGET_SSID`, `portal.*` / `GSBWIFI_LOGIN_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`. Defaults: `config.example.yaml`.
+
+---
+
+## 4. Limits and Gotchas
+
+- On 2026-12-09 GSBWIFI answered 204 on `generate_204` after the internet session was ended; connected may be reported while logged out (open item in `docs/TODO.md`).
+- 401, failure redirects and rejection text are `invalid_credentials`; an unknown 200 or a 403 is `login_failed` and is retried.
+- The older Python implementation does not honor `run.lock`; never run both.
+
+---
+
+## 5. How to Test
+
+- `go test -race -count=1 ./internal/daemon/ ./internal/portal/ ./internal/plugin/`
+- Manual (with Mefamex): `gsbwifi-alive check --test-login`, then `gsbwifi-alive run` and watch `status`.
+
+---
+
+## 6. Related Files
+
+- `internal/daemon/` - loop, cycle, backoff, credential suspension, state.
+- `internal/portal/check.go`, `login.go`, `client.go`, `errors.go` - HTTP side.
+- `internal/plugin/status.go`, `lock.go` - status contract, single-run lock.
+- `internal/cli/cmd_run.go`, `cmd_once.go`, `cmd_launch.go` - entry points.
+
+---
+
+## 7. Links
+
+- **Decisions:** `docs/ASK.md` V-1, V-3, V-8, D-14
+- **Open tasks:** "Confirm the `generate_204` finding live", "Live test with Mefamex"
+- **History:** `docs/TODO.DONE.md`

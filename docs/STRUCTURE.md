@@ -2,6 +2,8 @@
 
 > **Purpose:** Answers "Where is X?" and "What does this folder/file do?" Cold-start map read by developers and AI agents before navigating the codebase.
 
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
+
 ---
 
 ## 1. Folder Layout
@@ -28,7 +30,7 @@
     - darwin/            # `.command`
     - linux/             # `.desktop` + `.sh`
 - scripts/               # Build + verification tools; `build.sh`
-- docs/                  # TODO, NOTES, STRUCTURE, completion log
+- docs/                  # TODO, NOTES, STRUCTURE, ASK + ASKED/ decisions, features/, completion log
 - dist/                  # (generated) Builds + release artifacts
 - .env.example           # Credential template; real `.env` is local/private
 - config.example.yaml    # Config template; real `config.yaml` is local
