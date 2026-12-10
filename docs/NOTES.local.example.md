@@ -1,4 +1,4 @@
-# NOTES.local — Private / Local Notes
+# NOTES.local - Private / Local Notes
 
 > **What this file is:** Machine-specific or confidential notes that must never enter the repository. This `.example.md` file is the tracked **template**; real notes live in `docs/NOTES.local.md`. Copy it to `docs/NOTES.local.md` when you need it; `.gitignore` and `.githooks/pre-commit` keep it out of Git.  
 > **Belongs here:** Local paths, internal network addresses and hostnames, people/client/stakeholder names, confidential business context, and **where** a secret is stored ("API token is in password manager under `project-x`"). Feature-specific private items belong in `docs/features/<feature>.local.md` if the project uses `docs/features/`.  
@@ -39,7 +39,7 @@
 ## 4. Confidential Context and Decisions
 *Business context, commercial/personal reasons, or private decisions:*
 
-- **[YYYY-MM-DD] — [Topic]:** [Context or decision and rationale]
+- **[YYYY-MM-DD] - [Topic]:** [Context or decision and rationale]
 
 ---
 
