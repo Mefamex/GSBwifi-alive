@@ -23,7 +23,6 @@
 
 ## 3. High Priority
 
-- [ ] **Docs:** `docs/LOGGING.md` does not yet list `login_failed` / `unrecognized_login_response` and the quota error values.
 - [ ] **Launchers call `run` explicitly (decision open, `docs/ASK.md` Q-1):** proposed change is only in `launchers/*` (`.sh`, `.command`, `.cmd` add `run`; `.desktop` keeps `Terminal=true`); app code unchanged.
 - [ ] **External integration:** Run NerveDispatch plugin load/action and wifiSentinel `portal_helper_status_cmd="gsbwifi-alive status --json"` checks when installed.
 - [ ] **OS verification:** Run double-click launchers on Windows, macOS, and Linux desktop; verify unsigned-app guidance.
@@ -69,7 +68,7 @@ Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-
 ### Düşük
 
 - [ ] **W-5** (Bu repoda değil) wifiSentinel `ParseHelperStatus` alt dize yerine JSON `state` okuma; `docs/NOTES.md` not + `docs/TODO` backlog; ayrı wifiSentinel işi. **partial note/todo**
-- [ ] **X-4** SSID ayrıştırma saf fonksiyon + testler ve konum izni notu yapıldı; kalan: README "Platform notları"na "`target_ssid` Türkçe karakter içeriyorsa Windows'ta (`netsh` OEM kod sayfası, CP857) eşleşmeyebilir; boş bırakın" notu (kod sayfası dönüşümü eklenmeyecek). **partial**
+- [x] **X-4** SSID ayrıştırma saf fonksiyon + testler ve konum izni notu yapıldı; kalan: README "Platform notları"na "`target_ssid` Türkçe karakter içeriyorsa Windows'ta (`netsh` OEM kod sayfası, CP857) eşleşmeyebilir; boş bırakın" notu (kod sayfası dönüşümü eklenmeyecek). **partial**
 - [ ] **X-3** Windows `0600` gerçek ACL değil; X-3 tek satır + `icacls` + unit test; `docs` notu. **partial**
 - [x] **M-7** `portal.go` birden çok sorumluluk; `check`, `login`, `logout`, `errors`, `reason` ayrımı; `ReasonOf` tablosu.
 - [x] **M-8** `logx/export.go` üç sorumluluk; `redact`, `export`, `zip` ayrımı.

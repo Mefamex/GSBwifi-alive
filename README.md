@@ -44,6 +44,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 - Source builds require Go 1.25+. `Makefile`, `.goreleaser.yaml`, and `scripts/build.sh` provide local build paths; `scripts/build.sh` is not needed when using a release archive.
 - A terminal is required for interactive setup. Non-interactive runs need `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`, or pre-saved credentials; passwords can also be piped with `--password-stdin`.
 - Optional location permission can improve SSID reading on Windows 11 (24H2+), macOS 14+, or macOS 15+. SSID reading is not needed for basic portal detection. Disable randomized MAC on portal Wi-Fi. Disable `sudo`; none is used.
+- `target_ssid` with Turkish characters may not match on Windows (`netsh` prints the OEM code page, CP857); leave it empty in that case.
 
 ## 4. Installation and Quick Start
 

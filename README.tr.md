@@ -44,6 +44,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 - Kaynaktan derleme Go 1.25+. `Makefile`, `.goreleaser.yaml`, `scripts/build.sh`. Release arşivinde `scripts/build.sh` gerekmez.
 - Etkileşimli kurulum için terminal. Etkileşimsiz çalıştırma için `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE` ya da önceden kayıtlı kimlik; şifre `--password-stdin` ile verilebilir.
 - SSID okuma için Windows 11 (24H2+), macOS 14+, macOS 15+ konum izni istenebilir. Temel portal tespiti SSID istemez. Portal Wi-Fi rastgele MAC özelliğini kapatın. `sudo` kullanılmaz.
+- `target_ssid` Türkçe karakter içeriyorsa Windows'ta eşleşmeyebilir (`netsh` OEM kod sayfası, CP857); bu durumda boş bırakın.
 
 ## 4. Kurulum ve Hızlı Başlangıç
 
