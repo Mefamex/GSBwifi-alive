@@ -12,7 +12,7 @@
 
 ---
 
-### 2026-12-11 02:40-03:20 +03:00 - Template conformance, hygiene, naming, single release path
+### 2026-12-11 02:40-02:55 +03:00 - Template conformance, hygiene, naming, single release path
 - **Changes (all on `main`):**
   - `725730d` T-3/T-10/T-11 `docs/features/` (5 feature docs + index), `docs/ASKED/` (3 decisions), `NOTES.local.example.md`, `*.local` ignore, template links.
   - `fc5cc9c` T-4..T-8 template rule blocks in TODO, TODO.DONE, NOTES, STRUCTURE, CHANGELOG.
