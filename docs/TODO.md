@@ -47,7 +47,7 @@
 
 ## Remaining Orta / Düşük maddeler - geri bildirim raporu (2026-12-09)
 
-Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-09 akşamı bitti (ayrıntı ve commit'ler `docs/TODO.DONE.md`); `partial` notları kısmen yapılan işi belirtir. Kalan iş sırası: M-11, şablon maddeleri (T-*), N-*, H-*.
+Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-09 akşamı bitti (ayrıntı ve commit'ler `docs/TODO.DONE.md`); `partial` notları kısmen yapılan işi belirtir. Kalan iş sırası: M-11, şablon maddeleri (T-*), N-*, H-*. Kaynak rapor (masaüstündeki geri bildirim dosyası) 2026-12-11 silindi; kalan her madde bu listede.
 
 ### Orta
 
@@ -69,6 +69,7 @@ Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-
 ### Düşük
 
 - [ ] **W-5** (Bu repoda değil) wifiSentinel `ParseHelperStatus` alt dize yerine JSON `state` okuma; `docs/NOTES.md` not + `docs/TODO` backlog; ayrı wifiSentinel işi. **partial note/todo**
+- [ ] **X-4** SSID ayrıştırma saf fonksiyon + testler ve konum izni notu yapıldı; kalan: README "Platform notları"na "`target_ssid` Türkçe karakter içeriyorsa Windows'ta (`netsh` OEM kod sayfası, CP857) eşleşmeyebilir; boş bırakın" notu (kod sayfası dönüşümü eklenmeyecek). **partial**
 - [ ] **X-3** Windows `0600` gerçek ACL değil; X-3 tek satır + `icacls` + unit test; `docs` notu. **partial**
 - [x] **M-7** `portal.go` birden çok sorumluluk; `check`, `login`, `logout`, `errors`, `reason` ayrımı; `ReasonOf` tablosu.
 - [x] **M-8** `logx/export.go` üç sorumluluk; `redact`, `export`, `zip` ayrımı.
