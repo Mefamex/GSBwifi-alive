@@ -72,6 +72,9 @@ actions:
   - id: login-now
     label: "Şimdi Kontrol Et ve Giriş Yap"
     cmd: ["./gsbwifi-alive", "once"]
+  - id: quota
+    label: "Portal Kota Bilgileri"
+    cmd: ["./gsbwifi-alive", "quota", "--json"]
   - id: logout
     label: "Oturumu Kapat (Test)"
     cmd: ["./gsbwifi-alive", "logout"]

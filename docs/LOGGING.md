@@ -35,7 +35,7 @@ Cycle fields:
 | Field | Meaning |
 | :--- | :--- |
 | `cycle_id`, `cycle_seq` | Correlate all lines from one daemon check; `cycle-N`. |
-| `phase` | `cycle_started`, `ssid`, `portal_check`, `portal_check_skipped`, `login`, `verify`, `status_write`, `cycle_finished`, `next_cycle`, `check_started`, `check_finished`, `test_login`, `test_logout`, `logout`. |
+| `phase` | `cycle_started`, `ssid`, `portal_check`, `portal_check_skipped`, `login`, `verify`, `quota`, `status_write`, `cycle_finished`, `next_cycle`, `check_started`, `check_finished`, `test_login`, `test_logout`, `logout`. |
 | `state` | `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. |
 | `check_status`, `verify_status` | What `CheckInternet` saw before/after login. |
 | `duration_ms` (every phase), `login_duration_ms` (verify) | Timing in milliseconds. |

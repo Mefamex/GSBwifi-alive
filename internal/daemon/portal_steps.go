@@ -49,6 +49,7 @@ func (d *Daemon) login(ctx context.Context, c *cycle, result portal.CheckResult)
 		"portal_host", d.portalHost(),
 		"location_host", urlHost(result.Location),
 	)
+	d.syncQuotaStatus(&c.status, c.now)
 	d.persist(c.status)
 	if d.onLoginStart != nil {
 		d.onLoginStart()

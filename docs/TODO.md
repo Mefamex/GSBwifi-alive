@@ -13,12 +13,9 @@
 
 ## 2. Active Sprint
 
-- [ ] **Quota + End Session (uncommitted, main checkout):** Approved by Mefamex on 2026-12-09 (see `docs/ASK.md` D-11..D-13). Implemented by an OpenCode session directly in the main checkout on top of the old `9d1d438` base; not committed. Before committing:
-  - rebase onto `origin/main` (it conflicts with G-4, the M-7 split of `portal.go` and the M-12 split of `usage.go`);
-  - split `internal/portal/quota.go` (421 lines) and `internal/portal/end_session.go` (287 lines), otherwise `TestProductionFilesStayUnderLineLimit` fails;
-  - the session stopped at 22:10 while applying "Minor" review hardening; re-run `gofmt`, vet (linux/windows/darwin), `go test -race`, `staticcheck`;
-  - update `docs/STRUCTURE.md`, `README*`, `plugin.yaml`, `CHANGELOG.md` with the final shape.
 - [ ] **Live test with Mefamex (together, not alone):** `check` baseline, `check --test-login`, `quota`, `quota --json`, `status`, `logout` (End Session), real internet + portal root check after logout, `check --test-login --test-logout`, 5-minute quota refresh while `run` is open, last-known quota restored after restart.
+  - **Risk to check first:** `EndSession` opens `/index.html` with a fresh cookie jar and does not log in. If the portal ties the active session to the browser's `JSESSIONID` (not to the IP/MAC), `logout` will report "no session" and do nothing; then it must log in first (as `quota` does) before pressing End Session.
+  - Also check whether the extra web-session login done by `quota` affects the running internet session.
 - [ ] **Confirm the `generate_204` finding live:** on 2026-12-09 the portal answered 204 on `connectivitycheck.gstatic.com/generate_204` while the internet session was ended. If confirmed, `CheckInternet` (204 = connected) can report `connected` while logged out; pick a test URL or a portal-root check that the portal does not whitelist.
 - [ ] **Release:** after the items above, with Mefamex at the end of the day (tag, notes from `CHANGELOG.md` Unreleased, `plugin.yaml` version).
 
@@ -26,7 +23,7 @@
 
 ## 3. High Priority
 
-- [ ] **Docs for today's features:** `README.md`, `README.tr.md` and `docs/LOGGING.md` do not yet describe the `update` command, `update_check`, and the `login_failed` / `unrecognized_login_response` code. Do it together with the quota commit (the main checkout has uncommitted edits in these files).
+- [ ] **Docs:** `docs/LOGGING.md` does not yet list `login_failed` / `unrecognized_login_response` and the quota error values.
 - [ ] **Launchers call `run` explicitly (decision open, `docs/ASK.md` Q-1):** proposed change is only in `launchers/*` (`.sh`, `.command`, `.cmd` add `run`; `.desktop` keeps `Terminal=true`); app code unchanged.
 - [ ] **External integration:** Run NerveDispatch plugin load/action and wifiSentinel `portal_helper_status_cmd="gsbwifi-alive status --json"` checks when installed.
 - [ ] **OS verification:** Run double-click launchers on Windows, macOS, and Linux desktop; verify unsigned-app guidance.

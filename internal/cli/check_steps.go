@@ -107,7 +107,7 @@ func runTestLogout(ctx context.Context, client *portal.Portal, report *checkRepo
 		return exitError
 	}
 	started := time.Now()
-	err := client.Logout(ctx)
+	err := client.EndSession(ctx)
 	if err != nil {
 		report.TestLogout = string(portal.CodeOf(err))
 		checkPhase(logger, checkID, "test_logout",

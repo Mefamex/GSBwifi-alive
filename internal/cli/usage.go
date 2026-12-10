@@ -69,7 +69,7 @@ func cmdHelp(args []string, stdout, stderr io.Writer) int {
 // suggestCommand returns a near match for an unknown command, or "".
 func suggestCommand(input string) string {
 	commands := []string{
-		"run", "once", "status", "logout", "check", "paths",
+		"run", "once", "status", "logout", "check", "quota", "paths",
 		"logs", "config", "settings", "update", "version", "help",
 	}
 	lower := input

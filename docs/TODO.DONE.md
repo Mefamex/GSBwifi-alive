@@ -19,8 +19,12 @@
 - **Verification:** per commit `gofmt -l .` (empty), `go vet ./...` with `GOOS=linux|windows|darwin`, `go test -race -count=1 ./...`, `staticcheck ./...` (3 OS); splits additionally checked as pure moves by comparing sorted non-import lines of old vs new files (identical).
 - **Not done:** live GSBWIFI test, quota/End Session commit (see `docs/TODO.md` Active Sprint).
 
-### 2026-12-09 (evening, uncommitted) - Live portal findings, quota and End Session
-- **Changes:** none committed. In the main checkout: `portal.EndSession`, `portal.Quota`, `quota` command, persistent quota in status (5-minute refresh while `run` is open).
+### 2026-12-11 - Quota and End Session committed
+- **Changes:** the 2026-12-09 OpenCode work from the main checkout moved onto `main`: `portal.EndSession`, `portal.Quota`, `quota` command, persistent quota in status/check (5-minute refresh while `run` is open). `portal/quota.go` and `portal/end_session.go` split under 250 lines (pure move); web-session 403 now `login_failed` like `Login`; README `quota` + `update` docs.
+- **Verification:** `gofmt -l .` empty, `go vet` linux/windows/darwin, `go test -race -count=1 ./...`, `staticcheck` 3 OS; split checked as pure move.
+
+### 2026-12-09 (evening) - Live portal findings, quota and End Session
+- **Changes:** implemented by OpenCode in the main checkout, left uncommitted when the session hit its context limit at 22:10.
 - **Findings (live, with Mefamex's credentials entered by Mefamex in the terminal):** `/logout` only ends the web session; the internet session ends only with the portal's End Session button; quota lives in the "Kota Bilgileri" tab. Details in `docs/NOTES.md`.
 - **Verification:** local `httptest` only; live test postponed to a session with Mefamex.
 

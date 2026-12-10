@@ -33,7 +33,8 @@ func cmdLogout(args []string, stdout, stderr io.Writer) int {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	if err := env.portal.Logout(ctx); err != nil {
+	endSessionResult, err := env.portal.EndSessionOutcome(ctx)
+	if err != nil {
 		code := portal.CodeOf(err)
 		env.log.Error("logout failed",
 			"phase", "logout",
@@ -51,7 +52,11 @@ func cmdLogout(args []string, stdout, stderr io.Writer) int {
 		"duration_ms", time.Since(logoutStarted).Milliseconds(),
 		"portal_host", env.portal.LoginHost(),
 	)
-	fmt.Fprintln(stdout, "çıkış isteği gönderildi")
+	if endSessionResult == portal.EndSessionNoSession {
+		fmt.Fprintln(stdout, "aktif oturum yok; çıkışa gerek yok")
+	} else {
+		fmt.Fprintln(stdout, "çıkış isteği gönderildi")
+	}
 	clearDisconnectedStatus(env.cfg, env.log)
 	return exitOK
 }

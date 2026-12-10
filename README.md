@@ -30,10 +30,11 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 
 ## 2. Key Capabilities
 
-- **Continuous keep-alive:** `run`, `once`, `check`, `logout`, `status`, `settings`, `paths`, `logs`, and a one-command interactive launcher.
+- **Continuous keep-alive:** `run`, `once`, `check`, `quota`, `logout`, `status`, `settings`, `paths`, `logs`, and a one-command interactive launcher.
 - **Secure portal login:** HTTPS only, certificate verification, no redirects, no proxy inheritance, credentials sent only to the configured portal host.
 - **Safe failure handling:** rejected credentials stop retries; CAPTCHA backs off; errors are classified without response bodies; a single-run lock protects state.
 - **Fresh status:** `status` / `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, and PID checks. Old snapshots from a stopped process become `disconnected`, not stale portal failures.
+- **Portal quota:** `quota` / `quota --json`; two-package output where present; `details.quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`; refresh every 5 minutes while `run` is open. Per package: `package_type`, `total_quota_mb`, `remaining_quota_mb`, `start_date`, `end_date`, `remaining_time`.
 - **Portable output:** human-readable Turkish CLI, quiet console logs, `-v` / `--verbose`, `--log-level debug`, rotated file logs, `logs inspect`, anonymized `logs --export`.
 - **Double click:** Windows `.cmd`, macOS `.command`, Linux `.desktop`, and shell launchers ask for missing credentials, start foreground protection, print progress, and pause where needed.
 
@@ -85,6 +86,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 target_ssid: ""            # empty disables SSID filter
 check_interval: 60         # seconds, minimum 5
 log_level: info
+update_check: true        # daily check for a newer release (notify only)
 portal:
   login_url: "https://wifi.gsb.gov.tr/j_spring_security_check"
   logout_url: "https://wifi.gsb.gov.tr/logout"
@@ -94,7 +96,7 @@ portal:
   success_text: "giriş başarılı"
 ```
 
-Prefer interactive `settings set` or `--password-stdin`. `--password` can reach command history and `ps`; it is listed last. `--tc`, `--password`, `--password-stdin`, `--config` are command-line forms; see `gsbwifi-alive settings set --help`. For example, `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin` is preferred over `gsbwifi-alive settings set --tc <11-haneli-tc> --password 'sifre'`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_TC_KIMLIK`, and `GSBWIFI_SIFRE` are supported. Old `config.ini`, `--speed`, and `--full-cycle` are not.
+Prefer interactive `settings set` or `--password-stdin`. `--password` can reach command history and `ps`; it is listed last. `--tc`, `--password`, `--password-stdin`, `--config` are command-line forms; see `gsbwifi-alive settings set --help`. For example, `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin` is preferred over `gsbwifi-alive settings set --tc <11-haneli-tc> --password 'sifre'`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, and `GSBWIFI_SIFRE` are supported. Old `config.ini`, `--speed`, and `--full-cycle` are not.
 
 ## 6. Usage and Commands
 
@@ -103,13 +105,15 @@ gsbwifi-alive                         # interactive setup, then continuous prote
 gsbwifi-alive run                     # foreground keep-alive
 gsbwifi-alive once                    # one check; --json for contract output
 gsbwifi-alive check                   # diagnostics; --test-login, --test-logout, --json
+gsbwifi-alive quota                   # portal quota; --json
+gsbwifi-alive update                  # newer release? notify only; --json
 gsbwifi-alive status                  # human status; --json for machine output
 gsbwifi-alive paths                   # --json prints contract paths
 gsbwifi-alive settings set            # hidden password, asked twice
 gsbwifi-alive logs --tail 100         # recent logs
 gsbwifi-alive logs inspect            # findings and recommendations
 gsbwifi-alive logs --export --yes     # anonymized support bundle
-gsbwifi-alive logout                  # test portal logout
+gsbwifi-alive logout                  # end internet session (portal `End Session`, not web `/logout`)
 gsbwifi-alive version
 ```
 

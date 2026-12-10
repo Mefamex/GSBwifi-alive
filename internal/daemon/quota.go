@@ -1,0 +1,107 @@
+package daemon
+
+import (
+	"context"
+	"math"
+	"time"
+
+	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
+	"github.com/Mefamex/GSBwifi-alive/internal/portal"
+)
+
+// QuotaProvider is implemented by portal clients that can read portal quota.
+// Keeping it optional preserves lightweight test portals and embedders.
+type QuotaProvider interface {
+	Quota(ctx context.Context, tcKimlik, sifre string) (plugin.QuotaReport, error)
+}
+
+func (d *Daemon) quotaRefreshDue(now time.Time) bool {
+	if d.lastQuotaAttemptAt.IsZero() {
+		return true
+	}
+	return now.Sub(d.lastQuotaAttemptAt) >= plugin.QuotaRefreshInterval
+}
+
+func (d *Daemon) timeUntilNextQuotaAttempt(now time.Time) (time.Duration, bool) {
+	if _, ok := d.portal.(QuotaProvider); !ok {
+		return 0, false
+	}
+	if d.lastQuotaAttemptAt.IsZero() {
+		return 0, true
+	}
+	remaining := plugin.QuotaRefreshInterval - now.Sub(d.lastQuotaAttemptAt)
+	if remaining < 0 {
+		remaining = 0
+	}
+	return remaining, true
+}
+
+func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
+	if !d.quotaRefreshDue(c.now) {
+		return
+	}
+	d.lastQuotaAttemptAt = c.now
+
+	provider, ok := d.portal.(QuotaProvider)
+	if !ok {
+		d.quotaError = "quota_unsupported"
+		c.warn("quota refresh failed", "quota",
+			"error_code", d.quotaError,
+			"reason", d.quotaError,
+		)
+		return
+	}
+
+	report, err := provider.Quota(ctx, d.cfg.Credentials.TCKimlik.Reveal(), d.cfg.Credentials.Sifre.Reveal())
+	if err != nil {
+		d.quotaError = string(portal.CodeOf(err))
+		c.warn("quota refresh failed", "quota",
+			"error_code", d.quotaError,
+			"reason", d.quotaError,
+		)
+		return
+	}
+	if !validQuotaReport(report) {
+		d.quotaError = string(portal.CodeHTTPError)
+		c.warn("quota refresh failed", "quota",
+			"error_code", d.quotaError,
+			"reason", d.quotaError,
+		)
+		return
+	}
+
+	d.quotaPackages = append([]plugin.QuotaPackage(nil), report.Packages...)
+	d.lastQuotaCheckAt = c.now
+	d.quotaError = ""
+	c.info("quota refresh completed", "quota", "package_count", len(d.quotaPackages))
+}
+
+func validQuotaReport(report plugin.QuotaReport) bool {
+	if len(report.Packages) == 0 {
+		return false
+	}
+	for _, pkg := range report.Packages {
+		if !validQuotaNumber(pkg.TotalQuotaMB) || !validQuotaNumber(pkg.RemainingQuotaMB) {
+			return false
+		}
+	}
+	return true
+}
+
+func validQuotaNumber(value float64) bool {
+	return !math.IsNaN(value) && !math.IsInf(value, 0) && value >= 0
+}
+
+func (d *Daemon) syncQuotaStatus(status *plugin.Status, now time.Time) {
+	status.Details.QuotaPackages = append([]plugin.QuotaPackage{}, d.quotaPackages...)
+	if !d.lastQuotaCheckAt.IsZero() {
+		status.Details.LastQuotaCheckAt = d.lastQuotaCheckAt.Format(time.RFC3339)
+	} else {
+		status.Details.LastQuotaCheckAt = ""
+	}
+	status.Details.QuotaError = d.quotaError
+	status.Details.QuotaStale = len(d.quotaPackages) == 0 ||
+		d.lastQuotaCheckAt.IsZero() ||
+		now.Sub(d.lastQuotaCheckAt) > plugin.QuotaRefreshInterval ||
+		d.quotaError != ""
+}

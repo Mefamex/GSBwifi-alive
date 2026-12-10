@@ -75,6 +75,11 @@ type Daemon struct {
 	onCycle        func(plugin.Status)
 	onLoginStart   func()
 
+	lastQuotaCheckAt   time.Time
+	lastQuotaAttemptAt time.Time
+	quotaPackages      []plugin.QuotaPackage
+	quotaError         string
+
 	mu     sync.Mutex
 	status plugin.Status
 }
@@ -113,6 +118,13 @@ func New(opts Options) (*Daemon, error) {
 	if d.cfg != nil {
 		if previous, err := plugin.ReadStatus(d.cfg.Paths.StateDir); err == nil {
 			d.lastLoginAt = previous.Details.LastLoginAt
+			d.quotaPackages = append([]plugin.QuotaPackage(nil), previous.Details.QuotaPackages...)
+			d.quotaError = previous.Details.QuotaError
+			if checkedAt := previous.Details.LastQuotaCheckAt; checkedAt != "" {
+				if parsed, parseErr := time.Parse(time.RFC3339, checkedAt); parseErr == nil {
+					d.lastQuotaCheckAt = parsed
+				}
+			}
 		}
 	}
 	return d, nil

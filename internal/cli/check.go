@@ -57,6 +57,8 @@ func cmdCheck(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 
+	checkSavedQuota(cfg, report, time.Now())
+
 	if *asJSON {
 		if err := writeJSON(stdout, report); err != nil {
 			fmt.Fprintln(stderr, err)

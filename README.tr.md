@@ -30,10 +30,11 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 
 ## 2. Temel Yetenekler
 
-- **Sürekli koruma:** `run`, `once`, `check`, `logout`, `status`, `settings`, `paths`, `logs`, argümansız etkileşimli başlatma.
+- **Sürekli koruma:** `run`, `once`, `check`, `quota`, `logout`, `status`, `settings`, `paths`, `logs`, argümansız etkileşimli başlatma.
 - **Güvenli giriş:** Yalnızca HTTPS, sertifika doğrulama, yönlendirme takibi yok, proxy alınmaz, kimlik yalnızca yapılandırılmış portal host'una gider.
 - **Güvenli hata yönetimi:** Kimlik reddinde otomatik deneme durur; CAPTCHA geri çekilir; hata kodları sınıflandırılır; portal gövdesi basılmaz; tek süreç kilidi durumu korur.
 - **Güncel durum:** `status`, `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, PID kontrolü. Çalışmayan sürecin eski durumu `disconnected`, `stale` olur; portal hatası gibi okunmaz.
+- **Portal kota:** `quota`, `quota --json`; varsa iki paket; `details.quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`; `run` açıkken 5 dakikada bir yenilenir. Paket alanları `package_type`, `total_quota_mb`, `remaining_quota_mb`, `start_date`, `end_date`, `remaining_time`.
 - **Taşınabilir çıktı:** Türkçe kullanıcı mesajları, sakin konsol, `-v`, `--verbose`, `--log-level debug`, dönen dosya logu, `logs inspect`, anonim `logs --export`.
 - **Çift tıklama:** Windows `.cmd`, macOS `.command`, Linux `.desktop`, shell başlatıcıları; eksik kimlik sorulur, ön plan koruması başlar, ilerleme basılır, gerekirse Enter beklenir.
 
@@ -85,6 +86,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 target_ssid: ""            # boş = SSID filtresi yok
 check_interval: 60         # saniye, en az 5
 log_level: info
+update_check: true        # günde bir yeni sürüm kontrolü (yalnız bildirim)
 portal:
   login_url: "https://wifi.gsb.gov.tr/j_spring_security_check"
   logout_url: "https://wifi.gsb.gov.tr/logout"
@@ -94,7 +96,7 @@ portal:
   success_text: "giriş başarılı"
 ```
 
-Etkileşimli `settings set` veya `--password-stdin` tercih edin. `--password`, komut geçmişine ve `ps` çıktısına düşer; yardımda son sıradadır. `--password 'sifre'` yerine `--password-stdin` ya da etkileşimli giriş kullanın. Örnek: `--tc <11-haneli-tc> --password-stdin`. Bayraklar `gsbwifi-alive settings set --help`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`. `config.ini`, `--speed`, `--full-cycle` desteklenmez.
+Etkileşimli `settings set` veya `--password-stdin` tercih edin. `--password`, komut geçmişine ve `ps` çıktısına düşer; yardımda son sıradadır. `--password 'sifre'` yerine `--password-stdin` ya da etkileşimli giriş kullanın. Örnek: `--tc <11-haneli-tc> --password-stdin`. Bayraklar `gsbwifi-alive settings set --help`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`. `config.ini`, `--speed`, `--full-cycle` desteklenmez.
 
 ## 6. Kullanım ve Komutlar
 
@@ -103,13 +105,15 @@ gsbwifi-alive                         # kurulum, sonra sürekli koruma
 gsbwifi-alive run                     # ön plan
 gsbwifi-alive once                    # tek kontrol; --json
 gsbwifi-alive check                   # teşhis; --test-login; --test-logout; --json
+gsbwifi-alive quota                   # kota; --json
+gsbwifi-alive update                  # yeni sürüm var mı? yalnız bildirir; --json
 gsbwifi-alive status                  # insan çıktısı; --json
 gsbwifi-alive paths                   # --json
 gsbwifi-alive settings set            # gizli şifre, iki kez
 gsbwifi-alive logs --tail 100         # son loglar
 gsbwifi-alive logs inspect            # bulgu ve öneri
 gsbwifi-alive logs --export --yes     # anonim destek paketi
-gsbwifi-alive logout                  # portal çıkış testi
+gsbwifi-alive logout                  # internet oturumunu kapat (portal `End Session`, web `/logout` değil)
 gsbwifi-alive version
 ```
 

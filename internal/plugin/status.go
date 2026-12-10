@@ -53,6 +53,11 @@ type Details struct {
 	LastLoginAt     string `json:"last_login_at"`
 	// Stale marks a snapshot that is too old to describe the current state.
 	Stale bool `json:"stale"`
+	// QuotaPackages holds the last successfully read portal quota packages.
+	QuotaPackages    []QuotaPackage `json:"quota_packages"`
+	LastQuotaCheckAt string         `json:"last_quota_check_at"`
+	QuotaStale       bool           `json:"quota_stale"`
+	QuotaError       string         `json:"quota_error"`
 }
 
 // ErrNoState means the daemon has not written a state file yet.
@@ -65,9 +70,11 @@ func NewStatus(version string) Status {
 		Version:       version,
 		State:         StateDisconnected,
 		Details: Details{
-			OS:   runtime.GOOS,
-			Arch: runtime.GOARCH,
-			PID:  os.Getpid(),
+			OS:            runtime.GOOS,
+			Arch:          runtime.GOARCH,
+			PID:           os.Getpid(),
+			QuotaPackages: []QuotaPackage{},
+			QuotaStale:    true,
 		},
 	}
 }

@@ -13,23 +13,29 @@ import (
 )
 
 type checkReport struct {
-	Paths          plugin.Paths `json:"paths"`
-	ConfigOK       bool         `json:"config_ok"`
-	ConfigError    string       `json:"config_error,omitempty"`
-	LoginHost      string       `json:"login_host,omitempty"`
-	CurrentSSID    string       `json:"current_ssid,omitempty"`
-	SSIDError      string       `json:"ssid_error,omitempty"`
-	InternetOnline bool         `json:"internet_online"`
-	PortalState    string       `json:"portal_state"`
-	ErrorCode      string       `json:"error_code,omitempty"`
-	TestLogin      string       `json:"test_login,omitempty"`
-	TestLogout     string       `json:"test_logout,omitempty"`
+	Paths            plugin.Paths          `json:"paths"`
+	ConfigOK         bool                  `json:"config_ok"`
+	ConfigError      string                `json:"config_error,omitempty"`
+	LoginHost        string                `json:"login_host,omitempty"`
+	CurrentSSID      string                `json:"current_ssid,omitempty"`
+	SSIDError        string                `json:"ssid_error,omitempty"`
+	InternetOnline   bool                  `json:"internet_online"`
+	PortalState      string                `json:"portal_state"`
+	ErrorCode        string                `json:"error_code,omitempty"`
+	TestLogin        string                `json:"test_login,omitempty"`
+	TestLogout       string                `json:"test_logout,omitempty"`
+	QuotaPackages    []plugin.QuotaPackage `json:"quota_packages"`
+	LastQuotaCheckAt string                `json:"last_quota_check_at"`
+	QuotaStale       bool                  `json:"quota_stale"`
+	QuotaError       string                `json:"quota_error"`
 }
 
 func newCheckReport(cfg *config.Config) *checkReport {
 	return &checkReport{
-		Paths:       plugin.FromConfig(cfg.Paths),
-		PortalState: string(portal.StatusDisconnected),
+		Paths:         plugin.FromConfig(cfg.Paths),
+		PortalState:   string(portal.StatusDisconnected),
+		QuotaPackages: []plugin.QuotaPackage{},
+		QuotaStale:    true,
 	}
 }
 
@@ -88,6 +94,24 @@ func printCheck(w io.Writer, report *checkReport) {
 	}
 	if report.TestLogout != "" {
 		fmt.Fprintf(w, "test_logout     %s\n", report.TestLogout)
+	}
+	if len(report.QuotaPackages) > 0 {
+		for _, pkg := range report.QuotaPackages {
+			name := pkg.PackageType
+			if name == "" {
+				name = "(paket adı yok)"
+			}
+			fmt.Fprintf(w, "kota           %s %.2f/%.2f MB\n", name, pkg.RemainingQuotaMB, pkg.TotalQuotaMB)
+		}
+		fmt.Fprintf(w, "kota kontrol   %s\n", orDash(report.LastQuotaCheckAt))
+	} else {
+		fmt.Fprintln(w, "kota           bilgi yok")
+	}
+	if report.QuotaStale {
+		fmt.Fprintln(w, "kota bayat     evet")
+	}
+	if report.QuotaError != "" {
+		fmt.Fprintf(w, "kota hata      %s\n", report.QuotaError)
 	}
 }
 

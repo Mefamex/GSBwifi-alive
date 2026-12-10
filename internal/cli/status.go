@@ -36,6 +36,9 @@ func cmdStatus(args []string, stdout, stderr io.Writer) int {
 		status = plugin.NewStatus(version)
 		status.Details.PID = 0
 	}
+	if status.Details.QuotaPackages == nil {
+		status.Details.QuotaPackages = []plugin.QuotaPackage{}
+	}
 	if status.SchemaVersion == 0 {
 		status.SchemaVersion = plugin.SchemaVersion
 	}
@@ -52,6 +55,7 @@ func cmdStatus(args []string, stdout, stderr io.Writer) int {
 		status.Details.Arch = runtime.GOARCH
 	}
 	status.Running = status.EffectiveRunning()
+	status.Details.QuotaStale = savedQuotaStale(status.Details.QuotaPackages, status.Details.LastQuotaCheckAt, status.Details.QuotaError, time.Now())
 
 	interval := config.DefaultCheckInterval
 	if cfg, cfgErr := config.Load(config.LoadOptions{ConfigFile: *configPath}); cfgErr == nil {
@@ -99,6 +103,24 @@ func printStatus(w io.Writer, status plugin.Status) {
 	fmt.Fprintf(w, "son hata       %s\n", lastError)
 	if status.State == plugin.StateLoginFailed && status.LastError == "invalid_credentials" {
 		fmt.Fprintln(w, "Şifre ya da TC yanlış. Düzeltmek için: gsbwifi-alive settings set")
+	}
+	if len(status.Details.QuotaPackages) > 0 {
+		for _, pkg := range status.Details.QuotaPackages {
+			name := pkg.PackageType
+			if name == "" {
+				name = "(paket adı yok)"
+			}
+			fmt.Fprintf(w, "kota           %s %.2f/%.2f MB\n", name, pkg.RemainingQuotaMB, pkg.TotalQuotaMB)
+		}
+		fmt.Fprintf(w, "kota kontrol   %s\n", orDash(status.Details.LastQuotaCheckAt))
+	} else {
+		fmt.Fprintln(w, "kota           bilgi yok")
+	}
+	if status.Details.QuotaStale {
+		fmt.Fprintln(w, "kota bayat     evet")
+	}
+	if status.Details.QuotaError != "" {
+		fmt.Fprintf(w, "kota hata      %s\n", status.Details.QuotaError)
 	}
 	if status.Details.Stale {
 		fmt.Fprintln(w, "Son bilgi bayat (gsbwifi-alive çalışmıyor). Başlatmak için: gsbwifi-alive run")

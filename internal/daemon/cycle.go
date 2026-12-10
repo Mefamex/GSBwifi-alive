@@ -36,6 +36,7 @@ func (d *Daemon) Cycle(ctx context.Context) plugin.Status {
 	case portal.StatusConnected:
 		c.status.State = plugin.StateConnected
 		c.status.Details.InternetOnline = true
+		d.refreshQuota(ctx, c)
 	case portal.StatusPortalLoginNeeded:
 		c.status.State = plugin.StateLoginInProgress
 		c.status.Details.InternetOnline = false
@@ -47,6 +48,9 @@ func (d *Daemon) Cycle(ctx context.Context) plugin.Status {
 			return c.finish(d)
 		}
 		d.verify(ctx, c)
+		if c.status.Details.InternetOnline {
+			d.refreshQuota(ctx, c)
+		}
 	default:
 		c.status.State = plugin.StateDisconnected
 		c.status.Details.InternetOnline = false

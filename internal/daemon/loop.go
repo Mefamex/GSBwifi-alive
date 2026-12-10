@@ -68,11 +68,22 @@ func (d *Daemon) shutdown(runStarted time.Time, ctx context.Context) {
 }
 
 func (d *Daemon) scheduleNext(status plugin.Status) time.Duration {
+	return d.scheduleNextAt(status, time.Now())
+}
+
+func (d *Daemon) scheduleNextAt(status plugin.Status, now time.Time) time.Duration {
 	delay := d.nextDelay(status.State)
 	multiplier := 1 << uint(min(d.failures, 4))
 	if status.State != plugin.StateLoginFailed && status.State != plugin.StateCaptchaRequired {
 		multiplier = 1
 	}
+
+	if status.State == plugin.StateConnected {
+		if quotaRemaining, ok := d.timeUntilNextQuotaAttempt(now); ok && quotaRemaining < delay {
+			delay = quotaRemaining
+		}
+	}
+
 	d.log.Info("next cycle scheduled",
 		"cycle_id", fmt.Sprintf("cycle-%d", d.cycleSeq),
 		"phase", "next_cycle",
@@ -82,7 +93,7 @@ func (d *Daemon) scheduleNext(status plugin.Status) time.Duration {
 		"check_interval_ms", d.cfg.CheckInterval.Milliseconds(),
 		"backoff_multiplier", multiplier,
 		"failures", d.failures,
-		"next_check_at", time.Now().Add(delay).Format(time.RFC3339),
+		"next_check_at", now.Add(delay).Format(time.RFC3339),
 	)
 	return delay
 }

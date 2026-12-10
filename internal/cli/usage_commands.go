@@ -44,6 +44,17 @@ var commandHelps = map[string]commandHelp{
 		},
 		Examples: []string{"gsbwifi-alive logout"},
 	},
+	"quota": {
+		Summary: "Portal kota bilgilerini göster",
+		Flags: []flagHelp{
+			{Name: "config", Value: "dosya", Description: "config.yaml yolu (veya GSBWIFI_CONFIG)"},
+			{Name: "json", Description: "Kota bilgisini JSON olarak yazdır"},
+		},
+		Examples: []string{
+			"gsbwifi-alive quota",
+			"gsbwifi-alive quota --json",
+		},
+	},
 	"check": {
 		Summary: "Canlı teşhis yap",
 		Flags: []flagHelp{

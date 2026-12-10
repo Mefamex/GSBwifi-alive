@@ -59,6 +59,7 @@ func (c *cycle) finish(d *Daemon) plugin.Status {
 	if c.status.State == plugin.StateConnected {
 		c.status.LastError = ""
 	}
+	d.syncQuotaStatus(&c.status, c.now)
 	d.logCycle(c)
 	d.persist(c.status)
 	return c.status

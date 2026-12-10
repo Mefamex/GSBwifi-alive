@@ -14,7 +14,7 @@
 - cmd/                   # Application entrypoints
     - gsbwifi-alive/     # Thin `main.go`; `version`; calls `internal/cli.Main`
 - internal/              # Private application packages
-    - cli/               # CLI dispatch, run/once/check/status/logout/logs/paths, settings, dotenv, logging, usage
+    - cli/               # CLI dispatch, run/once/check/quota/status/logout/logs/paths, settings, dotenv, logging, usage
     - config/            # Config loading, config.yaml, validation, env, .env parser, platform paths
     - daemon/            # Keep-alive loop, backoff, runtime state
     - fsutil/            # Atomic file write/replace (POSIX rename, Windows MoveFileExW)
@@ -40,9 +40,10 @@
 - `internal/cli/app.go` # root dispatch + legacy aliases + `Main`.
 - `internal/cli/run.go` # `run`, interactive setup fallback, log-level, daemon startup.
 - `internal/cli/once.go` # single check, status output, log-level.
-- `internal/cli/check.go` # diagnostic check + report; optional login/logout tests.
-- `internal/cli/status.go` # `status`, `status --json`, printable status.
-- `internal/cli/logout.go` # logout + status update + log-level.
+- `internal/cli/check.go` # diagnostic check + report; optional login/logout tests + saved quota.
+- `internal/cli/quota.go` # read-only portal quota; human + `quota --json`.
+- `internal/cli/status.go` # `status`, `status --json`, printable status + quota.
+- `internal/cli/logout.go` # `EndSession`, status update + log-level.
 - `internal/cli/paths.go` # `paths`, `paths --json`.
 - `internal/cli/logs.go` # `logs`, export, anonymization plumbing.
 - `internal/cli/logs_inspect.go` # `logs inspect`, `--file`, `--json`, filters, rotated reading.
@@ -71,6 +72,7 @@
 - `internal/plugin/lock.go` # single-run lock; `flock_unix.go`, `flock_windows.go`, `flock_other.go`.
 - `internal/portal/{client,check,login,logout,errors,reason,textmatch}.go` # HTTP client, connectivity check, login, web logout, error codes, safe reasons, Turkish text matching.
 - `cmd/gsbwifi-alive/modular_test.go` # 250-line limit for production Go files.
+- `internal/plugin/quota.go` # quota contract + `QuotaRefreshInterval`.
 - `internal/plugin/paths.go` # canonical paths JSON.
 - `plugin.yaml` # NerveDispatch plugin manifest.
 - `scripts/build.sh` # cross-compile `CGO_ENABLED=0`, launchers, archives, checksums.
