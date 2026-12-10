@@ -1,8 +1,49 @@
-# NOTES — Engineering Memory and Technical Constraints
+# NOTES - Engineering Memory and Technical Constraints
+
+> **Core Philosophy:**  
+> Code explains **"how"**; git history explains **"when"**; `NOTES.md` explains **"why"** it was built that way and **"which alternatives were tried and rejected"**.  
+> Instead of burying paragraphs inside code comments, pin invisible system limits and hard-won lessons to disk here.
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
-## Architecture Decisions and Trade-offs
+---
+
+## Purpose and Scope
+
+1. **Document Invisible Constraints:** Hardware ceilings, API quotas, protocol traps, and platform quirks that cannot be inferred by reading code alone.
+2. **Record Dead Ends:** Stop future sessions (human or AI) from wasting hours retrying an approach that was already tested and failed.
+3. **Preserve Rationale:** Record the trade-offs accepted when making key architectural choices.
+
+### Boundary Between `docs/ASKED/`, `docs/NOTES.md`, `docs/NOTES.local.md`, and `docs/features/`
+
+- **Developer decided** (answered question or approved "My Own Decision"): belongs in `docs/ASKED/<topic>.md`, not duplicated here.
+- **System taught us** (measured limit, rejected approach, platform quirk): belongs here.
+- **Must stay private** (people/client names, internal addresses, machine-specific paths, confidential context): belongs in gitignored `docs/NOTES.local.md`. If a general lesson emerges, strip private details and move the lesson here.
+- **Single-feature scope** (when using `docs/features/`): feature-specific behavior, settings, limits, and traps live in `docs/features/<feature>.md`; keep only cross-cutting architecture/platform notes here.
+- Link across files instead of duplicating content; duplicates drift apart.
+
+---
+
+## Update Triggers
+
+Update this file whenever:
+1. **An alternative is rejected** after testing (add immediately under "Discarded Approaches" with reason).
+2. **An undocumented bug/quirk is worked around** (OS, library, or network gotcha).
+3. **A critical threshold is measured** (rate limit, VRAM ceiling, timeout, concurrency limit).
+4. **A core architectural trade-off is settled.**
+
+---
+
+## AI Agent Protocol
+
+- **Read Before Touching:** Always read this file before major refactors, proposing new dependencies, or performance rewrites. Never re-suggest an approach listed under "Discarded Approaches".
+- **Pin Learned Constraints:** When the user teaches you a project/system rule or hardware limit, write it here immediately instead of leaving it in chat history.
+- **Never Erase History:** Do not delete old decisions; append `Revision: Now using Y instead of X because...` underneath.
+- **Prevent Bloat (Archive Rule):** Once this file exceeds **~250-300 lines**, move obsolete entries (revised or belonging to removed components) to `docs/archive/notes/YYYY.md`. Keep active `NOTES.md` focused on still-valid constraints and dead ends. Agents never read `docs/archive/` on startup (`grep` only when needed).
+
+---
+
+## 1. Architecture Decisions and Trade-offs
 
 - `cmd/gsbwifi-alive` stays a thin `main`. Reusable/testable CLI logic lives in `internal/cli`; existing core packages remain `internal/config`, `internal/daemon`, `internal/logx`, `internal/netinfo`, `internal/plugin`, `internal/portal`.
 - CLI JSON schemas and legacy aliases are contractual; refactors must keep `status --json`, `paths --json`, `check`, `logs`, `run`, `once`, `logout`, legacy `--daemon/-d`, `--once/-o`, `--status/-s`, `--logout/-l`, `--config/-c`, `--version/-V`, `main.version` ldflag, `plugin.yaml`, and canonical lowercase states intact.
@@ -10,7 +51,9 @@
 - Build-time version remains injectable with `-X main.version=...`; `cmd` receives `version` and passes it into `internal/cli.Main`.
 - User-facing text is Turkish, always. Log keys, JSON field names, and error codes (`invalid_credentials` etc.) stay English so machine contracts and log analysis remain stable. Every configuration error ends with the command that fixes it (for example `gsbwifi-alive settings set`).
 
-## Discarded Approaches
+---
+
+## 2. Discarded Approaches (Dead Ends)
 
 - **Re-exec into arbitrary Linux/macOS terminal emulators from `run()`:** removed because no reliable cross-platform detection exists and it broke piped/non-interactive use; ship explicit `.desktop`, `.command`, `.cmd` launchers instead.
 - **Remove destination + rename for atomic replacement:** rejected; it breaks atomicity. Use `os.Rename` on POSIX and `MoveFileExW(MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)` on Windows.
@@ -22,7 +65,9 @@
 - **Deleting `run.lock` in `Release`:** rejected; after unlock + close, a process that already opened the old inode and one that creates a new file can both hold "the" lock. The file is truncated and kept.
 - **`golang.org/x/term@latest`:** not bumped on 2026-12-09; it requires Go 1.26. Only `x/sys` was raised (v0.44.0, needs Go 1.25).
 
-## Verified Constraints and Thresholds
+---
+
+## 3. Verified Constraints and Thresholds
 
 - `CGO_ENABLED=0`; no C/CGO dependencies; targets: `linux/amd64`, `linux/arm64`, `windows/amd64`, `darwin/amd64`, `darwin/arm64`.
 - Check interval minimum `5` seconds; default `60`; log rotation `5 MB × 5`; `.env` / `config.yaml` `0600` recommended + applied by `settings`, `.env` created by `settings set`, `config_dir` `0700`, POSIX permission warnings; Windows uses ACL guidance.
@@ -30,7 +75,9 @@
 - `check_interval`, `log_level`, `target_ssid`, `portal.login_url`, `portal.logout_url`, `portal.test_url`, `portal.username_field`, `portal.password_field`, `portal.success_text`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_CONFIG`.
 - Canonical repo `Mefamex/GSBwifi-alive`, project name `GSBwifi-alive`, binary `gsbwifi-alive`, module `github.com/Mefamex/GSBwifi-alive`, repo topic `mefamex`.
 
-## Platform Quirks and Gotchas
+---
+
+## 4. Platform Quirks and Gotchas
 
 - Windows console double-click closes when process exits; no-args + `launchedFromExplorer()` pauses before `os.Exit`. `.cmd` launcher also uses `pause`; don't double-pause raw exe + `.cmd` unless both are used.
 - Windows `os.Rename` cannot replace existing destination; `renameReplace` handles replace. `os.Chmod(0600)` is not full ACL hardening; `icacls /inheritance:r /grant:r "%USERNAME%:R,W"` documented.
@@ -38,14 +85,18 @@
 - macOS state/config paths, Linux XDG paths, Windows `%APPDATA%` / `%LOCALAPPDATA%`; no Unix-only shared code; `syscall.SIGTERM` is used only for graceful shutdown and cross-compiles.
 - Real live GSBWIFI smoke, NerveDispatch, wifiSentinel, and desktop GUI checks require external systems/credentials; not inferred as tested.
 
-## Diagnostic logging (vNext)
+---
+
+## 5. Diagnostic logging
 
 - `internal/daemon.Cycle` uses `cycle-N` `cycle_id`, explicit `phase`, safe `error_code`, safe `reason`, `http_status`, `duration_ms`, `check_status`, `verify_status`, `portal_host`, `location_host`, `current_ssid`, `target_ssid`, `on_target_network`; never log raw `portal.Error.Err`, response bodies, form data, cookies, T.C. Kimlik No, or `GSBWIFI_SIFRE`. `Run` logs `delay_ms`, `backoff_multiplier`, `failures`, `next_check_at`; `nextDelay` semantics unchanged.
 - `internal/portal.ReasonOf` returns fixed reason labels only (DNS, connection refused/reset/unreachable, timeout, TLS, HTTP 4xx/5xx, invalid credentials, CAPTCHA/OTP, cross-host redirect, invalid redirect, etc.); raw error strings are inspected locally but never returned as log detail. `HTTPStatusOf` extracts numeric status only. `CodeOf` remains canonical `last_error`.
 - `logx.AnalyzeFile` reads a supplied log or `gsbwifi-alive.log` + rotated siblings; `logx.Analyze` is tolerant of non-slog lines; `logx.Sanitize` scrubs checksum-valid T.C. Kimlik No + obvious `password/sifre/secret/token/authorization/cookie/jsessionid/sessionid/api_key/private_key` key-value forms + `GSBWIFI_SIFRE` + `GSBWIFI_TC_KIMLIK`. `logx.RenderAnalysis` + `cmdLogsInspect` expose human + JSON + filters; `logs --export` remains stricter sanitized support bundle path.
 - `docs/LOGGING.md` is the canonical diagnostic guide. If a friend sends raw logs, inspect `logs inspect --file`; ask for `logs inspect` / `logs inspect --json` or `logs --export --redact-level strict` when secrets/PII are suspected; never ask for `.env`.
 
-## GSBWIFI portal facts (live, 2026-12-09)
+---
+
+## 6. GSBWIFI portal facts (live, 2026-12-09)
 
 - **Two different logouts.** `GET /logout` is Spring Security web logout: 302 to `/cikisSon.html?logout=1`, the page says "Logout Successful", but the **internet session stays**. The portal button "Oturumu Sonlandır" / "End Session" ends the internet session: a PrimeFaces AJAX POST of form `servisUpdateForm` to `/index.html` with source `servisUpdateForm:j_idt127`, `javax.faces.partial.ajax=true`, `javax.faces.partial.execute=@all` (PrimeFaces 6 default when no `process`), the page's `javax.faces.ViewState` and header `Faces-Request: partial/ajax`. It needs the `JSESSIONID` web session, so a cookie jar is required. Verified by clicking the button in a real browser; the Go implementation is not yet tested live.
 - **`generate_204` is not trustworthy on GSBWIFI.** After End Session, `connectivitycheck.gstatic.com/generate_204` still answered 204 while arbitrary sites failed. A logout or connectivity check must also test the portal root (`/` redirects to `/login.html` when logged out) or a non-whitelisted URL. Open item in `docs/TODO.md`.
@@ -53,7 +104,9 @@
 - **Login response classes.** 401, failure redirects and rejection text (Turkish case folding in `portal/textmatch.go`) are `invalid_credentials` and stop automatic login; an unknown 200 or a 403 is `login_failed` and is retried with backoff (#3, #4).
 - **The older Python implementation** (`python-GSBwifi-alive`) still exists on the developer machine; it does not honor `run.lock`. Two auto-login apps on one machine fight over the portal; run only one.
 
-## Build, release and code rules (2026-12-09)
+---
+
+## 7. Build, release and code rules (2026-12-09)
 
 - **Version:** `-X main.version=vX.Y.Z` wins; without it `debug.ReadBuildInfo` gives the module version for `go install ...@vX.Y.Z`; otherwise `dev`. `make`, `scripts/build.sh` and GoReleaser all inject a `v`-prefixed version. `plugin.yaml` `version` must equal the newest released version heading in `CHANGELOG.md` (test enforced).
 - **Go:** module minimum `go 1.25.0`; `govulncheck` runs on stable Go because release binaries are built with it (Go 1.25 stdlib findings are not in shipped binaries).

@@ -1,6 +1,12 @@
-# TODO.DONE — gsbwifi-alive
+# TODO.DONE - gsbwifi-alive
 
-> Latest first. Verification lines are repeatable commands + short results; no raw logs or secrets.
+> **Recording Rules:**  
+> 1. **Reverse Chronological:** Always prepend the latest finished item at the **top**.  
+> 2. **Repeatable Verification (No Raw Log Dumps):** Record the **repeatable command + short result** (`just verify → 26 passed, exit 0`); do not paste raw terminal logs. Authoritative verification proof lives in **CI/CD**; this line is a concise audit trail.  
+> 3. **Sync with `TODO.md`:** Remove the finished item from [`TODO.md`](./TODO.md) (do not leave checked-off clutter behind).  
+> 4. **Timestamp:** Use `YYYY-MM-DD HH:MM` in local time; include timezone offset if collaborating across zones (e.g., `2026-11-10 14:30 +03:00`).  
+> 5. **Rolling Window:** Keep only the last **10-15 finished items** here so startup token cost stays flat. Once this file exceeds 15 items (or at month boundary), move the oldest entries into `docs/archive/todo.done/YYYY-MM.md` (e.g., `2026-11.md`), keeping newest-first order inside each monthly file.  
+> 6. **Archive Read Rule:** Agents **never** read `docs/archive/` on session startup; use `grep` only when investigating historical work.
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
@@ -30,12 +36,12 @@
 - **Findings (live, with Mefamex's credentials entered by Mefamex in the terminal):** `/logout` only ends the web session; the internet session ends only with the portal's End Session button; quota lives in the "Kota Bilgileri" tab. Details in `docs/NOTES.md`.
 - **Verification:** local `httptest` only; live test postponed to a session with Mefamex.
 
-### 2026-12-09 — Diagnostic logging expansion + `logs inspect`
+### 2026-12-09 - Diagnostic logging expansion + `logs inspect`
 - **Changes:** `internal/daemon`, `internal/cli`, `internal/logx`, `internal/portal`, `docs/LOGGING`, tests; cycle phase/duration/error/reason correlation; run/once/check/logout lifecycle; `logs inspect`; safe scrub; recommendations; rotated logs; JSON/filtering.
 - **Root Cause / Problem:** Friend/support logs needed precise problem localization and safe diagnosis.
 - **Verification:** `go test ./... -count=1`, `go test -race ./... -count=1`, `go vet ./...`, `gofmt`; `logs inspect` human/JSON/filter/secret tests.
 
-### 2026-12-09 02:31 +03:00 — Modular CLI + launchers + conventions + verification
+### 2026-12-09 02:31 +03:00 - Modular CLI + launchers + conventions + verification
 - **Changes:** Split `cmd/gsbwifi-alive` into thin `main.go` + `internal/cli` command/config/dotenv/logging/pause/usage packages; added modularization test; added structured-log sensitive-key redaction; added `renameReplace` atomic replacement incl. Windows `MoveFileExW`; atomic `config.yaml`; expanded `settings`/`config` scenarios + `settings set` aliases + log-level validation; added `launchers/` Windows `.cmd`, macOS `.command`, Linux `.desktop` + shell; added `scripts/build.sh`, `make dist`; added `.gitattributes`, `CHANGELOG`, `docs/`.
 - **Root Cause / Problem:** `cmd/gsbwifi-alive/main.go` had grown into a monolith; configuration UX and double-click launcher needs across platforms; repo hygiene/release checklist.
 - **Verification:** `go test ./... -count=1`, `go test -race ./...`, `go vet ./...`, `gofmt`, `CGO_ENABLED=0` 5-target cross-builds, `VERSION=0.1.1 sh scripts/build.sh`, `sha256sum -c checksums.txt`, launcher syntax checks, `.githooks/pre-commit`, `gh` publish checks. *(Final results recorded in release report; live GSBWIFI + external integrations not available.)*

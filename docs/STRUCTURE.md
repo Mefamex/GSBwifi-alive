@@ -1,6 +1,16 @@
-# STRUCTURE — gsbwifi-alive
+# STRUCTURE - gsbwifi-alive
 
 > **Purpose:** Answers "Where is X?" and "What does this folder/file do?" Cold-start map read by developers and AI agents before navigating the codebase.
+
+> **Requirement:** Present in every project; `README.md` covers only the root directory and links here.
+
+> **Writing Rules (Two-Part Anti-Rot Principle):**  
+> 1. **Folders and Entry Points by Hand (Max 10-15 Lines):** Keep Section 1 concise and manual-top-level folders and critical entry points rarely change. Include generated/gitignored folders (`.git/`, `.venv/`, `node_modules/`, `dist/`) marked `(not in repo)` / `(generated)` by **name only** (never list their contents).  
+> 2. **Minimal or Generated File List:** Individual filenames change constantly while architectural boundaries stay stable. List only key entry files in Section 2 and end long folders with `- ...`; in larger repos, do not maintain full file lists by hand (`git ls-files` on demand).  
+> 3. **One-Line Descriptions:** Start each description with `#` on a single line. Put "how it works" in [`NOTES.md`](./NOTES.md), not here.  
+> 4. **No Links:** Do not use Markdown links inside trees (links break on moves; plain paths do not).  
+> 5. **Format:** Use 4-space indented lists (`- folder/`) instead of box-drawing characters (`├──`). Do not add a `- ./` root line.  
+> 6. **Update Trigger:** Update in the **same commit** only when a folder or key entry point is added, removed, or renamed; routine file additions do not require touching this file.
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 

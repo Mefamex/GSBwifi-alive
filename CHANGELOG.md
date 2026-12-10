@@ -1,4 +1,13 @@
-# Changelog
+# CHANGELOG - gsbwifi-alive
+
+> **Recording Rules:**  
+> 1. **Written for Readers:** Answers *"what changed and how does it affect me?"* Not a raw git log dump-group related commits into concise bullets.  
+> 2. **Reverse Chronological:** Always prepend the latest entry at the **top**.  
+> 3. **Heading Format:** `## YYYY-MM-DD | summary title` (or `## YYYY-MM-DD | v1.2.0 | summary title` for releases).  
+> 4. **Bullet Format:** `- **short label :** description` (no tables; indent sub-bullets by one level if needed).  
+> 5. **Call Out Key Impacts:** Clearly label `Removed`, `Renamed`, `Security`, or `Breaking Change` in the bullet label.  
+> 6. **Difference from `TODO.DONE.md`:** [`docs/TODO.DONE.md`](./docs/TODO.DONE.md) is the engineering log (task + root cause + verification command); CHANGELOG summarizes only user-facing outcomes.  
+> 7. **Unreleased (optional):** Keep an `## Unreleased` heading at the top and rename it with date + version on release.
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 

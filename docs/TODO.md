@@ -7,6 +7,27 @@
 
 ---
 
+## Agent and Developer Rules
+
+- **Sequential Execution:** Follow the Active Sprint top-to-bottom; do not branch off into out-of-scope side quests.
+- **No Guessing:** Never code on unverified assumptions; route open decisions to `ASK.md` or constraints to `NOTES.md`.
+- **Private Notes:** If `docs/NOTES.local.md` exists, read it by full path at session startup (search tools hide gitignored files). When working on a feature, also read `docs/features/<feature>.local.md` by full path if present. Never copy or summarize their contents into tracked files, commits, PRs, or CHANGELOG.
+- **Red Lines:** Never run `sudo`, destructive `rm`, or unrequested refactors. `git push` to `main` was approved by Mefamex for this project's backlog (`docs/ASK.md` D-18); tags and releases only together with Mefamex. Use `make clean` for cleanup.
+- **Archiving Rule:** Remove finished items from `TODO.md` and prepend them to [`docs/TODO.DONE.md`](./TODO.DONE.md) with timestamp and verification summary. Once `TODO.DONE.md` exceeds 15 items, move the oldest entries to `docs/archive/todo.done/YYYY-MM.md` (agents do not read `docs/archive/` on startup; use `grep` only when needed).
+- **Verification Rule:** No task is done without running a repeatable `build`, `test`, or `lint` command (exit code 0). In team/PR workflows, **CI is the authoritative proof**; record only the command + short result (not raw log dumps) in `TODO.DONE.md`.
+- **Process Inbox First:** If "Developer Quick Inbox" is non-empty at session startup, triage every item before starting other work:
+  1. Estimate Urgency and Importance if left blank; if uncertain, open a question in `ASK.md` and leave the item pending.
+  2. Move the item to the right section:
+     - High Urgency + High Importance → Active Sprint
+     - High Urgency + Medium/Low Importance → Bottom of Active Sprint (quick win)
+     - High Importance + Medium/Low Urgency → High Priority
+     - Both Medium → Backlog
+     - One Low, other at most Medium → Future Roadmap (or ask developer before Rejected)
+     - Not a task → decision question to `ASK.md`, learned constraint/note to `NOTES.md` (or `docs/features/<feature>.md` if single-feature), private note to `docs/NOTES.local.md` (or `docs/features/<feature>.local.md`)
+  3. Delete the triaged item from the Inbox. This section stays **empty** normally.
+
+---
+
 ## 1. Developer Quick Inbox
 
 *Empty.*
@@ -32,21 +53,27 @@
 
 ---
 
-## 4. Backlog
+## 4. Backlog (Medium & Low Priority)
 
 - [ ] **Windows ACL:** Optionally apply `icacls` `/inheritance:r /grant:r "%USERNAME%:R,W"` automatically for `.env` when requested.
 - [ ] **Signed releases:** Add code signing/notarization when certificates are available.
 
 ---
 
-## 5. Rejected / Out of Scope
+## 5. Future Roadmap
+
+*Empty.*
+
+---
+
+## 6. Rejected / Out of Scope
 
 - ~~**CAPTCHA automation:**~~ Never auto-solve CAPTCHA/OTP; report `captcha_required`.
 - ~~**Wi-Fi control:**~~ No adapter toggles, network priority, SSID switching, or failover; `wifiSentinel` owns those.
 
 ---
 
-## Remaining Orta / Düşük maddeler - geri bildirim raporu (2026-12-09)
+## 7. Remaining Orta / Düşük maddeler - geri bildirim raporu (2026-12-09)
 
 Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-09 akşamı bitti (ayrıntı ve commit'ler `docs/TODO.DONE.md`); `partial` notları kısmen yapılan işi belirtir. Kalan iş sırası: M-11, şablon maddeleri (T-*), N-*, H-*. Kaynak rapor (masaüstündeki geri bildirim dosyası) 2026-12-11 silindi; kalan her madde bu listede.
 
@@ -60,10 +87,10 @@ Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-
 - [ ] **P-2** planlanan `daemon/state.go` + `Secret` kullanımı; `state.go` var, `Secret` G-4'e bağlı. **partial**
 - [ ] **P-3** iki yayın yolu; GoReleaser tek yol, başlatıcılar `files:`, `scripts/build.sh`, `make dist`, snapshot/release workflow; `README` yayın adımları. **partial**
 - [x] **T-3** eksik `docs/`: `docs/ASKED/_TEMPLATE.md`, `docs/NOTES.local.example.md`, `docs/features/README.md`, `docs/features/_TEMPLATE.md`, feature dosyaları; `docs/ASK.md` kısmi. **partial**
-- [ ] **T-4** `docs/TODO.md` şablon kural bloğu + bölüm yapısını tamamlama. *(Bu liste yalnızca kalan maddeleri ekler.)*
-- [ ] **T-6** `docs/NOTES.md` felsefe/kural blokları + numaralı bölümler.
-- [ ] **T-7** `docs/STRUCTURE.md` anti-rot kuralı; elle tutulan liste yerine generated/checked map; mevcut referans drift.
-- [ ] **T-8** `CHANGELOG.md` şablon başlık + kayıt + kural bloğu.
+- [x] **T-4** `docs/TODO.md` şablon kural bloğu + bölüm yapısını tamamlama. *(Bu liste yalnızca kalan maddeleri ekler.)*
+- [x] **T-6** `docs/NOTES.md` felsefe/kural blokları + numaralı bölümler.
+- [x] **T-7** `docs/STRUCTURE.md` anti-rot kuralı; elle tutulan liste yerine generated/checked map; mevcut referans drift.
+- [x] **T-8** `CHANGELOG.md` şablon başlık + kayıt + kural bloğu.
 - [ ] **T-9** `.githooks/pre-push`, pre-commit güncellemeleri; hooks kurulumu; gitleaks fallback; `*.local` engeli; docs hook notu. **partial**
 - [ ] **X-6** sürüm sayısı altı yerde; `internal/cli.app.version` sil; version `cmd` + ldflags; portal `UserAgent`; `plugin.yaml` yayın sürümü; `git describe`. **partial** 2026-12-09: tek kaynak `main.version` (ldflags) + `debug.ReadBuildInfo` yedeği, GoReleaser `v` öneki, `plugin.yaml` = CHANGELOG testi; kalan: `internal/cli` paket değişkeni `version` hâlâ var (silinmedi, `Main` dolduruyor).
 
@@ -80,7 +107,7 @@ Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-
 - [x] **M-12** `cmd/gsbwifi-alive/modular_test.go` kapsamı dar; hiçbir üretim `.go` dosyası 250 satırı geçmez + bilinçli ihlal testi. **partial**
 - [ ] **N-5** Küçük adlandırma tutarsızlıkları; commit scope listesi; `file_rename_*` -> `fsutil` referansları; `GSBwifi-alive` H1. **partial**
 - [ ] **N-6** Türkçe ortam değişkeni adları; `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE` uyumluluk gerekçesi `docs/NOTES.md`. **partial**
-- [ ] **T-5** `docs/TODO.DONE.md` kayıt kuralları + katalog kalıpları.
+- [x] **T-5** `docs/TODO.DONE.md` kayıt kuralları + katalog kalıpları.
 - [x] **T-10** `.gitignore`, `.gitattributes`; `*.local`, `*.local.*`, `!*.example.*`, `[Project Name]`, eksikler. **partial**
 - [x] **T-11** `<!-- Template: https://github.com/Mefamex/mfmx-project-conventions ... -->` bağlantı yorumu. **partial**
 - [ ] **T-12** `Makefile` var; kalan: argümansız `help`, `.DEFAULT_GOAL := help`, `lint` yalnızca kontrol + `fmt` ayrı, `install` `docs/NOTES.local.md`, `remove` `clean` + hooks unset. **partial**
