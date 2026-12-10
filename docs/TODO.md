@@ -46,7 +46,6 @@
 
 ## 3. High Priority
 
-- [ ] **Launchers call `run` explicitly (decision open, `docs/ASK.md` Q-1):** proposed change is only in `launchers/*` (`.sh`, `.command`, `.cmd` add `run`; `.desktop` keeps `Terminal=true`); app code unchanged.
 - [ ] **External integration:** Run NerveDispatch plugin load/action and wifiSentinel `portal_helper_status_cmd="gsbwifi-alive status --json"` checks when installed.
 - [ ] **OS verification:** Run double-click launchers on Windows, macOS, and Linux desktop; verify unsigned-app guidance.
 - [ ] **Machine leftovers (deferred, "sonra tekrar bakarız"):** the older Python implementation (`python-GSBwifi-alive`, own `.venv`, `.env`, `config.ini`) is still on disk; it does not honor `run.lock`, so never run it together with this app. Decide later whether to remove it.

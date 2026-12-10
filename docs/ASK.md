@@ -10,7 +10,6 @@
 
 | No | Question | Options / Proposal | Blocking? |
 | :--- | :--- | :--- | :--- |
-| Q-1 | Which file does Mefamex double-click, on which OS, and what does it show? Should packaged launchers call `run` explicitly? | Proposal: add `run` to `launchers/gsbwifi-alive-launcher.sh`, `.command`, `.cmd`; `.desktop` keeps `Terminal=true` so missing credentials can still be asked. App code unchanged. | No |
 | Q-2 | Remove the older Python implementation (`python-GSBwifi-alive`) from the machine? | Mefamex: "sonra tekrar bakarız" (later). Until then never run both. | No |
 
 ---
@@ -31,6 +30,7 @@ Mefamex kararları (2026-12-09): V-1 ... V-10 önerildiği gibi onaylandı. The 
 | V-8 | Stale status | If process is not live and `last_check_at` is empty or older than `max(3 * check_interval, 180s)`, report `disconnected`, clear `last_error`, `internet_online=false`, `stale=true`. | Avoid stale portal decisions in wifiSentinel. |
 | V-9 | Console verbosity | Human summary + `warn`/`error` on console; full logs in file. `-v` / `--verbose`, or `--log-level debug`, mirrors file logs to console. | Readability; file logs remain available. |
 | V-10 | `logs inspect` | Keep and simplify; recommendations table; no removal. | Support diagnosis; removal would be risky. |
+| A-1 | Launchers and `run` (was Q-1, decided by the agent 2026-12-11 under Mefamex's night rule "decide non-critical questions yourself") | Launchers keep calling the binary with no arguments; no `run` added. | No arguments already means V-1: ask for missing credentials, then foreground `run`. Passing `run` would skip that first-time setup and fail instead. Easy to revisit. |
 
 - **Developer Approval:** Approved by Mefamex (2026-12-09).
 

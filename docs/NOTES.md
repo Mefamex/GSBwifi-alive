@@ -60,7 +60,7 @@ Update this file whenever:
 - **Put all settings in `config.yaml`:** rejected; secrets remain in `config_dir/.env`, other knobs in `config.yaml`, `GSBWIFI_*` overrides win.
 - **CAPTCHA automation:** rejected; detect `captcha_required`, back off, never solve/forward CAPTCHA or OTP.
 - **OS service / autostart (2026-12-09, Mefamex):** rejected for good. The app works only while it is open; no systemd/launchd/Task Scheduler units, no restart service. Double click = foreground `run`.
-- **Removing the no-args + non-TTY guard so every no-args start runs:** rejected; it mixes up raw-binary GUI starts, pipes and CI. Launchers (or an OS shortcut) should call `run` explicitly instead (open question Q-1 in `docs/ASK.md`).
+- **Removing the no-args + non-TTY guard so every no-args start runs:** rejected; it mixes up raw-binary GUI starts, pipes and CI. Launchers open a terminal, so no arguments there already means setup + `run`; they keep calling the binary without `run` (`docs/ASK.md` A-1).
 - **PID file as the single-run lock:** replaced on 2026-12-09 (#5); a reused PID after a crash or power loss blocked `run`. The OS lock (`flock` / `LockFileEx` on offset `0x7FFFFFF0`) is the only truth; the PID inside `run.lock` is informational.
 - **Deleting `run.lock` in `Release`:** rejected; after unlock + close, a process that already opened the old inode and one that creates a new file can both hold "the" lock. The file is truncated and kept.
 - **`golang.org/x/term@latest`:** not bumped on 2026-12-09; it requires Go 1.26. Only `x/sys` was raised (v0.44.0, needs Go 1.25).
