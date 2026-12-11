@@ -16,7 +16,7 @@
 ### Added
 
 - **`quota` command :** `gsbwifi-alive quota` (and `--json`) reads the portal's "Kota Bilgileri" tab: both packages (`Sosyal Media`, `Toplam`) with total and remaining MB as numbers, start/end date and remaining time as raw text. Read-only; personal data on that page is never printed. Also a `quota` action in `plugin.yaml`.
-- **Persistent quota :** while `run` is open the quota is refreshed every 5 minutes; `status`, `status --json` and `check` show it from additive `details` fields (`quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`); `schema_version` stays 1; last known values survive failures and restarts.
+- **Persistent quota :** while `run` is open the quota is refreshed every 15 minutes (each refresh is a portal web login); `status`, `status --json` and `check` show it from additive `details` fields (`quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`); `schema_version` stays 1; last known values survive failures and restarts.
 - **`update` command :** `gsbwifi-alive update` (and `--json`) checks GitHub Releases for a newer version. It only reports, it never downloads. At most one request per 24 hours (cached in the state dir); network errors and captive-portal pages are ignored silently. While `run` is active it checks 2 minutes after start and then every 6 hours, printing one notice per new version. Disable with `update_check: false` or `GSBWIFI_UPDATE_CHECK=false` (also in `plugin.yaml`).
 - **`login_failed` error code :** an unrecognized 200 response or a 403 after login is now `login_failed` (reason `unrecognized_login_response`) instead of `invalid_credentials`, so automatic login is not stopped for a response that is not a real password rejection (#3, #4).
 

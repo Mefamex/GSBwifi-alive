@@ -54,7 +54,7 @@ Cycle fields:
 | :--- | :--- | :--- |
 | `invalid_credentials` / `reason=portal_rejected_credentials` | `phase=login`, `http_status=401`, failure redirect or rejection text, `portal_host` | Check `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`, `settings show`, re-save `settings set`; never share `.env`. |
 | `login_failed` / `reason=unrecognized_login_response` | `phase=login`, `http_status=200` (no success text) or `403` | Not a confirmed password rejection, so automatic login keeps retrying with backoff. If it repeats, check `portal.success_text` and the portal page; send `logs inspect --json`. |
-| `quota_error` in `status` / `check` | `phase=quota`, `quota_stale=true`, `last_quota_check_at` | Quota is refreshed every 5 minutes only while `run` is open; last known packages are kept. `quota_unsupported` means the running build has no quota provider. Run `gsbwifi-alive quota` for a live read. |
+| `quota_error` in `status` / `check` | `phase=quota`, `quota_stale=true`, `last_quota_check_at` | Quota is refreshed every 15 minutes only while `run` is open; last known packages are kept. `quota_unsupported` means the running build has no quota provider. Run `gsbwifi-alive quota` for a live read. |
 | `captcha_required` / `reason=captcha_or_otp` | `phase=login`, `check_status=portal_login_needed`, backoff | Open portal manually; complete CAPTCHA/OTP; no auto-solving. Do not retry aggressively. |
 | `timeout` | `phase`, `duration_ms`, `reason=timeout` | Check Wi-Fi/router, test_url + portal reachability, portal slowness; check `check_interval`. |
 | `network_error` | `reason=dns|connection_refused|connection_reset|network_unreachable|connection_closed`, `phase`, `check_status` | DNS/router, IPv4/IPv6, VPN/proxy, captive portal interception, portal host. |

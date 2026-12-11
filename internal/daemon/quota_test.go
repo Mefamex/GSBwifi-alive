@@ -51,7 +51,7 @@ func newQuotaTestDaemon(t *testing.T, portalImpl Portal, now *time.Time) *Daemon
 	return runner
 }
 
-func TestQuotaRefreshEveryFiveMinutes(t *testing.T) {
+func TestQuotaRefreshFollowsInterval(t *testing.T) {
 	connected := portal.CheckResult{Status: portal.StatusConnected}
 	current := time.Date(2026, 12, 9, 20, 54, 0, 0, time.UTC)
 	fake := &fakeQuotaPortal{
@@ -88,8 +88,14 @@ func TestQuotaRefreshEveryFiveMinutes(t *testing.T) {
 
 	current = current.Add(4 * time.Minute)
 	runner.Cycle(ctx)
+	if fake.calls != 1 {
+		t.Fatalf("calls after 5m=%d, want still 1 (interval is %v)", fake.calls, plugin.QuotaRefreshInterval)
+	}
+
+	current = current.Add(plugin.QuotaRefreshInterval - 5*time.Minute)
+	runner.Cycle(ctx)
 	if fake.calls != 2 {
-		t.Fatalf("calls after 5m=%d, want 2", fake.calls)
+		t.Fatalf("calls after %v=%d, want 2", plugin.QuotaRefreshInterval, fake.calls)
 	}
 }
 
@@ -139,7 +145,7 @@ func TestQuotaRefreshFailureKeepsLastKnownAndSafeError(t *testing.T) {
 
 	first := runner.Cycle(ctx)
 	firstCheckedAt := first.Details.LastQuotaCheckAt
-	current = current.Add(5 * time.Minute)
+	current = current.Add(plugin.QuotaRefreshInterval)
 	fake.err = &portal.Error{Code: portal.CodeTimeout, Err: errors.New("raw secret transport response")}
 
 	failed := runner.Cycle(ctx)
@@ -179,7 +185,7 @@ func TestQuotaRefreshRejectsInvalidProviderResults(t *testing.T) {
 
 func TestQuotaSchedulingClampsCheckInterval(t *testing.T) {
 	current := time.Date(2026, 12, 9, 20, 54, 0, 0, time.UTC)
-	for _, checkInterval := range []time.Duration{time.Minute, 5 * time.Minute, 10 * time.Minute} {
+	for _, checkInterval := range []time.Duration{time.Minute, 5 * time.Minute, 10 * time.Minute, 30 * time.Minute} {
 		t.Run(checkInterval.String(), func(t *testing.T) {
 			fake := &fakeQuotaPortal{fakePortal: &fakePortal{}}
 			runner := newQuotaTestDaemon(t, fake, &current)

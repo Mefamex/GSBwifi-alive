@@ -25,7 +25,7 @@
 - **Web session:** a separate `http.Client` with a cookie jar (`JSESSIONID`), no redirects followed, same-host checks.
 - **quota:** GET `/index.html`; if it redirects to login, GET `/login.html`, POST credentials to `portal.login_url`, GET `/index.html` again; parse the "Kota Bilgileri" table into `plugin.QuotaReport` (`Sosyal Media`, `Toplam`).
 - **logout:** GET `/index.html`, find form `servisUpdateForm`, its ViewState and the End Session button (`servisUpdateForm:j_idt127`), POST a PrimeFaces partial request (`javax.faces.partial.execute=@all`, `Faces-Request: partial/ajax`); success only on an accepted `<partial-response>` or a same-origin redirect.
-- **Persistent quota:** while `run` is open the daemon refreshes it every 5 min (`plugin.QuotaRefreshInterval`); `status`/`check` read `quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`; last known values are kept on failure.
+- **Persistent quota:** while `run` is open the daemon refreshes it every 15 min (`plugin.QuotaRefreshInterval`; each refresh is a fresh web login); `status`/`check` read `quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`; last known values are kept on failure.
 
 ---
 
