@@ -41,7 +41,7 @@
 
 - On 2026-12-09 GSBWIFI answered 204 on `generate_204` after the internet session was ended; connected may be reported while logged out (open item in `docs/TODO.md`).
 - 401, failure redirects and rejection text are `invalid_credentials`; an unknown 200 or a 403 is `login_failed` and is retried.
-- The older Python implementation does not honor `run.lock`; never run both.
+- Another auto-login tool on the same machine (for example the removed Python implementation) ignores `run.lock`; never run one beside this app.
 
 ---
 

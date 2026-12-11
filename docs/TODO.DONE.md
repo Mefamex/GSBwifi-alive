@@ -12,6 +12,11 @@
 
 ---
 
+### 2026-12-11 03:35 +03:00 - Older Python implementation removed (Q-2)
+- **Changes:** the local `python-GSBwifi-alive` folder (no commits, no GitHub repository) moved to the trash; Q-2 closed as D-19; TODO machine-leftovers item removed; NOTES and `keep-alive.md` reworded. Legacy Python-style flags in the CLI are kept.
+- **Root Cause / Problem:** Mefamex: "bunu repodan da silebilirsin bilgisayarimdan da".
+- **Verification:** `gh repo view Mefamex/python-GSBwifi-alive` -> not found; folder gone from disk; `go test -count=1 ./cmd/...` (docs checks) ok.
+
 ### 2026-12-11 02:52-03:25 +03:00 - WhatsApp decisions: launchers, credential re-ask, quota gap, v0.1.3 prepared
 - **Changes (all on `main`):**
   - `04c0f51` A-1: launchers keep calling the binary without `run` (no arguments already means setup + foreground `run`).

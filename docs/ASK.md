@@ -10,7 +10,7 @@
 
 | No | Question | Options / Proposal | Blocking? |
 | :--- | :--- | :--- | :--- |
-| Q-2 | Remove the older Python implementation (`python-GSBwifi-alive`) from the machine? | Mefamex: "sonra tekrar bakarız" (later). Until then never run both. | No |
+| - | *No open questions.* | | |
 
 ---
 
@@ -46,6 +46,7 @@ Mefamex kararları (2026-12-09): V-1 ... V-10 önerildiği gibi onaylandı. The 
 | D-15 | Update check | Notify only (command + background notice in `run`), never self-update; on by default, opt-out setting. | Claude, within the autonomy Mefamex granted for the day; reversible. |
 | D-16 | Go minimum | Go 1.25 (x/sys v0.44.0 for GO-2026-5024); x/term not bumped (needs Go 1.26). | Claude; security fix with the smallest toolchain jump. |
 | D-17 | Community PRs #1, #2 | Squash-merged. | Mefamex: "Evet, merge et". |
+| D-19 | Older Python implementation (was Q-2) | Removed from the developer machine (moved to the trash) on 2026-12-11; it never had a GitHub repository. Legacy Python-style CLI flags stay as aliases. | Mefamex: "bunu repodan da silebilirsin bilgisayarimdan da". |
 | D-18 | Push / release | Claude may push to `main` without asking; tag and GitHub release are done together with Mefamex at the end of the day. Revision 2026-12-11: v0.1.3 may be published before the live test ("hatta release bile yayınlayabiliriz"). | Mefamex (2026-12-09). |
 
 ---

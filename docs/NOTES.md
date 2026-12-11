@@ -104,7 +104,7 @@ Update this file whenever:
 - **`generate_204` is not trustworthy on GSBWIFI.** After End Session, `connectivitycheck.gstatic.com/generate_204` still answered 204 while arbitrary sites failed. A logout or connectivity check must also test the portal root (`/` redirects to `/login.html` when logged out) or a non-whitelisted URL. Open item in `docs/TODO.md`.
 - **Quota.** The "Kota Bilgileri" tab shows two packages, `Sosyal Media` and `Toplam`, each with `Paket Tipi`, `Toplam Kota (MB)`, `Toplam Kalan Kota (MB)`, `Başlangıç Tarihi`, `Sona Erme Tarihi`, `Kalan Kota Zamanı` (for example `22 gn 2 sa 54 dk 50 sn`). The portal says the data refreshes every 5 minutes. Reading it needs login, `JSESSIONID` and ViewState. Keep MB as numbers, dates and remaining time as raw strings; never output name, location, session/login time or recent activity from that page.
 - **Login response classes.** 401, failure redirects and rejection text (Turkish case folding in `portal/textmatch.go`) are `invalid_credentials` and stop automatic login; an unknown 200 or a 403 is `login_failed` and is retried with backoff (#3, #4).
-- **The older Python implementation** (`python-GSBwifi-alive`) still exists on the developer machine; it does not honor `run.lock`. Two auto-login apps on one machine fight over the portal; run only one.
+- **Two auto-login apps fight over the portal.** The older Python implementation did not honor `run.lock`; it was removed from the developer machine on 2026-12-11 (`docs/ASK.md` D-19). Any other auto-login tool must not run beside this app.
 
 ---
 
