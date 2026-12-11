@@ -37,8 +37,8 @@ func cmdInteractiveLaunch(stdout, stderr io.Writer) int {
 	}
 
 	fmt.Fprintln(stdout, "gsbwifi-alive çalışıyor: GSBWIFI oturumunuz açık tutulacak.")
-	fmt.Fprintln(stdout, "Bu pencere açık kaldığı sürece koruma devam eder. Durdurmak için pencereyi kapatın veya Ctrl+C.")
-	fmt.Fprintln(stdout, "Arka planda sürekli çalıştırmak için README'deki \"Servis olarak çalıştırma\" bölümüne bakın.")
+	fmt.Fprintln(stdout, "Bu pencere açık olduğu sürece koruma sürer. Pencereyi kapatırsanız veya Ctrl+C'ye basarsanız durur.")
+	fmt.Fprintln(stdout, "Arka planda çalışan bir servis kurulmaz; program yalnızca bu pencere açıkken çalışır.")
 	fmt.Fprintln(stdout)
 	return cmdRunFunc(nil, stdout, stderr)
 }

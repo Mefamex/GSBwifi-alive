@@ -31,6 +31,7 @@ Mefamex kararları (2026-12-09): V-1 ... V-10 önerildiği gibi onaylandı. The 
 | V-9 | Console verbosity | Human summary + `warn`/`error` on console; full logs in file. `-v` / `--verbose`, or `--log-level debug`, mirrors file logs to console. | Readability; file logs remain available. |
 | V-10 | `logs inspect` | Keep and simplify; recommendations table; no removal. | Support diagnosis; removal would be risky. |
 | A-1 | Launchers and `run` (was Q-1, decided by the agent 2026-12-11 under Mefamex's night rule "decide non-critical questions yourself") | Launchers keep calling the binary with no arguments; no `run` added. | No arguments already means V-1: ask for missing credentials, then foreground `run`. Passing `run` would skip that first-time setup and fail instead. Easy to revisit. |
+| A-2 | Service text in docs and first-run banner (was Q-1b) | Removed the "Service" section from both READMEs and the startup hint; replaced with "works only while the window is open". `usage` says `run` is foreground, legacy `--daemon/-d` help no longer says "background", launchers print a Turkish missing-binary message. No behaviour change. | Lay users cannot tell an optional service snippet from a required step; the visible-window rule must be the only reading. See [`docs/ASKED/no-os-service.md`](./ASKED/no-os-service.md). |
 
 - **Developer Approval:** Approved by Mefamex (2026-12-09).
 

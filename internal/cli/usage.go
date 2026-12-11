@@ -88,7 +88,7 @@ Kullanım:
   gsbwifi-alive <komut> [seçenekler]
 
 Komutlar:
-  run        Arka planda sürekli çalış (önerilen: systemd user service)
+  run        Pencere açık kaldığı sürece oturumu koru (ön planda çalışır)
   once       Tek kontrol yap ve çık
   status     Son durumu göster (--json: wifiSentinel/NerveDispatch sözleşmesi)
   logout     Portaldan çıkış yap (test)

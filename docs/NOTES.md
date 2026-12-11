@@ -50,6 +50,7 @@ Update this file whenever:
 - `settings` is an alias-style user-friendly command layered over `config`; it does not change stored `.env` / `config.yaml` formats. `.env` only loads from `config_dir` (or `--config` directory + sibling `.env`, never CWD). Secrets belong in `.env`, `GSBWIFI_TC_KIMLIK`, or `GSBWIFI_SIFRE`, never `config.yaml`, logs, commits, examples, or output.
 - Build-time version remains injectable with `-X main.version=...`; `cmd` receives `version` and passes it into `internal/cli.Main`.
 - User-facing text is Turkish, always. Log keys, JSON field names, and error codes (`invalid_credentials` etc.) stay English so machine contracts and log analysis remain stable. Every configuration error ends with the command that fixes it (for example `gsbwifi-alive settings set`).
+- Product rule: no OS service and no autostart; the process is visible only while its terminal window is open. No user-facing text may point at service documentation. `run` is described as foreground, and the legacy `--daemon/-d` flag only aliases `run` (its help must not promise background execution). Launchers fail with a Turkish, OS-specific fix message when the binary is missing or not executable.
 
 ---
 

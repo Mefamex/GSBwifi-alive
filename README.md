@@ -52,7 +52,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 
 1. Download the Windows `.zip`, extract it, and double-click `gsbwifi-alive.cmd` (or `gsbwifi-alive.exe`). Enter your T.C. Kimlik No; the password is hidden and requested twice. Keep the window open.
 2. Terminal alternative: `.\gsbwifi-alive.exe` or `.\gsbwifi-alive.exe run`.
-3. Stop with Ctrl+C or close the window; an Explorer launch may pause for Enter before closing.
+3. Stop with Ctrl+C or close the window; an Explorer launch may pause for Enter before closing. Nothing is installed as a service or autostart entry.
 4. Unsigned binaries can trigger SmartScreen; choose "More info" then "Run anyway", or use organizational signing.
 
 ### macOS
@@ -124,9 +124,9 @@ Global `-v`, `--verbose`; per-command `--log-level`, `-c`, `--config`, `--help`.
 
 **`status --json`.** `state` is `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, or `disconnected`. `last_error` is `""`, `tls_error`, `timeout`, `cross_host_redirect`, `invalid_credentials`, `captcha_required`, `http_error`, or `network_error`. `details.stale`, `details.internet_online`, `details.current_ssid`, `details.target_ssid`, `details.last_login_at`, `details.pid`, `details.os`, `details.arch`, `details.on_target_network`. Stale output keeps schema fields; no fields are removed. Human stale output says to start `gsbwifi-alive run`. Source fields are otherwise documented in [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) and `plugin.yaml`.
 
-### Service
+### While it runs
 
-Linux user `systemd` runs `ExecStart=%h/.local/bin/gsbwifi-alive run`, `Restart=on-failure`; `systemctl --user enable --now gsbwifi-alive`. macOS uses a launchd plist; Windows uses Task Scheduler at logon. No root is needed. Console progress prints only on a terminal; logs still go to file. Run `gsbwifi-alive check --log-level debug`, `once`, `logs inspect`, then `logs --export --redact-level standard` for support. In NerveDispatch/wifiSentinel, verify `status --json`, `paths --json`, `login-now`, `export-logs`, and `WIFISENTINEL_PORTAL_HELPER_STATUS_CMD`; live external checks require installed tools.
+The program works only while its terminal window is open. Closing the window or pressing Ctrl+C stops it; nothing is installed as a service, scheduled task, or autostart entry, and nothing keeps running in the background. Console progress appears only on a terminal, but logs always go to the log file, so after a problem run `gsbwifi-alive logs inspect` and, for support, `gsbwifi-alive logs --export --redact-level standard`. Integrations use `status --json`, `paths --json`, `login-now`, and `export-logs`; live external checks require the installed tools.
 
 ## 7. Safety and Red Lines
 

@@ -1,10 +1,20 @@
 @echo off
-rem Double-click this file or run it from any directory. The console stays open.
+rem Double-click this file. The console window stays open while the program runs.
 chcp 65001 >nul
+title GSBWIFI Alive
 cd /d "%~dp0"
 
-echo gsbwifi-alive - cift tiklama baslatici
+echo GSBWIFI Alive
 echo.
+
+if not exist "%~dp0gsbwifi-alive.exe" (
+  echo gsbwifi-alive.exe bulunamadi.
+  echo Arsivi eksiksiz cikardiginizdan emin olun: .cmd ve .exe ayni klasorde olmali.
+  echo.
+  pause
+  exit /b 1
+)
+
 "%~dp0gsbwifi-alive.exe"
 if errorlevel 1 (
   echo.
@@ -12,4 +22,5 @@ if errorlevel 1 (
 )
 
 echo.
+echo Bu pencereyi kapatabilirsiniz.
 pause

@@ -92,8 +92,8 @@ func runLegacy(args []string, stdout, stderr io.Writer) int {
 
 	var daemonFlag, onceFlag, statusFlag, logoutFlag, versionFlag bool
 	var configPath string
-	fs.BoolVar(&daemonFlag, "daemon", false, "arka planda çalıştır")
-	fs.BoolVar(&daemonFlag, "d", false, "arka planda çalıştır")
+	fs.BoolVar(&daemonFlag, "daemon", false, "run ile aynı (eski kısayol, ön planda çalışır)")
+	fs.BoolVar(&daemonFlag, "d", false, "run ile aynı (eski kısayol, ön planda çalışır)")
 	fs.BoolVar(&onceFlag, "once", false, "tek kontrol yap")
 	fs.BoolVar(&onceFlag, "o", false, "tek kontrol yap")
 	fs.BoolVar(&statusFlag, "status", false, "durumu göster")

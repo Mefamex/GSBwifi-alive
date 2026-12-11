@@ -52,7 +52,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 
 1. Windows `.zip` indirin, açın, `gsbwifi-alive.cmd` dosyasına çift tıklayın (veya `gsbwifi-alive.exe`). T.C. Kimlik No girin; şifre gizli sorulur ve tekrar istenir. Pencereyi açık tutun.
 2. Terminal: `.\gsbwifi-alive.exe` ya da `.\gsbwifi-alive.exe run`.
-3. Ctrl+C veya pencereyi kapatarak durdurun; Explorer başlatması kapanmadan önce Enter bekleyebilir.
+3. Ctrl+C veya pencereyi kapatarak durdurun; Explorer başlatması kapanmadan önce Enter bekleyebilir. Servis veya otomatik başlatma kurulmaz.
 4. İmzasız binary SmartScreen açabilir; "Daha fazla bilgi" -> "Yine de çalıştır"; kurumsal kullanımda kod imzalama.
 
 ### macOS
@@ -124,9 +124,9 @@ Global `-v`, `--verbose`; komut `--log-level`, `-c`, `--config`, `--help`. `logi
 
 **`status --json`.** `state`: `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. `last_error`: `""`, `tls_error`, `timeout`, `cross_host_redirect`, `invalid_credentials`, `captcha_required`, `http_error`, `network_error`. `details.stale`, `internet_online`, `current_ssid`, `target_ssid`, `last_login_at`, `pid`, `os`, `arch`, `on_target_network`. Bayat çıktıda alanlar kalır; silme/yeniden adlandırma yok. Bayat insan çıktısı `gsbwifi-alive run`. Ayrıntı [`docs/STRUCTURE.md`](./docs/STRUCTURE.md), `plugin.yaml`.
 
-### Servis olarak çalıştırma
+### Çalışırken
 
-Linux `systemd --user`, `ExecStart=%h/.local/bin/gsbwifi-alive run`, `Restart=on-failure`; `systemctl --user enable --now gsbwifi-alive`. macOS `launchd`, Windows Görev Zamanlayıcı oturum açınca. Root gerekmez. Konsol ilerlemesi yalnızca terminal; log dosyası sürer. Destek: `check --log-level debug`, `once`, `logs inspect`, `logs --export`. NerveDispatch/wifiSentinel `status --json`, `paths --json`, `login-now`, `export-logs`, `WIFISENTINEL_PORTAL_HELPER_STATUS_CMD`; canlı kontrol kurulu araç ister.
+Program yalnızca terminal penceresi açıkken çalışır. Pencereyi kapatmak veya Ctrl+C korumayı durdurur; servis, zamanlanmış görev ya da otomatik başlatma kurulmaz, arka planda hiçbir şey kalmaz. Konsol ilerlemesi yalnızca terminalde görünür; loglar her durumda dosyaya yazılır. Sorundan sonra `gsbwifi-alive logs inspect`, destek için `gsbwifi-alive logs --export --redact-level standard` çalıştırın. Entegrasyonlar `status --json`, `paths --json`, `login-now` ve `export-logs` kullanır; canlı dış kontroller kurulu araç ister.
 
 ## 7. Güvenlik ve Kırmızı Çizgiler
 

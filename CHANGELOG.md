@@ -22,6 +22,9 @@
 
 ### Changed
 
+- **Removed: service recipe in the docs :** the README (English and Turkish) no longer explains `systemd` / launchd / Task Scheduler setups. It now says one thing plainly: the program works only while its terminal window is open; closing it stops protection; nothing is installed as a service or autostart entry. The first-run banner says the same instead of pointing at the README.
+- **Clearer `run` description :** `help` calls `run` a foreground keep-alive, and the legacy `--daemon/-d` flags (which already ran in the foreground) no longer advertise background execution.
+- **Launcher errors a beginner can act on :** if the binary is missing or not executable, each launcher prints a short Turkish message with the fix for that OS instead of a raw shell or Windows error.
 - **Release packaging (Removed: `scripts/build.sh`) :** GoReleaser is the only release path. Every archive now carries its OS launcher (`.cmd`, `.command`, `.desktop` + `-launcher.sh`), README, LICENSE and CHANGELOG; `make dist` is the same as `make snapshot`. Pushing a `v*` tag runs tests and creates a draft GitHub release. Asset names are unchanged.
 - **`logout` ends the internet session :** `logout` and `check --test-logout` now press the portal's End Session button (PrimeFaces request) instead of `GET /logout`, which only closed the web page session. Not yet tested on the live portal.
 - **Captive-portal check :** a 204 from the test URL means connected; a 200 with an empty body or from a non-`generate_204` URL also counts as connected, anything else on 200 is `portal_login_needed` (#3, #4).

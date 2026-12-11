@@ -12,6 +12,16 @@
 
 ---
 
+### 2026-12-11 (night) - Q-1b: service text removed, launchers fail readably
+- **Changes (all on `main`):**
+  - `README.md` / `README.tr.md`: "Service" and "Servis olarak çalıştırma" sections replaced by "While it runs" / "Çalışırken"; quick start says no service or autostart is installed.
+  - `internal/cli/cmd_launch.go`: first-run banner no longer points at the service docs; states that nothing is installed and the window is the switch.
+  - `internal/cli/usage.go`: `run` described as foreground; `internal/cli/app.go` legacy `--daemon/-d` help no longer promises background execution.
+  - `launchers/*`: missing or non-executable binary now prints a Turkish message with the OS-specific fix instead of a raw shell/Windows error; Windows launcher titles the window and names `gsbwifi-alive.exe` when absent.
+  - Docs: `docs/ASKED/no-os-service.md` (new history entry), `docs/ASK.md` A-2, `docs/NOTES.md` product rule.
+- **Root Cause / Problem:** the README still offered a service recipe that contradicts Mefamex's visible-process rule, and a missing binary produced an unreadable first-run error.
+- **Verification:** `gofmt -l .` (empty), `go vet ./...`, `go test ./...` pass; `sh -n` on both shell launchers; launcher missing-binary path run in an empty temp dir prints the Turkish message and exits 1.
+
 ### 2026-12-11 02:40-02:55 +03:00 - Template conformance, hygiene, naming, single release path
 - **Changes (all on `main`):**
   - `725730d` T-3/T-10/T-11 `docs/features/` (5 feature docs + index), `docs/ASKED/` (3 decisions), `NOTES.local.example.md`, `*.local` ignore, template links.
