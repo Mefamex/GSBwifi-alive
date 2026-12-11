@@ -11,7 +11,9 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
-## Unreleased
+## 2026-12-11 | v0.1.3 | Quota, End Session logout, easier first run
+
+> **Note:** `quota`, persistent quota and the End Session `logout` are new and not yet tested on the live GSBWIFI portal. Please report anything odd with `gsbwifi-alive logs --export` in an issue.
 
 ### Added
 
