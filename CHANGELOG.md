@@ -22,7 +22,7 @@
 
 ### Changed
 
-- **Wrong password in the double-click window :** when the portal rejects the T.C. Kimlik No or password, the window now asks for them again and continues; no command needs to be typed. `run` from a terminal or NerveDispatch is unchanged.
+- **Wrong password in the double-click window :** when the portal rejects the T.C. Kimlik No or password, the window now asks for them again and continues; no command needs to be typed. Right after first setup the credentials are also tried once on the portal, so a wrong password is caught at once. `run` from a terminal or NerveDispatch is unchanged.
 - **Removed: service recipe in the docs :** the README (English and Turkish) no longer explains `systemd` / launchd / Task Scheduler setups. It now says one thing plainly: the program works only while its terminal window is open; closing it stops protection; nothing is installed as a service or autostart entry. The first-run banner says the same instead of pointing at the README.
 - **Clearer `run` description :** `help` calls `run` a foreground keep-alive, and the legacy `--daemon/-d` flags (which already ran in the foreground) no longer advertise background execution.
 - **Launcher errors a beginner can act on :** if the binary is missing or not executable, each launcher prints a short Turkish message with the fix for that OS instead of a raw shell or Windows error.

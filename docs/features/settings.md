@@ -25,7 +25,7 @@
 1. Precedence: `GSBWIFI_*` environment > `config_dir/.env` > `config.yaml` > defaults.
 2. `settings set` prompts (or takes `--tc`, `--password-stdin`, `--password`), validates the TC checksum, keeps unrelated `.env` keys, writes atomically with `0600` (`config_dir` `0700`).
 3. `settings show` prints masked values, problems and the next command; `settings init` writes a `config.yaml` template; `settings path` prints locations.
-4. Double click without credentials runs the same setup, then `run`.
+4. Double click without credentials runs the same setup, tries the credentials once on the portal (asks again if rejected, continues if the portal is unreachable), then `run`.
 
 ---
 
@@ -52,7 +52,7 @@ All `config.yaml` keys and `GSBWIFI_*` names: `config.example.yaml`, `.env.examp
 ## 6. Related Files
 
 - `internal/config/` - load, `config_file.go`, `env.go`, `dotenv.go`, `validate.go`, `paths.go`.
-- `internal/cli/settings*.go`, `prompt.go`, `cmd_launch.go`.
+- `internal/cli/settings*.go`, `prompt.go`, `cmd_launch.go`, `cmd_launch_setup_check.go` (trial login after setup).
 
 ---
 

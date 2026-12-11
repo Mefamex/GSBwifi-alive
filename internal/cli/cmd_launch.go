@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"io"
+	"os"
 	"strings"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/config"
@@ -33,6 +34,10 @@ func cmdInteractiveLaunch(stdout, stderr io.Writer) int {
 		if code := cmdConfig([]string{"set"}, stdout, stderr); code != exitOK {
 			return code
 		}
+		fmt.Fprintln(stdout)
+		verifyAfterSetup(stdout, checkCredentialsOnPortal, func() bool {
+			return setCredentialsHint(nil, os.Stdin, stdout, stderr, false) == exitOK
+		})
 		fmt.Fprintln(stdout)
 	}
 
