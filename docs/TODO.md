@@ -48,9 +48,6 @@
 
 - [ ] **External integration:** Run NerveDispatch plugin load/action and wifiSentinel `portal_helper_status_cmd="gsbwifi-alive status --json"` checks when installed.
 - [ ] **OS verification:** Run double-click launchers on Windows, macOS, and Linux desktop; verify unsigned-app guidance.
-- [ ] **Windows SmartScreen friction reduction (for next release):**
-  - Add a one-line PowerShell installer (`install.ps1`) / `scoop` manifest so downloads skip browser *Mark of the Web* (`Zone.Identifier`).
-  - Add a VirusTotal scan link and short Turkish *"Ek bilgi → Yine de çalıştır"* note at the top of release notes (plus Microsoft Security Intelligence software-developer submission per release).
 
 ---
 
