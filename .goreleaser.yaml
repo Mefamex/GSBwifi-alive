@@ -5,6 +5,7 @@ project_name: gsbwifi-alive
 before:
   hooks:
     - go mod tidy
+    - go run github.com/josephspurrier/goversioninfo/cmd/goversioninfo@v1.4.0 -64 -product-version={{ .Version }} -file-version={{ .Version }} -o cmd/gsbwifi-alive/resource_windows_amd64.syso cmd/gsbwifi-alive/versioninfo.json
 
 # Single release path (P-3): `make snapshot` locally, `goreleaser release`
 # for a tag. Each OS has its own build and archive so the matching

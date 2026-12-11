@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-11 03:46 +03:00 - Windows PE version metadata for next release
+- **Changes:** added `cmd/gsbwifi-alive/versioninfo.json` (product name, company `Mefamex`, description, MIT copyright), ignored generated `*.syso` in `.gitignore`, and wired `goversioninfo@v1.4.0` into `.goreleaser.yaml` `before.hooks` so Windows builds embed version metadata automatically.
+- **Verification:** `goversioninfo@v1.4.0` + `GOOS=windows GOARCH=amd64 go build` UTF-16LE PE string check (`GSBwifi-alive`, `Mefamex`); `make verify` ok.
+
 ### 2026-12-11 03:39 +03:00 - Release v0.1.3 published
 - **Changes:** tagged `v0.1.3` on `4b5008f`, pushed tag, verified GoReleaser workflow (`48683253925`) and all 6 release assets (`checksums.txt`, linux/darwin amd64+arm64, windows amd64), published draft release, and removed the release item from `docs/TODO.md`.
 - **Verification:** `make verify` (vet, tests, `-race`, build) ok; GitHub Actions `release` workflow `48683253925` success; `gh release view v0.1.3` `isDraft: false`.
