@@ -24,6 +24,8 @@ builds:
     ldflags:
       - -s -w
       - -X main.version=v{{ .Version }}
+      - -X github.com/Mefamex/GSBwifi-alive/internal/cli.buildCommit={{ .ShortCommit }}
+      - -X github.com/Mefamex/GSBwifi-alive/internal/cli.buildDate={{ .Date }}
   - <<: *build
     id: darwin
     goos: [darwin]

@@ -43,7 +43,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "help", "-h", "--help":
 		return cmdHelp(args[1:], stdout, stderr)
 	case "version", "--version", "-V":
-		fmt.Fprintf(stdout, "gsbwifi-alive %s\n", version)
+		printVersion(stdout)
 		return exitOK
 	}
 
@@ -109,7 +109,7 @@ func runLegacy(args []string, stdout, stderr io.Writer) int {
 		return flagExit(err)
 	}
 	if versionFlag {
-		fmt.Fprintf(stdout, "gsbwifi-alive %s\n", version)
+		printVersion(stdout)
 		return exitOK
 	}
 	if fs.NArg() > 0 {

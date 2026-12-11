@@ -6,3 +6,6 @@ Exec=/bin/sh -c "D=\"\$(dirname \"\$1\")\"; exec \"\$D/gsbwifi-alive-launcher.sh
 Terminal=true
 Categories=Network;
 StartupNotify=true
+URL=https://github.com/Mefamex/GSBwifi-alive
+X-Author=Mefamex
+X-Website=https://mefamex.com

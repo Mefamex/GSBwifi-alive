@@ -19,12 +19,13 @@
     "FileSubType": "00"
   },
   "StringFileInfo": {
-    "Comments": "Cross-platform GSBWIFI captive-portal keep-alive CLI",
-    "CompanyName": "Mefamex",
+    "Comments": "Cross-platform GSBWIFI captive-portal keep-alive CLI — https://github.com/Mefamex/GSBwifi-alive | https://mefamex.com",
+    "CompanyName": "Mefamex (https://mefamex.com)",
     "FileDescription": "GSBWIFI Captive Portal Keep-Alive CLI",
     "FileVersion": "0.1.3",
     "InternalName": "gsbwifi-alive",
-    "LegalCopyright": "Copyright (c) 2026 Mefamex (MIT License)",
+    "LegalCopyright": "Copyright (c) 2026 Mefamex — MIT License",
+    "LegalTrademarks": "Mefamex",
     "OriginalFilename": "gsbwifi-alive.exe",
     "ProductName": "GSBwifi-alive",
     "ProductVersion": "0.1.3"

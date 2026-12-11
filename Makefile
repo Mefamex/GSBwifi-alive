@@ -2,6 +2,8 @@ BINARY := gsbwifi-alive
 PKG := ./cmd/gsbwifi-alive
 GO ?= go
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
+BUILD_DATE ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
 .DEFAULT_GOAL := help
 
@@ -26,7 +28,7 @@ run: build ## Build and run in the foreground
 
 # Build
 build: ## Build ./gsbwifi-alive for this OS
-	CGO_ENABLED=0 $(GO) build -trimpath -ldflags "-s -w -X main.version=$(VERSION)" -o $(BINARY) $(PKG)
+	CGO_ENABLED=0 $(GO) build -trimpath -ldflags "-s -w -X main.version=$(VERSION) -X github.com/Mefamex/GSBwifi-alive/internal/cli.buildCommit=$(COMMIT) -X github.com/Mefamex/GSBwifi-alive/internal/cli.buildDate=$(BUILD_DATE)" -o $(BINARY) $(PKG)
 
 dist: snapshot ## Cross-platform archives in dist/ (same as snapshot)
 

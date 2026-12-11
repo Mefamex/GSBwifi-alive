@@ -1,7 +1,9 @@
 package cli
 
 import (
+	"bytes"
 	"runtime/debug"
+	"strings"
 	"testing"
 )
 
@@ -28,6 +30,33 @@ func TestResolveVersion(t *testing.T) {
 	for _, tc := range cases {
 		if got := resolveVersion(tc.injected, tc.build); got != tc.want {
 			t.Errorf("%s: resolveVersion(%q) = %q, want %q", tc.name, tc.injected, got, tc.want)
+		}
+	}
+}
+
+func TestPrintVersionMetadata(t *testing.T) {
+	origVer, origCommit, origDate := version, buildCommit, buildDate
+	t.Cleanup(func() {
+		version, buildCommit, buildDate = origVer, origCommit, origDate
+	})
+
+	version = "v0.1.3"
+	buildCommit = "abc1234"
+	buildDate = "2026-12-11T00:00:00Z"
+
+	var out bytes.Buffer
+	printVersion(&out)
+	got := out.String()
+	for _, want := range []string{
+		"gsbwifi-alive v0.1.3",
+		"commit:  abc1234",
+		"built:   2026-12-11T00:00:00Z",
+		"author:  Mefamex <https://mefamex.com>",
+		"repo:    https://github.com/Mefamex/GSBwifi-alive",
+		"license: MIT",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("printVersion output missing %q:\n%s", want, got)
 		}
 	}
 }
