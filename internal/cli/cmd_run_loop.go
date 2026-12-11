@@ -16,7 +16,7 @@ import (
 )
 
 // runDaemon builds the keep-alive daemon and blocks until the context ends.
-func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, started time.Time) int {
+func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, started time.Time, reask bool) int {
 	env.log.Info("run command starting",
 		"phase", "run_started",
 		"check_interval_seconds", int(env.cfg.CheckInterval/time.Second),
@@ -26,6 +26,11 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 		"log_level", env.cfg.LogLevel,
 	)
 	onCycle, onLoginStart := newRunProgress(stdout)
+	if reask && stdinIsTerminal() && stdoutIsTerminal() {
+		onCycle = withCredentialReask(onCycle, func() bool {
+			return reaskCredentials(stdout, stderr)
+		}, stdout)
+	}
 	runner, err := daemon.New(daemon.Options{
 		Config:  env.cfg,
 		Portal:  env.portal,

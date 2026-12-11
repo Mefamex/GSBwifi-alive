@@ -32,7 +32,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 
 - **Continuous keep-alive:** `run`, `once`, `check`, `quota`, `logout`, `status`, `settings`, `paths`, `logs`, and a one-command interactive launcher.
 - **Secure portal login:** HTTPS only, certificate verification, no redirects, no proxy inheritance, credentials sent only to the configured portal host.
-- **Safe failure handling:** rejected credentials stop retries; CAPTCHA backs off; errors are classified without response bodies; a single-run lock protects state.
+- **Safe failure handling:** rejected credentials stop retries (a double-click window asks for them again in place); CAPTCHA backs off; errors are classified without response bodies; a single-run lock protects state.
 - **Fresh status:** `status` / `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, and PID checks. Old snapshots from a stopped process become `disconnected`, not stale portal failures.
 - **Portal quota:** `quota` / `quota --json`; two-package output where present; `details.quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`; refresh every 5 minutes while `run` is open. Per package: `package_type`, `total_quota_mb`, `remaining_quota_mb`, `start_date`, `end_date`, `remaining_time`.
 - **Portable output:** human-readable Turkish CLI, quiet console logs, `-v` / `--verbose`, `--log-level debug`, rotated file logs, `logs inspect`, anonymized `logs --export`.

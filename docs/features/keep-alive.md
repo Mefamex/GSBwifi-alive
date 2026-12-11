@@ -13,7 +13,7 @@
 ## 1. Invariants (DO NOT)
 
 - Never send credentials to any host other than `portal.login_url`'s host, never over plain HTTP, never follow redirects on login.
-- Never keep retrying after `invalid_credentials`; automatic login stays off until the credentials change or the program restarts (account lockout risk).
+- Never keep retrying after `invalid_credentials`; automatic login stays off until the credentials change or the program restarts (account lockout risk). In a double-click window the user is asked for new credentials in place; never re-ask when `GSBWIFI_TC_KIMLIK`/`GSBWIFI_SIFRE` come from the environment (they override `.env`).
 - Never solve or forward CAPTCHA/OTP; report `captcha_required` and back off.
 - Never run as an OS service or autostart entry; it works only while the app is open (`docs/ASK.md` D-14).
 - Never let two instances run; `run` holds `run.lock` with an OS file lock.
@@ -26,7 +26,8 @@
 2. Each cycle: optional SSID filter, `Portal.CheckInternet` on `portal.test_url`.
 3. 204 (or empty 200) means connected; a portal answer means `portal_login_needed` and `Portal.Login` POSTs the form to `portal.login_url`, then checks again.
 4. Result goes to `state.json` (`status --json` contract) and the log.
-5. Next delay: `check_interval` when connected; 10 s while disconnected; doubling up to 5 min on `login_failed`, up to 15 min on `captcha_required`.
+5. Double-click window only (`cmdRunReask`): after a cycle that ends in `invalid_credentials`, ask for TC and password again, save to `.env`; the daemon re-reads `.env` while login is suspended and retries on the next cycle. If the user gives up, it is not asked again until another outcome.
+6. Next delay: `check_interval` when connected; 10 s while disconnected; doubling up to 5 min on `login_failed`, up to 15 min on `captcha_required`.
 
 ---
 
@@ -56,7 +57,7 @@
 - `internal/daemon/` - loop, cycle, backoff, credential suspension, state.
 - `internal/portal/check.go`, `login.go`, `client.go`, `errors.go` - HTTP side.
 - `internal/plugin/status.go`, `lock.go` - status contract, single-run lock.
-- `internal/cli/cmd_run.go`, `cmd_once.go`, `cmd_launch.go` - entry points.
+- `internal/cli/cmd_run.go`, `cmd_once.go`, `cmd_launch.go` - entry points; `cmd_launch_reask.go` - ask again on rejected credentials.
 
 ---
 

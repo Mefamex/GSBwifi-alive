@@ -9,7 +9,7 @@ import (
 )
 
 // cmdRunFunc lets tests replace the foreground run command.
-var cmdRunFunc = cmdRun
+var cmdRunFunc = cmdRunReask
 
 // cmdInteractiveLaunch is the double-click / no-argument flow: set up missing
 // credentials, then keep the session alive in the foreground.

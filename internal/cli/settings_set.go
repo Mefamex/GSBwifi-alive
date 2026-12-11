@@ -18,6 +18,12 @@ func cmdConfigSetCredentials(args []string, stdout, stderr io.Writer) int {
 }
 
 func setCredentials(args []string, stdin *os.File, stdout, stderr io.Writer) int {
+	return setCredentialsHint(args, stdin, stdout, stderr, true)
+}
+
+// setCredentialsHint is setCredentials; nextHint=false leaves out the
+// "next step" line when the caller keeps running afterwards.
+func setCredentialsHint(args []string, stdin *os.File, stdout, stderr io.Writer, nextHint bool) int {
 	fs := newFlagSet("settings set", stderr)
 	configPath := addConfigFlag(fs)
 	tc := fs.String("tc", "", "T.C. Kimlik No (11 hane)")
@@ -124,6 +130,8 @@ func setCredentials(args []string, stdin *os.File, stdout, stderr io.Writer) int
 	fmt.Fprintf(stdout, "kaydedildi: %s\n", paths.EnvFile)
 	fmt.Fprintf(stdout, "tc_kimlik: %s\n", maskedCredential(tcValue))
 	fmt.Fprintln(stdout, "şifre: *** (ayarlı)")
-	fmt.Fprintln(stdout, "sonraki adım: gsbwifi-alive once")
+	if nextHint {
+		fmt.Fprintln(stdout, "sonraki adım: gsbwifi-alive once")
+	}
 	return exitOK
 }

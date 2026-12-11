@@ -32,7 +32,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 
 - **Sürekli koruma:** `run`, `once`, `check`, `quota`, `logout`, `status`, `settings`, `paths`, `logs`, argümansız etkileşimli başlatma.
 - **Güvenli giriş:** Yalnızca HTTPS, sertifika doğrulama, yönlendirme takibi yok, proxy alınmaz, kimlik yalnızca yapılandırılmış portal host'una gider.
-- **Güvenli hata yönetimi:** Kimlik reddinde otomatik deneme durur; CAPTCHA geri çekilir; hata kodları sınıflandırılır; portal gövdesi basılmaz; tek süreç kilidi durumu korur.
+- **Güvenli hata yönetimi:** Kimlik reddinde otomatik deneme durur (çift tıklamayla açılan pencere TC ve şifreyi orada yeniden sorar); CAPTCHA geri çekilir; hata kodları sınıflandırılır; portal gövdesi basılmaz; tek süreç kilidi durumu korur.
 - **Güncel durum:** `status`, `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, PID kontrolü. Çalışmayan sürecin eski durumu `disconnected`, `stale` olur; portal hatası gibi okunmaz.
 - **Portal kota:** `quota`, `quota --json`; varsa iki paket; `details.quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`; `run` açıkken 5 dakikada bir yenilenir. Paket alanları `package_type`, `total_quota_mb`, `remaining_quota_mb`, `start_date`, `end_date`, `remaining_time`.
 - **Taşınabilir çıktı:** Türkçe kullanıcı mesajları, sakin konsol, `-v`, `--verbose`, `--log-level debug`, dönen dosya logu, `logs inspect`, anonim `logs --export`.

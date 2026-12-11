@@ -10,6 +10,16 @@ import (
 )
 
 func cmdRun(args []string, stdout, stderr io.Writer) int {
+	return runForeground(args, stdout, stderr, false)
+}
+
+// cmdRunReask is the double-click variant of run: when the portal rejects the
+// credentials it asks for them again in the same window.
+func cmdRunReask(args []string, stdout, stderr io.Writer) int {
+	return runForeground(args, stdout, stderr, true)
+}
+
+func runForeground(args []string, stdout, stderr io.Writer, reask bool) int {
 	started := time.Now()
 	fs := newFlagSet("run", stderr)
 	configPath := addConfigFlag(fs)
@@ -38,7 +48,7 @@ func cmdRun(args []string, stdout, stderr io.Writer) int {
 	}
 	defer func() { _ = lock.Release() }()
 
-	return runDaemon(env, stdout, stderr, *configPath, started)
+	return runDaemon(env, stdout, stderr, *configPath, started, reask)
 }
 
 func reportLockError(stderr io.Writer, err error, lockPath string) {
