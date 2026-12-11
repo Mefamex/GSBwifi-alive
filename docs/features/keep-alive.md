@@ -64,5 +64,5 @@
 ## 7. Links
 
 - **Decisions:** `docs/ASK.md` V-1, V-3, V-8, D-14
-- **Open tasks:** "Confirm the `generate_204` finding live", "Live test with Mefamex"
+- **Open tasks:** "Connectivity check uses more than one page", "Confirm the `generate_204` finding live", "Live test with Mefamex"
 - **History:** `docs/TODO.DONE.md`

@@ -41,12 +41,12 @@ Mefamex kararları (2026-12-09): V-1 ... V-10 önerildiği gibi onaylandı. The 
 | :--- | :--- | :--- | :--- |
 | D-11 | `logout` | `gsbwifi-alive logout` and `check --test-logout` use the portal's End Session (PrimeFaces POST), not `GET /logout`; `Portal.Logout` and `GSBWIFI_LOGOUT_URL` stay for compatibility. Live test only together with Mefamex. | Mefamex: "logout onaylıyorum ama şimdi test etme. ben gelince beraber test ederiz." `/logout` does not end the internet session. |
 | D-12 | `quota` | Read-only `gsbwifi-alive quota` (+ `--json`): both packages, numeric MB, raw dates and remaining time, no PII; never ends the session. | Mefamex: "kota onaylıyorum". |
-| D-13 | Persistent quota | Quota in `status` / `check` / `plugin.Status` as additive fields (`quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`), `schema_version` stays 1; refreshed every 5 minutes only while `run` is open; last known values kept on failure. | Approved by Mefamex (persistent quota integration). |
+| D-13 | Persistent quota | Quota in `status` / `check` / `plugin.Status` as additive fields (`quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`), `schema_version` stays 1; refreshed every 5 minutes only while `run` is open; last known values kept on failure. Revision 2026-12-11: random 15-30 minute gap ([portal-quota](./ASKED/portal-quota.md)). | Approved by Mefamex (persistent quota integration). |
 | D-14 | Service / autostart | Never. The app does its job only while it is open. | Mefamex: never start it as a service; it works whenever the app is open. |
 | D-15 | Update check | Notify only (command + background notice in `run`), never self-update; on by default, opt-out setting. | Claude, within the autonomy Mefamex granted for the day; reversible. |
 | D-16 | Go minimum | Go 1.25 (x/sys v0.44.0 for GO-2026-5024); x/term not bumped (needs Go 1.26). | Claude; security fix with the smallest toolchain jump. |
 | D-17 | Community PRs #1, #2 | Squash-merged. | Mefamex: "Evet, merge et". |
-| D-18 | Push / release | Claude may push to `main` without asking; tag and GitHub release are done together with Mefamex at the end of the day. | Mefamex (2026-12-09). |
+| D-18 | Push / release | Claude may push to `main` without asking; tag and GitHub release are done together with Mefamex at the end of the day. Revision 2026-12-11: v0.1.3 may be published before the live test ("hatta release bile yayınlayabiliriz"). | Mefamex (2026-12-09). |
 
 ---
 

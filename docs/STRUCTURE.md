@@ -85,7 +85,7 @@
 - `internal/plugin/lock.go` # single-run lock; `flock_unix.go`, `flock_windows.go`, `flock_other.go`.
 - `internal/portal/{client,check,login,logout,errors,reason,textmatch}.go` # HTTP client, connectivity check, login, web logout, error codes, safe reasons, Turkish text matching.
 - `cmd/gsbwifi-alive/modular_test.go` # 250-line limit for production Go files.
-- `internal/plugin/quota.go` # quota contract + `QuotaRefreshInterval`.
+- `internal/plugin/quota.go` # quota contract + refresh gap (`QuotaRefreshMin`/`QuotaRefreshMax`); `internal/daemon/quota.go` # refresh in `run`.
 - `internal/plugin/paths.go` # canonical paths JSON.
 - `plugin.yaml` # NerveDispatch plugin manifest.
 - `.goreleaser.yaml` # single release path: per-OS builds + archives with launchers, checksums, draft release.

@@ -8,7 +8,7 @@
 | **Web**      | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **Lisans**   | MIT                                                                             |
 | **Oluşturma** | 2026-12-08                                                                     |
-| **Güncelleme** | 2026-12-09                                                                    |
+| **Güncelleme** | 2026-12-11                                                                    |
 | **Teknoloji** | Go 1.25, `gopkg.in/yaml.v3`, `golang.org/x/term`, `CGO_ENABLED=0`            |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Durum**    | Aktif Geliştirme                                                                |
@@ -144,7 +144,7 @@ Program yalnızca terminal penceresi açıkken çalışır. Pencereyi kapatmak v
 [`docs/STRUCTURE.md`](./docs/STRUCTURE.md). Kök:
 
 - [`cmd/`](./cmd/); [`cmd/gsbwifi-alive/`](./cmd/gsbwifi-alive/) `internal/cli`.
-- [`internal/`](./internal/): `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `plugin`, `portal`.
+- [`internal/`](./internal/): `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `plugin`, `portal`, `update`.
 - [`launchers/`](./launchers/).
 - [`docs/`](./docs/): `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `LOGGING`.
 - `dist/`; [`config.example.yaml`](./config.example.yaml); [`.env.example`](./.env.example).

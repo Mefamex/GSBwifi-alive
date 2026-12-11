@@ -37,7 +37,7 @@ All `config.yaml` keys and `GSBWIFI_*` names: `config.example.yaml`, `.env.examp
 
 ## 4. Limits and Gotchas
 
-- Windows: `0600` is not a real ACL; README documents `icacls` (open item X-3); a warning is printed when secrets leave `%APPDATA%`.
+- Windows: `0600` is not a real ACL; README documents `icacls` (X-3, closed 2026-12-11; automatic `icacls` is in the backlog); a warning is printed when secrets leave `%APPDATA%`.
 - `--password` can reach shell history and `ps`; listed last in help.
 - `config` is a hidden alias of `settings`; hidden flags `--tc-kimlik`, `--kimlik`, `--sifre` remain for one version (V-4).
 
@@ -59,5 +59,5 @@ All `config.yaml` keys and `GSBWIFI_*` names: `config.example.yaml`, `.env.examp
 ## 7. Links
 
 - **Decisions:** `docs/ASK.md` V-1, V-4
-- **Open tasks:** X-3, N-1, N-6 in `docs/TODO.md`
+- **Open tasks:** N-1 (hidden aliases removed after the next release), Windows ACL backlog item in `docs/TODO.md`
 - **History:** `docs/TODO.DONE.md`

@@ -8,7 +8,7 @@
 | **Website**  | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **License**  | MIT                                                                             |
 | **Created**  | 2026-12-08                                                                      |
-| **Updated**  | 2026-12-09                                                                      |
+| **Updated**  | 2026-12-11                                                                      |
 | **Stack**    | Go 1.25, `gopkg.in/yaml.v3`, `golang.org/x/term`, `CGO_ENABLED=0`             |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Status**   | Active Development                                                              |
@@ -144,7 +144,7 @@ The program works only while its terminal window is open. Closing the window or 
 Start at [`docs/STRUCTURE.md`](./docs/STRUCTURE.md). Root-level:
 
 - [`cmd/`](./cmd/) thin CLI entrypoints; [`cmd/gsbwifi-alive/`](./cmd/gsbwifi-alive/) calls `internal/cli`.
-- [`internal/`](./internal/) `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `plugin`, `portal`.
+- [`internal/`](./internal/) `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `plugin`, `portal`, `update`.
 - [`launchers/`](./launchers/) Windows, macOS, Linux double-click files.
 - [`docs/`](./docs/) `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `LOGGING`, working notes.
 - `dist/` generated artifacts, not tracked; [`config.example.yaml`](./config.example.yaml); [`.env.example`](./.env.example).

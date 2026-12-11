@@ -1,7 +1,7 @@
 # TODO - gsbwifi-alive
 
 > **Context Anchor:**
-> `gsbwifi-alive` provides a secure cross-platform GSBWIFI captive-portal keep-alive CLI. The current milestone (after v0.1.2) is finishing the feedback backlog, quota + End Session, and the next release with Mefamex. Remaining live checks require real GSBWIFI credentials/network or external NerveDispatch/wifiSentinel installations.
+> `gsbwifi-alive` provides a secure cross-platform GSBWIFI captive-portal keep-alive CLI. v0.1.3 (quota, End Session logout, credential re-ask) is prepared; the current milestone is publishing it and the live GSBWIFI test with Mefamex. Remaining live checks require real GSBWIFI credentials/network or external NerveDispatch/wifiSentinel installations.
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
@@ -41,7 +41,7 @@
   - Also check whether the extra web-session login done by `quota` affects the running internet session.
 - [ ] **Connectivity check uses more than one page (Mefamex 2026-12-11: "sadece google'a bakıp internet gelmiyorsa yok demek yanlis olabilir"):** in the live test compare `generate_204` with other pages (another plain-HTTP check URL, the portal root / session page) while logged in and logged out; then decide which combination says connected/logged out.
 - [ ] **Confirm the `generate_204` finding live:** on 2026-12-09 the portal answered 204 on `connectivitycheck.gstatic.com/generate_204` while the internet session was ended. If confirmed, `CheckInternet` (204 = connected) can report `connected` while logged out; pick a test URL or a portal-root check that the portal does not whitelist.
-- [ ] **Release:** after the items above, with Mefamex at the end of the day (tag, notes from `CHANGELOG.md` Unreleased, `plugin.yaml` version).
+- [ ] **Release v0.1.3:** `CHANGELOG.md` heading and `plugin.yaml` version done (`293094e`, CI green); left: `git tag -a v0.1.3` + push (creates the draft release), then publish the draft. Mefamex (2026-12-11): publish before the live test, users can report problems ("hatta release bile yayınlayabiliriz").
 
 ---
 
@@ -75,44 +75,12 @@
 
 ## 7. Remaining Orta / Düşük maddeler - geri bildirim raporu (2026-12-09)
 
-Kritik ve Yüksek maddeler 2026-12-09 sabahı uygulandı. `[x]` olanlar 2026-12-09 akşamı bitti (ayrıntı ve commit'ler `docs/TODO.DONE.md`); `partial` notları kısmen yapılan işi belirtir. Kalan iş sırası: M-11, şablon maddeleri (T-*), N-*, H-*. Kaynak rapor (masaüstündeki geri bildirim dosyası) 2026-12-11 silindi; kalan her madde bu listede.
+Bitmiş maddeler 2026-12-11 `docs/TODO.DONE.md`'ye taşındı (madde - commit eşlemesi oradaki "Feedback report items closed" kaydında). Burada yalnız açık kalanlar var.
 
 ### Orta
 
-- [x] **G-4** `Secret` tipi tanımlı ama kimlik bilgileri düz `string`; `Credentials.TCKimlik`, `Credentials.Sifre` `logx.Secret`, tek `Reveal()` login çağrısı, `LogValue=***`, sızıntı testi.
-- [x] **M-5** `.env` iki ayrı ayrıştırıcıyla okunuyor; `internal/config/dotenv.go`, `ParseDotEnv`, `UpsertDotEnv`, round-trip testleri; `internal/cli/dotenv.go` silinmesi.
-- [x] **M-6** `logx/analyze.go` 536 satır; öneri metinleri kodun içinde; `parse`, `findings`, `recommend`, `render`, `sanitize`, `analyze` bölünmesi.
 - [ ] **N-1** `config` / `settings` iki komut; bayrak takma adlarının küçültülmesi; V-4 kalan alias temizliği. **partial** Bekliyor: V-4 gizli takma adları bir sürüm tutuyor; bir sonraki yayından sonra kaldırılacak.
-- [x] **N-2** `internal/plugin` adı içeriği anlatmıyor; `internal/state` veya gerekçe. **partial**
-- [x] **P-2** planlanan `daemon/state.go` + `Secret` kullanımı; `state.go` var, `Secret` G-4'e bağlı. **partial**
-- [x] **P-3** iki yayın yolu; GoReleaser tek yol, başlatıcılar `files:`, `scripts/build.sh`, `make dist`, snapshot/release workflow; `README` yayın adımları. **partial**
-- [x] **T-3** eksik `docs/`: `docs/ASKED/_TEMPLATE.md`, `docs/NOTES.local.example.md`, `docs/features/README.md`, `docs/features/_TEMPLATE.md`, feature dosyaları; `docs/ASK.md` kısmi. **partial**
-- [x] **T-4** `docs/TODO.md` şablon kural bloğu + bölüm yapısını tamamlama. *(Bu liste yalnızca kalan maddeleri ekler.)*
-- [x] **T-6** `docs/NOTES.md` felsefe/kural blokları + numaralı bölümler.
-- [x] **T-7** `docs/STRUCTURE.md` anti-rot kuralı; elle tutulan liste yerine generated/checked map; mevcut referans drift.
-- [x] **T-8** `CHANGELOG.md` şablon başlık + kayıt + kural bloğu.
-- [x] **T-9** `.githooks/pre-push`, pre-commit güncellemeleri; hooks kurulumu; gitleaks fallback; `*.local` engeli; docs hook notu. **partial**
-- [x] **X-6** sürüm sayısı altı yerde; `internal/cli.app.version` sil; version `cmd` + ldflags; portal `UserAgent`; `plugin.yaml` yayın sürümü; `git describe`. **partial** 2026-12-09: tek kaynak `main.version` (ldflags) + `debug.ReadBuildInfo` yedeği, GoReleaser `v` öneki, `plugin.yaml` = CHANGELOG testi; 2026-12-11 karar: `internal/cli` paket değişkeni `version` kalıyor; `Main` bir kez `resolveVersion` ile dolduruyor, tek kaynak hâlâ `main.version`. On'dan fazla fonksiyona parametre geçirmek gürültü katar, kazanç yok.
 
 ### Düşük
 
 - [ ] **W-5** (Bu repoda değil) wifiSentinel `ParseHelperStatus` alt dize yerine JSON `state` okuma; `docs/NOTES.md` not + `docs/TODO` backlog; ayrı wifiSentinel işi. **partial note/todo**
-- [x] **X-4** SSID ayrıştırma saf fonksiyon + testler ve konum izni notu yapıldı; kalan: README "Platform notları"na "`target_ssid` Türkçe karakter içeriyorsa Windows'ta (`netsh` OEM kod sayfası, CP857) eşleşmeyebilir; boş bırakın" notu (kod sayfası dönüşümü eklenmeyecek). **partial**
-- [x] **X-3** Windows `0600` gerçek ACL değil; X-3 tek satır + `icacls` + unit test; `docs` notu. **partial**
-- [x] **M-7** `portal.go` birden çok sorumluluk; `check`, `login`, `logout`, `errors`, `reason` ayrımı; `ReasonOf` tablosu.
-- [x] **M-8** `logx/export.go` üç sorumluluk; `redact`, `export`, `zip` ayrımı.
-- [x] **M-9** `config/config.go` yükleme ve doğrulama bir arada; `config`, `file`, `validate` ayrımı.
-- [x] **M-10** Ölü ve tekrarlı kod; unused `version`, `loadValidConfig`, `openLogger`, `portalHost`, `pause` kopyaları, terminal tespiti tek dosya. **partial** 2026-12-09: `loadValidConfig` silindi, `openLogger`/`portalHost` artık yok, staticcheck temiz; kalan: terminal tespiti hâlâ `prompt.go` + `interactive.go` arasında bölünmüş.
-- [x] **M-11** `internal/cli` düz dosya listesi; `cmd_*`, `settings_*`, `runtime`, `terminal`, `prompt`, `output`, `usage` gruplama; `utils.go`, `portal.go`, `logging_flags.go` taşıma.
-- [x] **M-12** `cmd/gsbwifi-alive/modular_test.go` kapsamı dar; hiçbir üretim `.go` dosyası 250 satırı geçmez + bilinçli ihlal testi. **partial**
-- [x] **N-5** Küçük adlandırma tutarsızlıkları; commit scope listesi; `file_rename_*` -> `fsutil` referansları; `GSBwifi-alive` H1. **partial**
-- [x] **N-6** Türkçe ortam değişkeni adları; `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE` uyumluluk gerekçesi `docs/NOTES.md`. **partial**
-- [x] **T-5** `docs/TODO.DONE.md` kayıt kuralları + katalog kalıpları.
-- [x] **T-10** `.gitignore`, `.gitattributes`; `*.local`, `*.local.*`, `!*.example.*`, `[Project Name]`, eksikler. **partial**
-- [x] **T-11** `<!-- Template: https://github.com/Mefamex/mfmx-project-conventions ... -->` bağlantı yorumu. **partial**
-- [x] **T-12** `Makefile` var; kalan: argümansız `help`, `.DEFAULT_GOAL := help`, `lint` yalnızca kontrol + `fmt` ayrı, `install` `docs/NOTES.local.md`, `remove` `clean` + hooks unset. **partial**
-- [x] **T-13** Belge bütünlük kontrolü; README link check kısmi; `docs/STRUCTURE`, `docs/features`, `docs/ASKED`, broken links, long dash, template link checks. **partial**
-- [x] **P-4** CI'a `staticcheck ./...`; `honnef.co/go/tools/cmd/staticcheck@latest`; kalan lokal bulgu M-10 `loadValidConfig`. **partial**
-- [x] **H-1** Public repo hijyeni; `git log -p origin/main..HEAD` taraması `/mnt/|/home/|C:\Users`, `gitleaks`; push yok. **partial**
-- [x] **H-2** `plan.md`, `docs/archive/plan-2026-12-08.md`, not + link güncelleme; root sadeleştirme. **partial**
-- [x] **H-3** `docs/NOTES.md`: `v0.1.0` lightweight; sonraki tag `git tag -a`; etiket değiştirme yok.
