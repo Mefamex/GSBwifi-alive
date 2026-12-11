@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-11 03:39 +03:00 - Release v0.1.3 published
+- **Changes:** tagged `v0.1.3` on `4b5008f`, pushed tag, verified GoReleaser workflow (`48683253925`) and all 6 release assets (`checksums.txt`, linux/darwin amd64+arm64, windows amd64), published draft release, and removed the release item from `docs/TODO.md`.
+- **Verification:** `make verify` (vet, tests, `-race`, build) ok; GitHub Actions `release` workflow `48683253925` success; `gh release view v0.1.3` `isDraft: false`.
+
 ### 2026-12-11 03:35 +03:00 - Older Python implementation removed (Q-2)
 - **Changes:** the local `python-GSBwifi-alive` folder (no commits, no GitHub repository) moved to the trash; Q-2 closed as D-19; TODO machine-leftovers item removed; NOTES and `keep-alive.md` reworded. Legacy Python-style flags in the CLI are kept.
 - **Root Cause / Problem:** Mefamex: "bunu repodan da silebilirsin bilgisayarimdan da".

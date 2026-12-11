@@ -1,7 +1,7 @@
 # TODO - gsbwifi-alive
 
 > **Context Anchor:**
-> `gsbwifi-alive` provides a secure cross-platform GSBWIFI captive-portal keep-alive CLI. v0.1.3 (quota, End Session logout, credential re-ask) is prepared; the current milestone is publishing it and the live GSBWIFI test with Mefamex. Remaining live checks require real GSBWIFI credentials/network or external NerveDispatch/wifiSentinel installations.
+> `gsbwifi-alive` provides a secure cross-platform GSBWIFI captive-portal keep-alive CLI. v0.1.3 (quota, End Session logout, credential re-ask) is published; the current milestone is the live GSBWIFI test with Mefamex. Remaining live checks require real GSBWIFI credentials/network or external NerveDispatch/wifiSentinel installations.
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
@@ -41,7 +41,6 @@
   - Also check whether the extra web-session login done by `quota` affects the running internet session.
 - [ ] **Connectivity check uses more than one page (Mefamex 2026-12-11: "sadece google'a bakıp internet gelmiyorsa yok demek yanlis olabilir"):** in the live test compare `generate_204` with other pages (another plain-HTTP check URL, the portal root / session page) while logged in and logged out; then decide which combination says connected/logged out.
 - [ ] **Confirm the `generate_204` finding live:** on 2026-12-09 the portal answered 204 on `connectivitycheck.gstatic.com/generate_204` while the internet session was ended. If confirmed, `CheckInternet` (204 = connected) can report `connected` while logged out; pick a test URL or a portal-root check that the portal does not whitelist.
-- [ ] **Release v0.1.3:** `CHANGELOG.md` heading and `plugin.yaml` version done (`293094e`, CI green); left: `git tag -a v0.1.3` + push (creates the draft release), then publish the draft. Mefamex (2026-12-11): publish before the live test, users can report problems ("hatta release bile yayınlayabiliriz").
 
 ---
 
