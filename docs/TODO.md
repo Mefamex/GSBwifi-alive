@@ -36,9 +36,10 @@
 
 ## 2. Active Sprint
 
-- [ ] **Live test with Mefamex (together, not alone):** `check` baseline, `check --test-login`, `quota`, `quota --json`, `status`, `logout` (End Session), real internet + portal root check after logout, `check --test-login --test-logout`, 15-minute quota refresh while `run` is open (also check whether the web-session cookie can be reused instead of a new login each time), last-known quota restored after restart.
+- [ ] **Live test with Mefamex (together, not alone):** `check` baseline, `check --test-login`, `quota`, `quota --json`, `status`, `logout` (End Session), real internet + portal root check after logout, `check --test-login --test-logout`, random 15-30 minute quota refresh while `run` is open (also check whether the web-session cookie can be reused instead of a new login each time), last-known quota restored after restart.
   - **Risk to check first:** `EndSession` opens `/index.html` with a fresh cookie jar and does not log in. If the portal ties the active session to the browser's `JSESSIONID` (not to the IP/MAC), `logout` will report "no session" and do nothing; then it must log in first (as `quota` does) before pressing End Session.
   - Also check whether the extra web-session login done by `quota` affects the running internet session.
+- [ ] **Connectivity check uses more than one page (Mefamex 2026-12-11: "sadece google'a bakıp internet gelmiyorsa yok demek yanlis olabilir"):** in the live test compare `generate_204` with other pages (another plain-HTTP check URL, the portal root / session page) while logged in and logged out; then decide which combination says connected/logged out.
 - [ ] **Confirm the `generate_204` finding live:** on 2026-12-09 the portal answered 204 on `connectivitycheck.gstatic.com/generate_204` while the internet session was ended. If confirmed, `CheckInternet` (204 = connected) can report `connected` while logged out; pick a test URL or a portal-root check that the portal does not whitelist.
 - [ ] **Release:** after the items above, with Mefamex at the end of the day (tag, notes from `CHANGELOG.md` Unreleased, `plugin.yaml` version).
 

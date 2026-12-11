@@ -55,6 +55,6 @@ Mefamex kararları (2026-12-09): V-1 ... V-10 önerildiği gibi onaylandı. The 
 One line per decided topic; details in `docs/ASKED/`.
 
 - **End Session logout:** `logout` uses the portal's End Session, not `GET /logout`; live test only with Mefamex. ([end-session-logout](./ASKED/end-session-logout.md))
-- **Portal quota:** read-only `quota` + persistent status, 15-minute refresh while `run` is open. ([portal-quota](./ASKED/portal-quota.md))
+- **Portal quota:** read-only `quota` + persistent status, random 15-30 minute refresh while `run` is open. ([portal-quota](./ASKED/portal-quota.md))
 - **Credential re-ask:** the double-click window tries new credentials once after first setup and asks again in place whenever they are rejected. ([credential-reask](./ASKED/credential-reask.md))
 - **No OS service:** never a service or autostart. ([no-os-service](./ASKED/no-os-service.md))

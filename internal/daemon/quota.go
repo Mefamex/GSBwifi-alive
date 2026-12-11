@@ -3,6 +3,7 @@ package daemon
 import (
 	"context"
 	"math"
+	"math/rand/v2"
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
@@ -15,11 +16,26 @@ type QuotaProvider interface {
 	Quota(ctx context.Context, tcKimlik, sifre string) (plugin.QuotaReport, error)
 }
 
+// randomQuotaGap picks the wait before the next quota refresh, uniformly in
+// [QuotaRefreshMin, QuotaRefreshMax], so refreshes do not form a fixed pattern.
+func randomQuotaGap() time.Duration {
+	return plugin.QuotaRefreshMin + rand.N(plugin.QuotaRefreshMax-plugin.QuotaRefreshMin+1)
+}
+
+// currentQuotaGap is the wait chosen at the last refresh attempt; the minimum
+// before any attempt has chosen one.
+func (d *Daemon) currentQuotaGap() time.Duration {
+	if d.quotaGap <= 0 {
+		return plugin.QuotaRefreshMin
+	}
+	return d.quotaGap
+}
+
 func (d *Daemon) quotaRefreshDue(now time.Time) bool {
 	if d.lastQuotaAttemptAt.IsZero() {
 		return true
 	}
-	return now.Sub(d.lastQuotaAttemptAt) >= plugin.QuotaRefreshInterval
+	return now.Sub(d.lastQuotaAttemptAt) >= d.currentQuotaGap()
 }
 
 func (d *Daemon) timeUntilNextQuotaAttempt(now time.Time) (time.Duration, bool) {
@@ -29,7 +45,7 @@ func (d *Daemon) timeUntilNextQuotaAttempt(now time.Time) (time.Duration, bool) 
 	if d.lastQuotaAttemptAt.IsZero() {
 		return 0, true
 	}
-	remaining := plugin.QuotaRefreshInterval - now.Sub(d.lastQuotaAttemptAt)
+	remaining := d.currentQuotaGap() - now.Sub(d.lastQuotaAttemptAt)
 	if remaining < 0 {
 		remaining = 0
 	}
@@ -41,6 +57,7 @@ func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
 		return
 	}
 	d.lastQuotaAttemptAt = c.now
+	d.quotaGap = d.pickQuotaGap()
 
 	provider, ok := d.portal.(QuotaProvider)
 	if !ok {

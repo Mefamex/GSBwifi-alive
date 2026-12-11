@@ -2,10 +2,17 @@ package plugin
 
 import "time"
 
-// QuotaRefreshInterval is the portal quota refresh period. Every refresh is a
-// fresh portal web login, so it is kept well above the portal's own 5-minute
-// update (2026-12-11, Mefamex).
-const QuotaRefreshInterval = 15 * time.Minute
+// Every quota refresh is a fresh portal web login, so refreshes are spaced a
+// random 15-30 minutes apart (2026-12-11, Mefamex) instead of following the
+// portal's own 5-minute update.
+const (
+	QuotaRefreshMin = 15 * time.Minute
+	QuotaRefreshMax = 30 * time.Minute
+)
+
+// QuotaRefreshInterval is the longest gap between two refreshes; quota older
+// than this is stale.
+const QuotaRefreshInterval = QuotaRefreshMax
 
 // QuotaPackage describes one portal quota package. Values contain no
 // credentials or personal portal fields.

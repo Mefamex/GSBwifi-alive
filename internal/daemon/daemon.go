@@ -77,6 +77,8 @@ type Daemon struct {
 
 	lastQuotaCheckAt   time.Time
 	lastQuotaAttemptAt time.Time
+	quotaGap           time.Duration
+	pickQuotaGap       func() time.Duration
 	quotaPackages      []plugin.QuotaPackage
 	quotaError         string
 
@@ -113,6 +115,7 @@ func New(opts Options) (*Daemon, error) {
 		skipStateWrite: opts.SkipStateWrite,
 		onCycle:        opts.OnCycle,
 		onLoginStart:   opts.OnLoginStart,
+		pickQuotaGap:   randomQuotaGap,
 	}
 	d.credentialKey = d.currentCredentialKey()
 	if d.cfg != nil {

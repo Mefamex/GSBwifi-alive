@@ -48,6 +48,7 @@ func newQuotaTestDaemon(t *testing.T, portalImpl Portal, now *time.Time) *Daemon
 	if err != nil {
 		t.Fatal(err)
 	}
+	runner.pickQuotaGap = func() time.Duration { return plugin.QuotaRefreshMin }
 	return runner
 }
 
@@ -89,13 +90,13 @@ func TestQuotaRefreshFollowsInterval(t *testing.T) {
 	current = current.Add(4 * time.Minute)
 	runner.Cycle(ctx)
 	if fake.calls != 1 {
-		t.Fatalf("calls after 5m=%d, want still 1 (interval is %v)", fake.calls, plugin.QuotaRefreshInterval)
+		t.Fatalf("calls after 5m=%d, want still 1 (gap is %v)", fake.calls, plugin.QuotaRefreshMin)
 	}
 
-	current = current.Add(plugin.QuotaRefreshInterval - 5*time.Minute)
+	current = current.Add(plugin.QuotaRefreshMin - 5*time.Minute)
 	runner.Cycle(ctx)
 	if fake.calls != 2 {
-		t.Fatalf("calls after %v=%d, want 2", plugin.QuotaRefreshInterval, fake.calls)
+		t.Fatalf("calls after %v=%d, want 2", plugin.QuotaRefreshMin, fake.calls)
 	}
 }
 
@@ -196,8 +197,8 @@ func TestQuotaSchedulingClampsCheckInterval(t *testing.T) {
 
 			got := runner.scheduleNextAt(status, current)
 			want := checkInterval
-			if want > plugin.QuotaRefreshInterval {
-				want = plugin.QuotaRefreshInterval
+			if want > plugin.QuotaRefreshMin {
+				want = plugin.QuotaRefreshMin
 			}
 			if got != want {
 				t.Fatalf("check_interval=%v scheduled=%v, want %v", checkInterval, got, want)
@@ -260,5 +261,46 @@ func TestQuotaStateRestored(t *testing.T) {
 	}
 	if runner.lastQuotaCheckAt.Format(time.RFC3339) != checkedAt || runner.quotaError != "timeout" {
 		t.Fatalf("restored quota metadata checkedAt=%v error=%q", runner.lastQuotaCheckAt, runner.quotaError)
+	}
+}
+
+func TestRandomQuotaGapStaysInRange(t *testing.T) {
+	seen := map[time.Duration]bool{}
+	for i := 0; i < 200; i++ {
+		gap := randomQuotaGap()
+		if gap < plugin.QuotaRefreshMin || gap > plugin.QuotaRefreshMax {
+			t.Fatalf("gap %v outside [%v, %v]", gap, plugin.QuotaRefreshMin, plugin.QuotaRefreshMax)
+		}
+		seen[gap] = true
+	}
+	if len(seen) < 2 {
+		t.Fatal("quota gap is not random")
+	}
+}
+
+func TestQuotaRefreshUsesChosenGap(t *testing.T) {
+	connected := portal.CheckResult{Status: portal.StatusConnected}
+	current := time.Date(2026, 12, 11, 3, 30, 0, 0, time.UTC)
+	fake := &fakeQuotaPortal{
+		fakePortal: &fakePortal{constant: &connected},
+		report:     plugin.QuotaReport{Packages: []plugin.QuotaPackage{{PackageType: "Toplam", RemainingQuotaMB: 1}}},
+	}
+	runner := newQuotaTestDaemon(t, fake, &current)
+	runner.pickQuotaGap = func() time.Duration { return 22 * time.Minute }
+	ctx := context.Background()
+
+	runner.Cycle(ctx)
+	current = current.Add(21 * time.Minute)
+	runner.Cycle(ctx)
+	if fake.calls != 1 {
+		t.Fatalf("calls after 21m=%d, want 1", fake.calls)
+	}
+	if got := runner.scheduleNextAt(plugin.Status{State: plugin.StateConnected}, current); got != time.Minute {
+		t.Fatalf("next cycle in %v, want the 1m left of the gap", got)
+	}
+	current = current.Add(time.Minute)
+	runner.Cycle(ctx)
+	if fake.calls != 2 {
+		t.Fatalf("calls after 22m=%d, want 2", fake.calls)
 	}
 }
