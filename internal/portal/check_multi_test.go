@@ -89,6 +89,23 @@ func TestCheckInternetMultiURLFallbackAndExpectedBody(t *testing.T) {
 		t.Fatalf("p2 CheckInternet = (%+v, %v), want portal_login_needed", res, err)
 	}
 
+	// Custom probe URL returning 200 OK with captive portal markers -> portal_login_needed.
+	customPortal := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<html><form action='/j_spring_security_check'>Giriş Yap</form></html>"))
+	}))
+	defer customPortal.Close()
+	pCustom, err := NewWithClient(Config{
+		LoginURL: portalSrv.URL + "/j_spring_security_check",
+		TestURLs: []string{customPortal.URL + "/probe"},
+	}, portalSrv.Client())
+	if err != nil {
+		t.Fatalf("NewWithClient pCustom: %v", err)
+	}
+	res, err = pCustom.CheckInternet(context.Background())
+	if err != nil || res.Status != StatusPortalLoginNeeded {
+		t.Fatalf("pCustom CheckInternet = (%+v, %v), want portal_login_needed", res, err)
+	}
+
 	// All endpoints fail -> disconnected with error.
 	p3, err := NewWithClient(Config{
 		LoginURL: portalSrv.URL + "/j_spring_security_check",

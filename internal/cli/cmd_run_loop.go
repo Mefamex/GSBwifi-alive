@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/signal"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -29,6 +30,12 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 	)
 	safeOut := &syncWriter{w: stdout}
 	onCycle, onLoginStart := newRunProgress(safeOut)
+	var healthy atomic.Bool
+	wrappedCycle := onCycle
+	onCycle = func(st plugin.Status) {
+		healthy.Store(st.State == plugin.StateConnected && st.Details.InternetOnline)
+		wrappedCycle(st)
+	}
 	if reask && stdinIsTerminal() && stdoutIsTerminal() {
 		onCycle = withCredentialReask(onCycle, func() bool {
 			return reaskCredentials(safeOut, stderr)
@@ -77,7 +84,7 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 		<-watchDone
 	}()
 	if env.cfg.UpdateCheck {
-		go notifyUpdates(ctx, env, safeOut)
+		go notifyUpdates(ctx, env, safeOut, healthy.Load)
 	}
 	if err := runner.Run(ctx); err != nil {
 		env.log.Error("daemon stopped with error",

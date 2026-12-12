@@ -102,6 +102,9 @@ func (p *Portal) checkOne(ctx context.Context, targetURL *url.URL) (CheckResult,
 			}
 			return CheckResult{Status: StatusPortalLoginNeeded}, nil
 		}
+		if hasPortalMarker(body) {
+			return CheckResult{Status: StatusPortalLoginNeeded}, nil
+		}
 		return CheckResult{Status: StatusConnected}, nil
 	case code >= 300 && code < 400:
 		drain(resp.Body)
@@ -138,6 +141,16 @@ func expectedBodyToken(u *url.URL) string {
 	default:
 		return ""
 	}
+}
+
+func hasPortalMarker(body string) bool {
+	lower := strings.ToLower(body)
+	for _, marker := range []string{"captive", "giriş yap", "oturum aç", "wifi.gsb.gov.tr", "j_spring_security_check"} {
+		if strings.Contains(lower, marker) {
+			return true
+		}
+	}
+	return false
 }
 
 // expects204 reports whether the test URL is a "generate_204" style endpoint
