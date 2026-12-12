@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-12 21:20 +03:00 - Release v0.1.4 prepared
+- **Changes:** `CHANGELOG.md` Unreleased -> `v0.1.4`, `plugin.yaml` 0.1.4, `cmd/gsbwifi-alive/versioninfo.json` 0.1.4; annotated tag `v0.1.4` pushed; GoReleaser draft reviewed and published.
+- **Verification:** `make verify` exit 0; GitHub Actions `release` workflow success; `gh release view v0.1.4` `isDraft: false`.
+
 ### 2026-12-12 21:15 +03:00 - V-4 alias cleanup (N-1) & optional Windows .env ACL hardening
 - **Changes:**
   - Removed deprecated V-4 hidden flags (`--tc-kimlik`, `--kimlik`, `--sifre`) from `settings set` and cleaned `settings` usage output (`--tc`, `--password-stdin`, `--password` last).

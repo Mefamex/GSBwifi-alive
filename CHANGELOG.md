@@ -11,7 +11,9 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
-## Unreleased
+## 2026-12-12 | v0.1.4 | Logout fallback, multi-URL check, settings editing, log-driven fixes
+
+> **Note:** the `logout` web-session fallback and `portal.test_urls` are verified with offline tests; please report anything odd on the live GSBWIFI portal with `gsbwifi-alive logs export --level strict --yes` in an issue.
 
 ### Added
 
