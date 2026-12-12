@@ -7,10 +7,12 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // ErrNotConfirmed is returned when the user declines a support-bundle export.
@@ -111,7 +113,7 @@ func confirmExport(opts ExportOptions, supportText string) error {
 
 	sample := supportText
 	if len(sample) > 4000 {
-		sample = sample[:4000] + "\n... (önizleme kısaltıldı)"
+		sample = truncateUTF8(sample, 4000) + "\n... (önizleme kısaltıldı)"
 	}
 	fmt.Fprintf(stdout, "=== Destek paketi önizlemesi ===\n%s\n\n", sample)
 	fmt.Fprint(stdout, "Anonimleştirilmiş paket oluşturulsun mu? [y/N]: ")
@@ -155,12 +157,13 @@ func readLogFiles(dir string, maxBytes int64) ([]logFile, error) {
 		return logOrder(names[i]) < logOrder(names[j])
 	})
 
+	// Fill the byte budget newest-first so the active gsbwifi-alive.log is
+	// never dropped when older rotations exceed maxBytes, then reverse back to
+	// chronological order (oldest first, active file last).
 	var files []logFile
 	remaining := maxBytes
-	for _, name := range names {
-		if remaining <= 0 {
-			break
-		}
+	for i := len(names) - 1; i >= 0 && remaining > 0; i-- {
+		name := names[i]
 		data, err := os.ReadFile(filepath.Join(dir, name))
 		if err != nil {
 			continue
@@ -171,7 +174,19 @@ func readLogFiles(dir string, maxBytes int64) ([]logFile, error) {
 		remaining -= int64(len(data))
 		files = append(files, logFile{Name: name, Content: data})
 	}
+	slices.Reverse(files)
 	return files, nil
+}
+
+func truncateUTF8(s string, maxBytes int) string {
+	if len(s) <= maxBytes {
+		return s
+	}
+	end := maxBytes
+	for end > 0 && !utf8.RuneStart(s[end]) {
+		end--
+	}
+	return s[:end]
 }
 
 func logOrder(name string) int {

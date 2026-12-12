@@ -128,6 +128,9 @@ func exportLiterals(cfg *config.Config) []logx.Literal {
 	if name := os.Getenv("USER"); name != "" {
 		literals = append(literals, logx.Literal{Kind: "user", Value: name})
 	}
+	if name := os.Getenv("USERNAME"); name != "" {
+		literals = append(literals, logx.Literal{Kind: "user", Value: name})
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if ssid, err := netinfo.DetectCurrentSSID(ctx); err == nil {
