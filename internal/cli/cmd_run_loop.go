@@ -16,7 +16,7 @@ import (
 )
 
 // runDaemon builds the keep-alive daemon and blocks until the context ends.
-func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, started time.Time, reask bool) int {
+func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, started time.Time, reask bool, instanceID string) int {
 	env.log.Info("run command starting",
 		"phase", "run_started",
 		"check_interval_seconds", int(env.cfg.CheckInterval/time.Second),
@@ -54,8 +54,25 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 		return exitError
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	ctx, cancelDaemon := context.WithCancel(sigCtx)
+	watchDone := make(chan struct{})
+	if instanceID != "" {
+		go func() {
+			defer close(watchDone)
+			plugin.WatchStop(ctx, env.cfg.Paths.StateDir, instanceID, 200*time.Millisecond, func() {
+				env.log.Info("replacement stop request received; shutting down gracefully", "phase", "replace_stop")
+				cancelDaemon()
+			})
+		}()
+	} else {
+		close(watchDone)
+	}
+	defer func() {
+		cancelDaemon()
+		<-watchDone
+	}()
 	if env.cfg.UpdateCheck {
 		go notifyUpdates(ctx, env, stdout)
 	}
