@@ -106,7 +106,7 @@ Prefer interactive `settings set` or `--password-stdin`. `--password` can reach 
 
 ```bash
 gsbwifi-alive                         # interactive setup, then continuous protection
-gsbwifi-alive run                     # foreground keep-alive
+gsbwifi-alive run                     # foreground keep-alive (--replace stops existing)
 gsbwifi-alive once                    # one check; --json for contract output
 gsbwifi-alive check                   # diagnostics (alias: doctor); --test-login, --test-logout, --json
 gsbwifi-alive quota                   # portal quota; --json

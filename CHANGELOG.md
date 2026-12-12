@@ -11,6 +11,18 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
+## Unreleased
+
+### Added
+
+- **Cooperative `run --replace` (#19) :** `gsbwifi-alive run --replace` gracefully stops a verified running instance via `.meta` / `.stop` handoff (no hard kill; fails closed on timeout or unverified locks) and takes over the session.
+
+### Fixed
+
+- **Log export & `run` stdout race (#17) :** eliminated a concurrent `stdout` data race in `run`, kept the active log file first in budget when exporting large log histories, fixed UTF-8 preview truncation, and added Windows `USERNAME` redaction.
+- **Multi-adapter SSID, password placeholders, and `GSBWIFI_CONFIG` (#18) :** skipped disconnected/virtual adapters ahead of the active Wi-Fi interface in `netsh` parsing, stopped rejecting real passwords containing `<` or `xxx`, respected `GSBWIFI_CONFIG` in `update`/`version`, and omitted empty top-level portal fields in `settings set`.
+- **Sanitized logged redirect hostnames :** `urlHost` strips non-printable control characters decoded by `url.Parse` before logging `location_host`.
+
 ## 2026-12-12 | v0.1.5 | Automatic login when the network goes silent
 
 ### Fixed

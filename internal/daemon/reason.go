@@ -6,6 +6,7 @@ import (
 	"os"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/portal"
 )
@@ -78,5 +79,10 @@ func urlHost(raw string) string {
 	if err != nil {
 		return ""
 	}
-	return parsed.Hostname()
+	return strings.Map(func(r rune) rune {
+		if unicode.IsPrint(r) {
+			return r
+		}
+		return -1
+	}, parsed.Hostname())
 }
