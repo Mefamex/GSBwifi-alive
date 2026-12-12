@@ -94,14 +94,15 @@ var commandHelps = map[string]commandHelp{
 		Summary: "Son logları göster veya anonim destek paketi üret",
 		Flags: []flagHelp{
 			{Name: "tail", Value: "N", Description: "Son N log satırını göster (varsayılan 20)"},
-			{Name: "export", Description: "Anonim destek paketi (.zip) üret"},
-			{Name: "redact-level", Value: "seviye", Description: "standard veya strict"},
+			{Name: "export", Description: "Anonim destek paketi (.zip) üret (alt komut: logs export)"},
+			{Name: "redact-level", Value: "seviye", Description: "standard veya strict (--level takma adı)"},
 			{Name: "out", Value: "dosya", Description: "--export çıktı dosyası"},
 			{Name: "yes", Description: "Export onay sorusunu atla"},
 			{Name: "config", Value: "dosya", Description: "config.yaml yolu (veya GSBWIFI_CONFIG)"},
 		},
 		Examples: []string{
 			"gsbwifi-alive logs --tail 50",
+			"gsbwifi-alive logs export --level strict --yes --out destek.zip",
 			"gsbwifi-alive logs --export --out destek.zip",
 		},
 	},

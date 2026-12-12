@@ -60,7 +60,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdStatus(args[1:], stdout, stderr)
 	case "logout":
 		return cmdLogout(args[1:], stdout, stderr)
-	case "check":
+	case "check", "doctor":
 		return cmdCheck(args[1:], stdout, stderr)
 	case "update":
 		return cmdUpdate(args[1:], stdout, stderr)

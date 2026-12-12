@@ -59,7 +59,11 @@ func cmdHelp(args []string, stdout, stderr io.Writer) int {
 		printUsage(stdout)
 		return exitOK
 	}
-	if !printCommandHelp(stdout, args[0]) {
+	topic := args[0]
+	if topic == "doctor" {
+		topic = "check"
+	}
+	if !printCommandHelp(stdout, topic) {
 		fmt.Fprintf(stderr, "bilinmeyen komut: %s\nTüm komutlar için: gsbwifi-alive help\n", args[0])
 		return exitError
 	}
@@ -69,7 +73,7 @@ func cmdHelp(args []string, stdout, stderr io.Writer) int {
 // suggestCommand returns a near match for an unknown command, or "".
 func suggestCommand(input string) string {
 	commands := []string{
-		"run", "once", "status", "logout", "check", "quota", "paths",
+		"run", "once", "status", "logout", "check", "doctor", "quota", "paths",
 		"logs", "config", "settings", "update", "version", "help",
 	}
 	lower := input
