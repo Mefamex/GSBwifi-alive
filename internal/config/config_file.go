@@ -14,26 +14,26 @@ import (
 type fileConfig struct {
 	TargetSSID    string      `yaml:"target_ssid"`
 	CheckInterval int         `yaml:"check_interval"`
-	UpdateCheck   *bool       `yaml:"update_check"`
+	UpdateCheck   *bool       `yaml:"update_check,omitempty"`
 	LogLevel      string      `yaml:"log_level"`
-	LoginURL      string      `yaml:"login_url"`
-	LogoutURL     string      `yaml:"logout_url"`
-	TestURL       string      `yaml:"test_url"`
-	TestURLs      []string    `yaml:"test_urls"`
-	UsernameField string      `yaml:"username_field"`
-	PasswordField string      `yaml:"password_field"`
-	SuccessText   string      `yaml:"success_text"`
-	Portal        *filePortal `yaml:"portal"`
+	LoginURL      string      `yaml:"login_url,omitempty"`
+	LogoutURL     string      `yaml:"logout_url,omitempty"`
+	TestURL       string      `yaml:"test_url,omitempty"`
+	TestURLs      []string    `yaml:"test_urls,omitempty"`
+	UsernameField string      `yaml:"username_field,omitempty"`
+	PasswordField string      `yaml:"password_field,omitempty"`
+	SuccessText   string      `yaml:"success_text,omitempty"`
+	Portal        *filePortal `yaml:"portal,omitempty"`
 }
 
 type filePortal struct {
-	LoginURL      string   `yaml:"login_url"`
-	LogoutURL     string   `yaml:"logout_url"`
-	TestURL       string   `yaml:"test_url"`
-	TestURLs      []string `yaml:"test_urls"`
-	UsernameField string   `yaml:"username_field"`
-	PasswordField string   `yaml:"password_field"`
-	SuccessText   string   `yaml:"success_text"`
+	LoginURL      string   `yaml:"login_url,omitempty"`
+	LogoutURL     string   `yaml:"logout_url,omitempty"`
+	TestURL       string   `yaml:"test_url,omitempty"`
+	TestURLs      []string `yaml:"test_urls,omitempty"`
+	UsernameField string   `yaml:"username_field,omitempty"`
+	PasswordField string   `yaml:"password_field,omitempty"`
+	SuccessText   string   `yaml:"success_text,omitempty"`
 }
 
 func applyConfigFile(cfg *Config, path string, required bool) error {

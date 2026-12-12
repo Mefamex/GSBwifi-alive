@@ -110,14 +110,20 @@ func isPlaceholder(value string) bool {
 	if trimmed == "" {
 		return true
 	}
+	if strings.HasPrefix(trimmed, "<") && strings.HasSuffix(trimmed, ">") {
+		return true
+	}
 	upper := strings.ToUpper(trimmed)
 	if strings.HasPrefix(upper, "BURAYA_") {
 		return true
 	}
-	for _, marker := range []string{"CHANGE_ME", "YOUR_", "<", "PLACEHOLDER", "XXX"} {
+	for _, marker := range []string{"CHANGE_ME", "YOUR_", "PLACEHOLDER"} {
 		if strings.Contains(upper, marker) {
 			return true
 		}
+	}
+	if len(upper) >= 3 && strings.Trim(upper, "X") == "" {
+		return true
 	}
 	return false
 }
