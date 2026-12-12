@@ -52,6 +52,7 @@ type Config struct {
 	LoginURL      string
 	LogoutURL     string
 	TestURL       string
+	TestURLs      []string
 	UsernameField string
 	PasswordField string
 	SuccessText   string
@@ -65,6 +66,7 @@ type Portal struct {
 	login  *url.URL
 	logout *url.URL
 	test   *url.URL
+	tests  []*url.URL
 	client *http.Client
 }
 
@@ -89,6 +91,25 @@ func NewWithClient(cfg Config, base *http.Client) (*Portal, error) {
 	if err != nil {
 		return nil, err
 	}
+	var tests []*url.URL
+	for _, raw := range cfg.TestURLs {
+		if strings.TrimSpace(raw) == "" {
+			continue
+		}
+		u, parseErr := parseURL("test", raw, false)
+		if parseErr != nil {
+			return nil, parseErr
+		}
+		if u != nil {
+			tests = append(tests, u)
+		}
+	}
+	if len(tests) == 0 && test != nil {
+		tests = []*url.URL{test}
+	}
+	if test == nil && len(tests) > 0 {
+		test = tests[0]
+	}
 
 	timeout := cfg.Timeout
 	if timeout <= 0 {
@@ -106,7 +127,7 @@ func NewWithClient(cfg Config, base *http.Client) (*Portal, error) {
 		}
 	}
 
-	return &Portal{cfg: cfg, login: login, logout: logout, test: test, client: client}, nil
+	return &Portal{cfg: cfg, login: login, logout: logout, test: test, tests: tests, client: client}, nil
 }
 
 func parseURL(name, raw string, required bool) (*url.URL, error) {
