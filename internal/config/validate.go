@@ -54,6 +54,11 @@ func (c *Config) Validate() error {
 	if err := validateURL("portal.test_url", c.Portal.TestURL, false); err != nil {
 		problems = append(problems, err.Error())
 	}
+	for _, raw := range c.Portal.TestURLs {
+		if err := validateURL("portal.test_urls", raw, false); err != nil {
+			problems = append(problems, err.Error())
+		}
+	}
 	if strings.TrimSpace(c.Portal.UsernameField) == "" {
 		problems = append(problems, "portal.username_field boş olmamalı. Düzeltmek için: gsbwifi-alive settings init")
 	}

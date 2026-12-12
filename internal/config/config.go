@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/logx"
@@ -38,9 +39,27 @@ type Portal struct {
 	LoginURL      string
 	LogoutURL     string
 	TestURL       string
+	TestURLs      []string
 	UsernameField string
 	PasswordField string
 	SuccessText   string
+}
+
+// EffectiveTestURLs returns TestURLs when configured, falling back to TestURL.
+func (p Portal) EffectiveTestURLs() []string {
+	var out []string
+	for _, raw := range p.TestURLs {
+		if u := strings.TrimSpace(raw); u != "" {
+			out = append(out, u)
+		}
+	}
+	if len(out) > 0 {
+		return out
+	}
+	if u := strings.TrimSpace(p.TestURL); u != "" {
+		return []string{u}
+	}
+	return nil
 }
 
 // Config is the fully resolved runtime configuration.

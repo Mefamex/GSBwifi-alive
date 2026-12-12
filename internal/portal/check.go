@@ -28,10 +28,45 @@ type CheckResult struct {
 	Location string
 }
 
-// CheckInternet probes test_url without following redirects. A redirect whose
-// Location host matches login_url is reported as portal_login_needed.
+// CheckInternet probes the configured test URL(s) without following redirects.
+// When multiple URLs are configured, any portal redirect or interception takes
+// precedence over a whitelisted 204 endpoint, and at least one verified endpoint
+// confirms connectivity when others fail with transient errors.
 func (p *Portal) CheckInternet(ctx context.Context) (CheckResult, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, p.test.String(), nil)
+	urls := p.tests
+	if len(urls) == 0 && p.test != nil {
+		urls = []*url.URL{p.test}
+	}
+	if len(urls) == 0 {
+		return CheckResult{Status: StatusDisconnected}, &Error{Code: CodeHTTPError, Err: errors.New("no test url configured")}
+	}
+	if len(urls) == 1 {
+		return p.checkOne(ctx, urls[0])
+	}
+
+	var anyConnected bool
+	var lastErr error
+	for _, u := range urls {
+		res, err := p.checkOne(ctx, u)
+		if res.Status == StatusPortalLoginNeeded {
+			return res, nil
+		}
+		if err == nil && res.Status == StatusConnected {
+			anyConnected = true
+			continue
+		}
+		if err != nil {
+			lastErr = err
+		}
+	}
+	if anyConnected {
+		return CheckResult{Status: StatusConnected}, nil
+	}
+	return CheckResult{Status: StatusDisconnected}, lastErr
+}
+
+func (p *Portal) checkOne(ctx context.Context, targetURL *url.URL) (CheckResult, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, targetURL.String(), nil)
 	if err != nil {
 		return CheckResult{Status: StatusDisconnected}, &Error{Code: CodeHTTPError, Err: err}
 	}
@@ -51,12 +86,21 @@ func (p *Portal) CheckInternet(ctx context.Context) (CheckResult, error) {
 		return CheckResult{Status: StatusConnected}, nil
 	case code == http.StatusOK:
 		body, _ := readLimited(resp.Body, 4096)
-		if strings.TrimSpace(body) == "" || !expects204(p.test) {
-			return CheckResult{Status: StatusConnected}, nil
+		if expects204(targetURL) {
+			if strings.TrimSpace(body) == "" {
+				return CheckResult{Status: StatusConnected}, nil
+			}
+			// A generate_204 endpoint answered 200 with content: a captive portal
+			// intercepted the request without redirecting. The body is never logged.
+			return CheckResult{Status: StatusPortalLoginNeeded}, nil
 		}
-		// A generate_204 endpoint answered 200 with content: a captive portal
-		// intercepted the request without redirecting. The body is never logged.
-		return CheckResult{Status: StatusPortalLoginNeeded}, nil
+		if expected := expectedBodyToken(targetURL); expected != "" {
+			if strings.Contains(strings.ToLower(body), expected) {
+				return CheckResult{Status: StatusConnected}, nil
+			}
+			return CheckResult{Status: StatusPortalLoginNeeded}, nil
+		}
+		return CheckResult{Status: StatusConnected}, nil
 	case code >= 300 && code < 400:
 		drain(resp.Body)
 		location := strings.TrimSpace(resp.Header.Get("Location"))
@@ -74,6 +118,23 @@ func (p *Portal) CheckInternet(ctx context.Context) (CheckResult, error) {
 	default:
 		drain(resp.Body)
 		return CheckResult{Status: StatusDisconnected}, &Error{Code: CodeHTTPError, Err: fmt.Errorf("unexpected status %d", code)}
+	}
+}
+
+// expectedBodyToken returns a case-insensitive substring expected in 200 OK
+// responses for well-known plain-HTTP connectivity endpoints.
+func expectedBodyToken(u *url.URL) string {
+	if u == nil {
+		return ""
+	}
+	path := strings.ToLower(u.Path)
+	switch {
+	case strings.HasSuffix(path, "/success.txt"):
+		return "success"
+	case strings.HasSuffix(path, "/connecttest.txt"):
+		return "microsoft connect test"
+	default:
+		return ""
 	}
 }
 
