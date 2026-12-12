@@ -19,6 +19,11 @@
 - **Multi-URL connectivity check (#12) :** `portal.test_urls` (and `GSBWIFI_TEST_URLS`) probes multiple endpoints (`generate_204`, `success.txt`, `connecttest.txt`) with per-URL body expectations so a whitelisted 204 endpoint cannot mask a logged-out portal.
 - **CLI settings editing and JSON output (#10) :** `settings set <key> <value>` / `<key>=<value>` atomically edits non-secret `config.yaml` keys (including `portal.test_urls`) while keeping secrets strictly in `.env`; added `settings keys [--json]` and `settings show --json` / `--defaults`.
 - **Daily CLI ergonomics (#11, #15) :** added `open [config|logs|state]`, `version --json` / `--check`, `logs export --level standard|strict`, `doctor` alias for `check`, missing `quota`/`open` entries in `help`, and Damerau-Levenshtein command suggestions.
+- **Optional `.env` ACL hardening :** added `settings set --harden-acl` to automatically restrict `.env` permissions to the current user (`icacls /inheritance:r /grant:r "%USERNAME%:R,W"` on Windows, `0600` on POSIX).
+
+### Changed
+
+- **Removed deprecated `settings set` flag aliases (N-1 / V-4) :** removed `--tc-kimlik`, `--kimlik`, and `--sifre`; use `--tc` and `--password-stdin` (or `--password`).
 
 ### Fixed
 

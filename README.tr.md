@@ -80,7 +80,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 | macOS | `~/Library/Application Support/gsbwifi-alive` | `~/Library/Application Support/gsbwifi-alive` | `~/Library/Logs/gsbwifi-alive` |
 | Windows | `%APPDATA%\gsbwifi-alive` | `%LOCALAPPDATA%\gsbwifi-alive` | `%LOCALAPPDATA%\gsbwifi-alive\logs` |
 
-`GSBWIFI_CONFIG` veya `--config` başka `config.yaml` seçer; `.env` onun klasöründedir. `gsbwifi-alive paths`. Linux `XDG_CONFIG_HOME`, `XDG_STATE_HOME`. Windows `.env` yalnızca sizin hesabınıza açık olsun (`icacls ... /inheritance:r /grant:r "%USERNAME%:R,W"`); doğrulanamazsa uyarı basılır.
+`GSBWIFI_CONFIG` veya `--config` başka `config.yaml` seçer; `.env` onun klasöründedir. `gsbwifi-alive paths`. Linux `XDG_CONFIG_HOME`, `XDG_STATE_HOME`. Windows'ta `.env` izinlerini yalnızca kendi hesabınıza kısıtlamak için `settings set --harden-acl` kullanın (veya `icacls ... /inheritance:r /grant:r "%USERNAME%:R,W"`); `--harden-acl` olmadan `%APPDATA%` dışına yazıldığında uyarı basılır.
 
 ```yaml
 target_ssid: ""            # boş = SSID filtresi yok

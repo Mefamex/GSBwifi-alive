@@ -51,7 +51,6 @@
 
 ## 4. Backlog (Medium & Low Priority)
 
-- [ ] **Windows ACL:** Optionally apply `icacls` `/inheritance:r /grant:r "%USERNAME%:R,W"` automatically for `.env` when requested.
 - [ ] **Signed releases:** Add code signing/notarization when certificates are available.
 
 ---
@@ -71,11 +70,7 @@
 
 ## 7. Remaining Orta / Düşük maddeler - geri bildirim raporu (2026-12-09)
 
-Bitmiş maddeler 2026-12-11 `docs/TODO.DONE.md`'ye taşındı (madde - commit eşlemesi oradaki "Feedback report items closed" kaydında). Burada yalnız açık kalanlar var.
-
-### Orta
-
-- [ ] **N-1** `config` / `settings` iki komut; bayrak takma adlarının küçültülmesi; V-4 kalan alias temizliği. **partial** Bekliyor: V-4 gizli takma adları bir sürüm tutuyor; bir sonraki yayından sonra kaldırılacak.
+Bitmiş maddeler `docs/TODO.DONE.md`'ye taşındı. Burada yalnız bu repo dışındaki açık madde kaldı.
 
 ### Düşük
 

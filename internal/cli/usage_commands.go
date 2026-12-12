@@ -153,6 +153,7 @@ var commandHelps = map[string]commandHelp{
 		Flags: []flagHelp{
 			{Name: "tc", Value: "11-hane", Description: "T.C. Kimlik No"},
 			{Name: "password-stdin", Description: "Şifreyi stdin'den tek satır olarak oku"},
+			{Name: "harden-acl", Description: ".env dosya izinlerini kullanıcıya kısıtla (Windows'ta icacls, POSIX'te 0600)"},
 			{Name: "config", Value: "dosya", Description: "config.yaml yolu (veya GSBWIFI_CONFIG)"},
 			{Name: "password", Value: "sifre", Description: "GSBWIFI şifresi"},
 		},

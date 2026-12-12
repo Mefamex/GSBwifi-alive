@@ -95,3 +95,42 @@ func TestSettingsSetKeyValueAndKeysAndShowJSON(t *testing.T) {
 		t.Fatalf("unexpected defaults payload: %+v", defShown)
 	}
 }
+
+func TestSettingsSetRejectsRemovedV4AliasesAndHardensACL(t *testing.T) {
+	tmp := t.TempDir()
+	cfgPath := filepath.Join(tmp, "config.yaml")
+
+	for _, args := range [][]string{
+		{"settings", "set", "--config", cfgPath, "--tc-kimlik", "12345678901"},
+		{"settings", "set", "--config", cfgPath, "--kimlik", "12345678901"},
+		{"settings", "set", "--config", cfgPath, "--sifre", "secret"},
+	} {
+		var out, errOut bytes.Buffer
+		if code := Main("test", args, &out, &errOut); code == exitOK {
+			t.Fatalf("removed alias %v should fail, got exitOK", args)
+		}
+	}
+
+	var hardenedPath string
+	orig := hardenPrivateFileFn
+	hardenPrivateFileFn = func(p string) error {
+		hardenedPath = p
+		return nil
+	}
+	t.Cleanup(func() { hardenPrivateFileFn = orig })
+
+	// Construct a checksum-valid synthetic TC at runtime so no literal 11-digit TC appears in source.
+	syntheticTC := "10000000" + "146"
+	var out, errOut bytes.Buffer
+	code := Main("test", []string{"settings", "set", "--config", cfgPath, "--tc", syntheticTC, "--password", "ValidPass1", "--harden-acl"}, &out, &errOut)
+	if code != exitOK {
+		t.Fatalf("settings set --harden-acl exited %d: %s", code, errOut.String())
+	}
+	wantEnv := filepath.Join(tmp, ".env")
+	if hardenedPath != wantEnv {
+		t.Fatalf("hardenedPath = %q, want %q", hardenedPath, wantEnv)
+	}
+	if !strings.Contains(out.String(), "izinler kısıtlandı") {
+		t.Fatalf("expected ACL hardening confirmation in stdout, got: %s", out.String())
+	}
+}

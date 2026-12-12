@@ -32,8 +32,8 @@ func cmdConfig(args []string, stdout, stderr io.Writer) int {
 
 func printConfigUsage(w io.Writer) {
 	fmt.Fprintln(w, `Kullanım:
-  gsbwifi-alive config <alt-komut> [seçenekler]
-  gsbwifi-alive settings <alt-komut> [seçenekler]   # kısa takma ad
+  gsbwifi-alive settings <alt-komut> [seçenekler]
+  gsbwifi-alive config <alt-komut> [seçenekler]     # uyumluluk takma adı
 
 Alt komutlar:
   init   config.yaml şablonunu config dizinine oluşturur (düzenlenebilir)
@@ -50,9 +50,9 @@ Hızlı senaryolar:
   gsbwifi-alive settings set             # TC/şifreyi sorar ve kaydeder
   gsbwifi-alive settings set check_interval 30
   gsbwifi-alive settings set log_level=debug
-  gsbwifi-alive settings set --tc <11-haneli-tc> --password 'sifre'
-  gsbwifi-alive settings set --tc-kimlik <11-haneli-tc> --sifre 'sifre'
   printf 'sifre\n' | gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin
+  gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin --harden-acl
+  gsbwifi-alive settings set --tc <11-haneli-tc> --password 'sifre'
   gsbwifi-alive settings init            # config.yaml oluştur
   gsbwifi-alive settings init --force    # mevcut config.yaml üzerine yaz
   gsbwifi-alive settings show

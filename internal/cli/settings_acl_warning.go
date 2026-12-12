@@ -41,5 +41,5 @@ func warnWindowsConfigACL(w io.Writer, paths config.Paths) {
 		return
 	}
 	fmt.Fprintf(w, "uyarı: .env dosyası %%APPDATA%% dışında (%s); başka kullanıcılar okuyabilir.\n", paths.EnvFile)
-	fmt.Fprintf(w, "İzinleri kısıtlamak için: icacls \"%s\" /inheritance:r /grant:r \"%%USERNAME%%:R,W\"\n", paths.EnvFile)
+	fmt.Fprintf(w, "Otomatik kısıtlamak için --harden-acl kullanın veya: icacls \"%s\" /inheritance:r /grant:r \"%%USERNAME%%:R,W\"\n", paths.EnvFile)
 }

@@ -12,6 +12,13 @@
 
 ---
 
+### 2026-12-12 21:15 +03:00 - V-4 alias cleanup (N-1) & optional Windows .env ACL hardening
+- **Changes:**
+  - Removed deprecated V-4 hidden flags (`--tc-kimlik`, `--kimlik`, `--sifre`) from `settings set` and cleaned `settings` usage output (`--tc`, `--password-stdin`, `--password` last).
+  - Added `internal/fsutil/acl{,_windows,_other}.go` (`ICACLSArgs`, `HardenPrivateFileACL`) and `settings set --harden-acl` to optionally apply `icacls <env> /inheritance:r /grant:r "%USERNAME%:R,W"` on Windows (and `0600` on POSIX) without invoking a shell.
+  - Updated `docs/TODO.md`, `docs/features/settings.md`, `docs/STRUCTURE.md`, `CHANGELOG.md`, `README.md`, and `README.tr.md`.
+- **Verification:** `make verify` (`gofmt`, `go vet`, `go test ./...`, `go test -race ./...`, `make build`) + `GOOS=windows GOARCH=amd64 go build ./...` → exit 0.
+
 ### 2026-12-12 20:50 +03:00 - PRs #10/#11/#12/#15/#16 merged + log-driven fixes
 - **Changes:**
   - Merged contributor PRs #16 (EndSession web-session fallback), #12 (`portal.test_urls` multi-URL connectivity check), #10 (`settings set <key> <val>`, `settings keys`, `settings show --json/--defaults`), #11 (`open`, `version --json/--check`, edit-distance suggestions), and #15 (`logs export --level`, `doctor` alias).

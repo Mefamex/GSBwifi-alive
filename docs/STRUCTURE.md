@@ -70,7 +70,7 @@
 - `internal/config/dotenv.go` # the only `.env` parser/writer: `ParseDotEnv`, `UpsertDotEnv`, quoting.
 - `internal/config/config_file.go` # `config.yaml` reading; `internal/config/validate.go` # `Validate`, `Secrets`, placeholders.
 - `internal/config/edit.go`, `internal/config/edit_keys.go` # atomic non-secret `config.yaml` key editing and key metadata (`EditableKeys`, `SetConfigKey`).
-- `internal/fsutil/atomic.go` # atomic write; `rename_other.go` / `rename_windows.go` replace.
+- `internal/fsutil/atomic.go` # atomic write; `rename_other.go` / `rename_windows.go` replace; `acl{,_windows,_other}.go` `.env` ACL hardening.
 - `internal/cli/cmd_update.go` # `update`, `--json`; `internal/cli/cmd_update_notify.go` # background notice in `run`.
 - `internal/update/check.go` # GitHub Releases request, 24 h cache; `semver.go` # `Newer`.
 - `internal/cli/terminal_pause.go` # no-args pause + conditions.

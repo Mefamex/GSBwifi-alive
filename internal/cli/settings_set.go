@@ -21,17 +21,18 @@ func setCredentials(args []string, stdin *os.File, stdout, stderr io.Writer) int
 	return setCredentialsHint(args, stdin, stdout, stderr, true)
 }
 
+// hardenPrivateFileFn is overridden in tests to avoid invoking OS ACL tools.
+var hardenPrivateFileFn = fsutil.HardenPrivateFileACL
+
 // setCredentialsHint is setCredentials; nextHint=false leaves out the
 // "next step" line when the caller keeps running afterwards.
 func setCredentialsHint(args []string, stdin *os.File, stdout, stderr io.Writer, nextHint bool) int {
 	fs := newFlagSet("settings set", stderr)
 	configPath := addConfigFlag(fs)
 	tc := fs.String("tc", "", "T.C. Kimlik No (11 hane)")
-	fs.StringVar(tc, "tc-kimlik", "", "T.C. Kimlik No (eski takma ad)")
-	fs.StringVar(tc, "kimlik", "", "T.C. Kimlik No (eski takma ad)")
-	password := fs.String("password", "", "GSBWIFI şifresi")
-	fs.StringVar(password, "sifre", "", "GSBWIFI şifresi (eski takma ad)")
 	passwordStdin := fs.Bool("password-stdin", false, "şifreyi stdin'den tek satır olarak oku")
+	password := fs.String("password", "", "GSBWIFI şifresi (komut geçmişine düşebilir; --password-stdin tercih edin)")
+	hardenACL := fs.Bool("harden-acl", false, ".env dosya izinlerini kullanıcıya kısıtla (Windows'ta icacls, POSIX'te 0600)")
 	if err := fs.Parse(args); err != nil {
 		return flagExit(err)
 	}
@@ -58,7 +59,9 @@ func setCredentialsHint(args []string, stdin *os.File, stdout, stderr io.Writer,
 		fmt.Fprintln(stderr, err)
 		return exitError
 	}
-	warnWindowsConfigACL(stderr, paths)
+	if !*hardenACL {
+		warnWindowsConfigACL(stderr, paths)
+	}
 
 	existing := map[string]string{}
 	if data, readErr := os.ReadFile(paths.EnvFile); readErr == nil {
@@ -142,6 +145,13 @@ func setCredentialsHint(args []string, stdin *os.File, stdout, stderr io.Writer,
 	if err := fsutil.WriteFileAtomic(paths.EnvFile, []byte(content), 0o600); err != nil {
 		fmt.Fprintf(stderr, ".env yazılamadı: %v\n", err)
 		return exitError
+	}
+	if *hardenACL {
+		if err := hardenPrivateFileFn(paths.EnvFile); err != nil {
+			fmt.Fprintf(stderr, "uyarı: .env izinleri kısıtlanamadı: %v\n", err)
+		} else {
+			fmt.Fprintf(stdout, "izinler kısıtlandı: %s\n", paths.EnvFile)
+		}
 	}
 
 	fmt.Fprintf(stdout, "kaydedildi: %s\n", paths.EnvFile)

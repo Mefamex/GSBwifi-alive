@@ -80,7 +80,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 | macOS | `~/Library/Application Support/gsbwifi-alive` | `~/Library/Application Support/gsbwifi-alive` | `~/Library/Logs/gsbwifi-alive` |
 | Windows | `%APPDATA%\gsbwifi-alive` | `%LOCALAPPDATA%\gsbwifi-alive` | `%LOCALAPPDATA%\gsbwifi-alive\logs` |
 
-`GSBWIFI_CONFIG` or `--config` selects another `config.yaml`; `.env` is beside it. `gsbwifi-alive paths` prints real paths. `XDG_CONFIG_HOME` and `XDG_STATE_HOME` affect Linux. Restrict `.env` to your user on Windows (`icacls ... /inheritance:r /grant:r "%USERNAME%:R,W"`); program prints a warning when it cannot verify ACLs.
+`GSBWIFI_CONFIG` or `--config` selects another `config.yaml`; `.env` is beside it. `gsbwifi-alive paths` prints real paths. `XDG_CONFIG_HOME` and `XDG_STATE_HOME` affect Linux. On Windows, pass `--harden-acl` to `settings set` (or run `icacls ... /inheritance:r /grant:r "%USERNAME%:R,W"`) to restrict `.env` to your user; the program prints a warning when secrets leave `%APPDATA%` without `--harden-acl`.
 
 ```yaml
 target_ssid: ""            # empty disables SSID filter
