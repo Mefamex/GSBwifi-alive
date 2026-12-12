@@ -34,7 +34,9 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 	wrappedCycle := onCycle
 	onCycle = func(st plugin.Status) {
 		healthy.Store(st.State == plugin.StateConnected && st.Details.InternetOnline)
-		wrappedCycle(st)
+		if wrappedCycle != nil {
+			wrappedCycle(st)
+		}
 	}
 	if reask && stdinIsTerminal() && stdoutIsTerminal() {
 		onCycle = withCredentialReask(onCycle, func() bool {
