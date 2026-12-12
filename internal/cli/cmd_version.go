@@ -7,7 +7,6 @@ import (
 	"os"
 	"runtime"
 
-	"github.com/Mefamex/GSBwifi-alive/internal/config"
 	"github.com/Mefamex/GSBwifi-alive/internal/update"
 )
 
@@ -34,7 +33,7 @@ func cmdVersion(args []string, stdout, stderr io.Writer) int {
 	var upd *update.Result
 	if *checkUpdate {
 		cacheDir := ""
-		if paths, err := config.ResolvePaths(*configPath); err == nil {
+		if paths, err := resolvePaths(*configPath); err == nil {
 			cacheDir = paths.StateDir
 		}
 		res := update.Check(context.Background(), update.Options{
