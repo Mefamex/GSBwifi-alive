@@ -17,7 +17,8 @@ func parseNetshSSID(out string) (string, error) {
 		}
 		ssid := strings.TrimSpace(value)
 		if ssid == "" {
-			return "", ErrNotConnected
+			// Skip disconnected or virtual interfaces; a later block may be connected.
+			continue
 		}
 		if strings.Contains(strings.ToLower(ssid), "redacted") {
 			return "", ErrLocationPermission

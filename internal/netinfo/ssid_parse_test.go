@@ -37,6 +37,11 @@ func TestParseNetshSSID(t *testing.T) {
 			out:     "There is no wireless interface on the system.\r\n",
 			wantErr: ErrNotConnected,
 		},
+		{
+			name: "multi-interface skips disconnected first adapter",
+			out:  "    Name : Virtual\r\n    SSID : \r\n\r\n    Name : Wi-Fi\r\n    SSID : GSBWIFI\r\n",
+			want: "GSBWIFI",
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
