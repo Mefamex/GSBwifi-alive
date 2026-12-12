@@ -3,13 +3,15 @@ package cli
 // commandHelps holds the per-command help text shown by "help <command>".
 var commandHelps = map[string]commandHelp{
 	"run": {
-		Summary: "Oturumu sürekli açık tut (Ctrl+C ile durur)",
+		Summary: "Oturumu sürekli açık tut (Ctrl+C ile durur; --replace mevcut oturumu değiştirir)",
 		Flags: []flagHelp{
 			{Name: "config", Value: "dosya", Description: "config.yaml yolu (veya GSBWIFI_CONFIG)"},
 			{Name: "log-level", Value: "seviye", Description: "debug | info | warn | error"},
+			{Name: "replace", Description: "Çalışan mevcut oturumu zarifçe durdurup yerine geç"},
 		},
 		Examples: []string{
 			"gsbwifi-alive run",
+			"gsbwifi-alive run --replace",
 			"gsbwifi-alive run --log-level debug",
 		},
 	},
