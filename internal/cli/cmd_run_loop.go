@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"time"
 
@@ -25,11 +26,12 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 		"target_ssid", env.cfg.TargetSSID,
 		"log_level", env.cfg.LogLevel,
 	)
-	onCycle, onLoginStart := newRunProgress(stdout)
+	safeOut := &syncWriter{w: stdout}
+	onCycle, onLoginStart := newRunProgress(safeOut)
 	if reask && stdinIsTerminal() && stdoutIsTerminal() {
 		onCycle = withCredentialReask(onCycle, func() bool {
-			return reaskCredentials(stdout, stderr)
-		}, stdout)
+			return reaskCredentials(safeOut, stderr)
+		}, safeOut)
 	}
 	runner, err := daemon.New(daemon.Options{
 		Config:  env.cfg,
@@ -57,7 +59,7 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if env.cfg.UpdateCheck {
-		go notifyUpdates(ctx, env, stdout)
+		go notifyUpdates(ctx, env, safeOut)
 	}
 	if err := runner.Run(ctx); err != nil {
 		env.log.Error("daemon stopped with error",
@@ -129,4 +131,15 @@ func onceRun(env *runtimeEnv, configPath string, asJSON bool, stdout, stderr io.
 		printStatus(stdout, status)
 	}
 	return exitCode
+}
+
+type syncWriter struct {
+	mu sync.Mutex
+	w  io.Writer
+}
+
+func (s *syncWriter) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.w.Write(p)
 }
