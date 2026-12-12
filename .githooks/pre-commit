@@ -43,7 +43,7 @@ if [ -s "$tmp" ]; then
 	fi
 
 	# 4) Personal absolute paths ----------------------------------------------
-	if grep -nE -- '(/home/|/Users/)[A-Za-z0-9._-]+|[A-Za-z]:\\Users\\[A-Za-z0-9._-]+' "$tmp" >&2; then
+	if grep -nE -- '(/home/|/Users/|/mnt/)[A-Za-z0-9._-]+|[A-Za-z]:\\Users\\[A-Za-z0-9._-]+' "$tmp" >&2; then
 		printf 'pre-commit: kisisel mutlak yol bulundu; ~ veya degisken kullanin.\n' >&2
 		fail=1
 	fi
@@ -68,7 +68,16 @@ if [ -s "$tmp" ]; then
 	done < <(cut -f2- "$tmp" | grep -oE '[0-9]{11}' | sort -u || true)
 fi
 
-# 6) gitleaks (second layer; CI mirrors it) ----------------------------------
+# 6) gofmt on staged Go files -------------------------------------------------
+while IFS= read -r gofile; do
+	[ -z "$gofile" ] && continue
+	if [ -n "$(gofmt -l "$gofile")" ]; then
+		printf 'pre-commit: gofmt gerekli: %s\n' "$gofile" >&2
+		fail=1
+	fi
+done < <(git diff --cached --name-only --diff-filter=ACM -- '*.go')
+
+# 7) gitleaks (second layer; CI mirrors it) ----------------------------------
 if command -v gitleaks >/dev/null 2>&1; then
 	if ! gitleaks protect --staged --redact --no-banner >&2; then
 		printf 'pre-commit: gitleaks gizli bilgi buldu.\n' >&2

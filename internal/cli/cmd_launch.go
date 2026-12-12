@@ -45,7 +45,7 @@ func cmdInteractiveLaunch(stdout, stderr io.Writer) int {
 	fmt.Fprintln(stdout, "Bu pencere açık olduğu sürece koruma sürer. Pencereyi kapatırsanız veya Ctrl+C'ye basarsanız durur.")
 	fmt.Fprintln(stdout, "Arka planda çalışan bir servis kurulmaz; program yalnızca bu pencere açıkken çalışır.")
 	fmt.Fprintln(stdout)
-	return cmdRunFunc(nil, stdout, stderr)
+	return cmdRunFunc([]string{"--replace"}, stdout, stderr)
 }
 
 // interactiveNeedsSetup reports whether credentials are missing. ok is false

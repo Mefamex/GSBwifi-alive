@@ -33,11 +33,8 @@ jobs:
           fi
       - name: go vet
         run: go vet ./...
-      - name: go test
-        run: go test ./...
       - name: go test -race
-        if: runner.os == 'Linux'
-        run: go test -race ./...
+        run: go test -race -count=1 ./...
       - name: cross vet
         if: runner.os == 'Linux'
         run: |
@@ -54,6 +51,7 @@ jobs:
           - { goos: linux, goarch: amd64 }
           - { goos: linux, goarch: arm64 }
           - { goos: windows, goarch: amd64 }
+          - { goos: windows, goarch: arm64 }
           - { goos: darwin, goarch: amd64 }
           - { goos: darwin, goarch: arm64 }
     steps:
@@ -67,7 +65,14 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: "0"
-        run: go build -trimpath -o dist/gsbwifi-alive ./cmd/gsbwifi-alive
+        run: |
+          go build -trimpath -o dist/gsbwifi-alive ./cmd/gsbwifi-alive
+          if [ "${{ matrix.goos }}" = "linux" ] && [ "${{ matrix.goarch }}" = "amd64" ]; then
+            if strings dist/gsbwifi-alive | grep -qE '/home/|/mnt/'; then
+              echo "personal path leaked in binary"
+              exit 1
+            fi
+          fi
 
   vulncheck:
     name: govulncheck + staticcheck

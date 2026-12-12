@@ -32,7 +32,7 @@ builds:
   - <<: *build
     id: windows
     goos: [windows]
-    goarch: [amd64]
+    goarch: [amd64, arm64]
 
 archives:
   - id: linux
@@ -43,6 +43,8 @@ archives:
       - &readme README*.md
       - &license LICENSE*
       - &changelog CHANGELOG.md
+      - &plugin plugin.yaml
+      - &envexample .env.example
       - src: launchers/gsbwifi-alive-launcher.sh
         strip_parent: true
         info: { mode: 0755 }
@@ -57,6 +59,8 @@ archives:
       - *readme
       - *license
       - *changelog
+      - *plugin
+      - *envexample
       - src: launchers/gsbwifi-alive.command
         strip_parent: true
         info: { mode: 0755 }
@@ -68,6 +72,8 @@ archives:
       - *readme
       - *license
       - *changelog
+      - *plugin
+      - *envexample
       - src: launchers/gsbwifi-alive.cmd
         strip_parent: true
 
