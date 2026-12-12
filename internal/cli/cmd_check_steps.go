@@ -102,12 +102,21 @@ func runTestLogin(ctx context.Context, client *portal.Portal, cfg *config.Config
 }
 
 func runTestLogout(ctx context.Context, client *portal.Portal, report *checkReport, logger *slog.Logger, checkID string, stderr io.Writer) int {
+	return runTestLogoutWithConfig(ctx, client, nil, report, logger, checkID, stderr)
+}
+
+func runTestLogoutWithConfig(ctx context.Context, client *portal.Portal, cfg *config.Config, report *checkReport, logger *slog.Logger, checkID string, stderr io.Writer) int {
 	if !report.ConfigOK {
 		fmt.Fprintln(stderr, "test-logout için yapılandırma geçerli değil")
 		return exitError
 	}
 	started := time.Now()
-	err := client.EndSession(ctx)
+	var err error
+	if cfg != nil {
+		_, err = client.EndSessionWithCredentials(ctx, cfg.Credentials.TCKimlik.Reveal(), cfg.Credentials.Sifre.Reveal())
+	} else {
+		err = client.EndSession(ctx)
+	}
 	if err != nil {
 		report.TestLogout = string(portal.CodeOf(err))
 		checkPhase(logger, checkID, "test_logout",

@@ -33,7 +33,7 @@ func cmdLogout(args []string, stdout, stderr io.Writer) int {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	endSessionResult, err := env.portal.EndSessionOutcome(ctx)
+	endSessionResult, err := env.portal.EndSessionWithCredentials(ctx, env.cfg.Credentials.TCKimlik.Reveal(), env.cfg.Credentials.Sifre.Reveal())
 	if err != nil {
 		code := portal.CodeOf(err)
 		env.log.Error("logout failed",
