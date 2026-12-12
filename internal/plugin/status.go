@@ -71,9 +71,9 @@ func NewStatus(version string) Status {
 		Version:       version,
 		State:         StateDisconnected,
 		Details: Details{
-			OS:            runtime.GOOS,
-			Arch:          runtime.GOARCH,
-			PID:           os.Getpid(),
+			OS:              runtime.GOOS,
+			Arch:            runtime.GOARCH,
+			PID:             os.Getpid(),
 			QuotaPackages:   []QuotaPackage{},
 			QuotaStale:      true,
 			UntrustedFields: []string{"details.current_ssid", "details.target_ssid"},

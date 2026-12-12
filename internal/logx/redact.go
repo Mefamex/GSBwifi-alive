@@ -18,12 +18,12 @@ const (
 )
 
 var (
-	macRe         = regexp.MustCompile(`(?i)\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b`)
-	ipv4Re        = regexp.MustCompile(`\b(?:\d{1,3}\.){3}\d{1,3}\b`)
-	ipv6Re        = regexp.MustCompile(`(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}`)
-	emailRe       = regexp.MustCompile(`[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}`)
-	unixUserPath  = regexp.MustCompile(`(/(?:home|Users)/)([^/\s"'\\]+)`)
-	winUserPath   = regexp.MustCompile(`([A-Za-z]:\\Users\\)([^\\\s"']+)`)
+	macRe        = regexp.MustCompile(`(?i)\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b`)
+	ipv4Re       = regexp.MustCompile(`\b(?:\d{1,3}\.){3}\d{1,3}\b`)
+	ipv6Re       = regexp.MustCompile(`(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}`)
+	emailRe      = regexp.MustCompile(`[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}`)
+	unixUserPath = regexp.MustCompile(`(/(?:home|Users)/)([^/\s"'\\]+)`)
+	winUserPath  = regexp.MustCompile(`([A-Za-z]:\\Users\\)([^\\\s"']+)`)
 )
 
 // Literal is a known sensitive value (username, hostname, SSID, ...) that is
