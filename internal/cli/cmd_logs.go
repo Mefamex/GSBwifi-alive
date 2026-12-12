@@ -22,10 +22,16 @@ func cmdLogs(args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 && args[0] == "inspect" {
 		return cmdLogsInspect(args[1:], stdout, stderr)
 	}
+	subExport := false
+	if len(args) > 0 && args[0] == "export" {
+		subExport = true
+		args = args[1:]
+	}
 	fs := newFlagSet("logs", stderr)
 	configPath := addConfigFlag(fs)
-	export := fs.Bool("export", false, "anonim destek paketi oluştur")
+	export := fs.Bool("export", subExport, "anonim destek paketi oluştur")
 	redactLevel := fs.String("redact-level", logx.RedactStandard, "standard veya strict")
+	fs.StringVar(redactLevel, "level", logx.RedactStandard, "standard veya strict (--redact-level takma adı)")
 	outPath := fs.String("out", "", "--export çıktı dosyası")
 	yes := fs.Bool("yes", false, "export onay sorusunu atla")
 	tail := fs.Int("tail", 20, "gösterilecek log satırı sayısı")
