@@ -19,6 +19,7 @@ type fileConfig struct {
 	LoginURL      string      `yaml:"login_url"`
 	LogoutURL     string      `yaml:"logout_url"`
 	TestURL       string      `yaml:"test_url"`
+	TestURLs      []string    `yaml:"test_urls"`
 	UsernameField string      `yaml:"username_field"`
 	PasswordField string      `yaml:"password_field"`
 	SuccessText   string      `yaml:"success_text"`
@@ -26,12 +27,13 @@ type fileConfig struct {
 }
 
 type filePortal struct {
-	LoginURL      string `yaml:"login_url"`
-	LogoutURL     string `yaml:"logout_url"`
-	TestURL       string `yaml:"test_url"`
-	UsernameField string `yaml:"username_field"`
-	PasswordField string `yaml:"password_field"`
-	SuccessText   string `yaml:"success_text"`
+	LoginURL      string   `yaml:"login_url"`
+	LogoutURL     string   `yaml:"logout_url"`
+	TestURL       string   `yaml:"test_url"`
+	TestURLs      []string `yaml:"test_urls"`
+	UsernameField string   `yaml:"username_field"`
+	PasswordField string   `yaml:"password_field"`
+	SuccessText   string   `yaml:"success_text"`
 }
 
 func applyConfigFile(cfg *Config, path string, required bool) error {
@@ -64,6 +66,7 @@ func applyConfigFile(cfg *Config, path string, required bool) error {
 		LoginURL:      fc.LoginURL,
 		LogoutURL:     fc.LogoutURL,
 		TestURL:       fc.TestURL,
+		TestURLs:      fc.TestURLs,
 		UsernameField: fc.UsernameField,
 		PasswordField: fc.PasswordField,
 		SuccessText:   fc.SuccessText,
@@ -83,6 +86,9 @@ func applyPortalFile(cfg *Config, fp filePortal) {
 	}
 	if fp.TestURL != "" {
 		cfg.Portal.TestURL = fp.TestURL
+	}
+	if len(fp.TestURLs) > 0 {
+		cfg.Portal.TestURLs = append([]string(nil), fp.TestURLs...)
 	}
 	if fp.UsernameField != "" {
 		cfg.Portal.UsernameField = fp.UsernameField

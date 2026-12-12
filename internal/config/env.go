@@ -51,6 +51,7 @@ func KnownEnvKeys() []string {
 		"GSBWIFI_LOGIN_URL",
 		"GSBWIFI_LOGOUT_URL",
 		"GSBWIFI_TEST_URL",
+		"GSBWIFI_TEST_URLS",
 		"GSBWIFI_USERNAME_FIELD",
 		"GSBWIFI_PASSWORD_FIELD",
 		"GSBWIFI_SUCCESS_TEXT",
@@ -84,6 +85,8 @@ func applyKey(cfg *Config, key, value string) error {
 		cfg.Portal.LogoutURL = value
 	case "GSBWIFI_TEST_URL":
 		cfg.Portal.TestURL = value
+	case "GSBWIFI_TEST_URLS":
+		cfg.Portal.TestURLs = parseCommaList(value)
 	case "GSBWIFI_USERNAME_FIELD":
 		cfg.Portal.UsernameField = value
 	case "GSBWIFI_PASSWORD_FIELD":
@@ -105,6 +108,16 @@ func applyKey(cfg *Config, key, value string) error {
 		// add settings without breaking older binaries.
 	}
 	return nil
+}
+
+func parseCommaList(raw string) []string {
+	var out []string
+	for _, part := range strings.Split(raw, ",") {
+		if trimmed := strings.TrimSpace(part); trimmed != "" {
+			out = append(out, trimmed)
+		}
+	}
+	return out
 }
 
 // filePermissionWarnings reports world/group readable secret files. It is a
