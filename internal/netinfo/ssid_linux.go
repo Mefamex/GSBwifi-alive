@@ -10,18 +10,10 @@ import (
 )
 
 func platformCurrentSSID(ctx context.Context) (string, error) {
-	if out, err := run(ctx, "nmcli", "-t", "-f", "active,ssid", "dev", "wifi"); err == nil {
-		for _, line := range strings.Split(string(out), "\n") {
-			line = strings.TrimSpace(strings.TrimSuffix(line, "\r"))
-			if !strings.HasPrefix(line, "yes:") {
-				continue
-			}
-			ssid := strings.TrimSpace(strings.TrimPrefix(line, "yes:"))
-			// nmcli escapes ':' inside SSIDs as "\:".
-			ssid = strings.ReplaceAll(ssid, `\:`, ":")
-			if ssid != "" && ssid != "--" {
-				return ssid, nil
-			}
+	// --rescan no avoids triggering an active 3-4s Wi-Fi scan on every keep-alive cycle.
+	if out, err := run(ctx, "nmcli", "-t", "-f", "active,ssid", "dev", "wifi", "list", "--rescan", "no"); err == nil {
+		if ssid := parseNMCLIActiveSSID(string(out)); ssid != "" {
+			return ssid, nil
 		}
 	}
 
@@ -33,6 +25,22 @@ func platformCurrentSSID(ctx context.Context) (string, error) {
 	}
 
 	return "", ErrNotConnected
+}
+
+func parseNMCLIActiveSSID(out string) string {
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimSpace(strings.TrimSuffix(line, "\r"))
+		if !strings.HasPrefix(line, "yes:") {
+			continue
+		}
+		ssid := strings.TrimSpace(strings.TrimPrefix(line, "yes:"))
+		// nmcli escapes ':' inside SSIDs as "\:".
+		ssid = strings.ReplaceAll(ssid, `\:`, ":")
+		if ssid != "" && ssid != "--" {
+			return ssid
+		}
+	}
+	return ""
 }
 
 func run(ctx context.Context, name string, args ...string) ([]byte, error) {

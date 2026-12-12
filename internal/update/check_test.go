@@ -22,7 +22,12 @@ func TestNewer(t *testing.T) {
 		{"v0.2.0", "v0.1.9", false},
 		{"dev", "v9.9.9", false},
 		{"v0.1.2", "v0.2.0-rc1", false},
-		{"v0.1.2-3-gabc", "v0.1.2", true},
+		{"v0.1.2-rc1", "v0.1.2", true},
+		{"v0.1.2-3-gabc1234", "v0.1.2", false},
+		{"v0.1.3-4-gb5ef9d7", "v0.1.3", false},
+		{"v0.1.3-4-gb5ef9d7-dirty", "v0.1.3", false},
+		{"v0.1.3-dirty", "v0.1.3", false},
+		{"v0.1.3-4-gb5ef9d7", "v0.1.4", true},
 		{"0.1.2", "v0.1.3", true},
 	}
 	for _, tc := range cases {

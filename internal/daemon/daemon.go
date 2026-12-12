@@ -50,6 +50,16 @@ type Options struct {
 	// OnLoginStart fires when a captive portal is found and a login is about to
 	// be attempted.
 	OnLoginStart func()
+	// VerifyRetries controls how many connectivity probes verify() runs after a
+	// login is accepted (default 3). Captive portals often need a brief moment
+	// after accepting POST credentials before NAT/firewall allows outbound HTTP.
+	VerifyRetries int
+	// VerifyDelay is the pause between failed post-login verification probes
+	// (default 1s).
+	VerifyDelay time.Duration
+	// VerifyAttemptTimeout caps each individual verification probe (default 4s)
+	// so one stalled socket does not consume the whole verification window.
+	VerifyAttemptTimeout time.Duration
 }
 
 // Daemon owns the keep-alive loop and the runtime state file.
@@ -66,14 +76,17 @@ type Daemon struct {
 	failures    int
 	cycleSeq    int
 
-	reload         func() (*config.Config, error)
-	credentialKey  string
-	rejected       bool
-	rejectedLogged bool
-	captchaStreak  int
-	skipStateWrite bool
-	onCycle        func(plugin.Status)
-	onLoginStart   func()
+	reload               func() (*config.Config, error)
+	credentialKey        string
+	rejected             bool
+	rejectedLogged       bool
+	captchaStreak        int
+	skipStateWrite       bool
+	onCycle              func(plugin.Status)
+	onLoginStart         func()
+	verifyRetries        int
+	verifyDelay          time.Duration
+	verifyAttemptTimeout time.Duration
 
 	lastQuotaCheckAt   time.Time
 	lastQuotaAttemptAt time.Time
@@ -103,19 +116,36 @@ func New(opts Options) (*Daemon, error) {
 	if now == nil {
 		now = time.Now
 	}
+	verifyRetries := opts.VerifyRetries
+	if verifyRetries <= 0 {
+		verifyRetries = 3
+	}
+	verifyDelay := opts.VerifyDelay
+	if verifyDelay < 0 {
+		verifyDelay = 0
+	} else if verifyDelay == 0 && opts.VerifyRetries == 0 {
+		verifyDelay = time.Second
+	}
+	verifyAttemptTimeout := opts.VerifyAttemptTimeout
+	if verifyAttemptTimeout <= 0 {
+		verifyAttemptTimeout = 4 * time.Second
+	}
 	d := &Daemon{
-		cfg:            opts.Config,
-		portal:         opts.Portal,
-		ssid:           opts.SSID,
-		log:            logger,
-		version:        opts.Version,
-		now:            now,
-		reload:         opts.Reload,
-		status:         plugin.NewStatus(opts.Version),
-		skipStateWrite: opts.SkipStateWrite,
-		onCycle:        opts.OnCycle,
-		onLoginStart:   opts.OnLoginStart,
-		pickQuotaGap:   randomQuotaGap,
+		cfg:                  opts.Config,
+		portal:               opts.Portal,
+		ssid:                 opts.SSID,
+		log:                  logger,
+		version:              opts.Version,
+		now:                  now,
+		reload:               opts.Reload,
+		status:               plugin.NewStatus(opts.Version),
+		skipStateWrite:       opts.SkipStateWrite,
+		onCycle:              opts.OnCycle,
+		onLoginStart:         opts.OnLoginStart,
+		verifyRetries:        verifyRetries,
+		verifyDelay:          verifyDelay,
+		verifyAttemptTimeout: verifyAttemptTimeout,
+		pickQuotaGap:         randomQuotaGap,
 	}
 	d.credentialKey = d.currentCredentialKey()
 	if d.cfg != nil {

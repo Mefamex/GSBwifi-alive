@@ -28,13 +28,20 @@ func TestSetConfigKeyUpdatesAndPreservesOtherFields(t *testing.T) {
 	if _, err := SetConfigKey(cfgPath, "target_ssid", "GSBWIFI"); err != nil {
 		t.Fatalf("SetConfigKey target_ssid: %v", err)
 	}
+	if _, err := SetConfigKey(cfgPath, "portal.test_urls", "http://connectivitycheck.gstatic.com/generate_204, http://detectportal.firefox.com/success.txt"); err != nil {
+		t.Fatalf("SetConfigKey portal.test_urls: %v", err)
+	}
+	// Updating another key must preserve portal.test_urls.
+	if _, err := SetConfigKey(cfgPath, "check_interval", "45"); err != nil {
+		t.Fatalf("SetConfigKey check_interval preserve: %v", err)
+	}
 
 	loaded, err := Load(LoadOptions{ConfigFile: cfgPath, Environ: []string{}})
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	if loaded.CheckInterval != 30*time.Second {
-		t.Fatalf("CheckInterval = %s, want 30s", loaded.CheckInterval)
+	if loaded.CheckInterval != 45*time.Second {
+		t.Fatalf("CheckInterval = %s, want 45s", loaded.CheckInterval)
 	}
 	if loaded.LogLevel != "debug" {
 		t.Fatalf("LogLevel = %q, want debug", loaded.LogLevel)
@@ -44,6 +51,9 @@ func TestSetConfigKeyUpdatesAndPreservesOtherFields(t *testing.T) {
 	}
 	if loaded.TargetSSID != "GSBWIFI" {
 		t.Fatalf("TargetSSID = %q, want GSBWIFI", loaded.TargetSSID)
+	}
+	if len(loaded.Portal.TestURLs) != 2 {
+		t.Fatalf("Portal.TestURLs = %v, want 2 entries preserved", loaded.Portal.TestURLs)
 	}
 }
 

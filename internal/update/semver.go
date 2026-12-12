@@ -28,7 +28,9 @@ func parse(v string) ([3]int, bool, bool) {
 	v = strings.TrimPrefix(strings.TrimSpace(v), "v")
 	pre := false
 	if i := strings.IndexAny(v, "-+"); i >= 0 {
-		pre = v[i] == '-'
+		if v[i] == '-' && !isGitDescribeSuffix(v[i+1:]) {
+			pre = true
+		}
 		v = v[:i]
 	}
 	segs := strings.Split(v, ".")
@@ -43,4 +45,29 @@ func parse(v string) ([3]int, bool, bool) {
 		out[i] = n
 	}
 	return out, pre, true
+}
+
+// isGitDescribeSuffix reports whether suffix (after the first '-') is a
+// `git describe --tags --dirty` post-release suffix such as "4-gb5ef9d7",
+// "18-g6f18854-dirty", or "dirty". Those builds are at or ahead of the base
+// tag, not pre-releases behind it.
+func isGitDescribeSuffix(suffix string) bool {
+	if suffix == "dirty" {
+		return true
+	}
+	trimmed := strings.TrimSuffix(suffix, "-dirty")
+	countStr, rest, ok := strings.Cut(trimmed, "-g")
+	if !ok || countStr == "" || len(rest) < 4 {
+		return false
+	}
+	if n, err := strconv.Atoi(countStr); err != nil || n < 0 {
+		return false
+	}
+	for _, r := range rest {
+		isHex := (r >= '0' && r <= '9') || (r >= 'a' && r <= 'f') || (r >= 'A' && r <= 'F')
+		if !isHex {
+			return false
+		}
+	}
+	return true
 }

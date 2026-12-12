@@ -95,15 +95,57 @@ func (d *Daemon) login(ctx context.Context, c *cycle, result portal.CheckResult)
 }
 
 // verify re-checks connectivity after login and records success or failure.
+// Captive portals frequently take 1-2s after accepting a login POST to open
+// outbound NAT/firewall rules, so a single stalled probe would otherwise cause
+// a false login_failed + backoff. Retrying with a short per-attempt timeout
+// catches delayed activation quickly while respecting ctx cancellation.
 func (d *Daemon) verify(ctx context.Context, c *cycle) {
 	started := time.Now()
-	verify, verifyErr := d.portal.CheckInternet(ctx)
+	maxAttempts := d.verifyRetries
+	if maxAttempts <= 0 {
+		maxAttempts = 1
+	}
+
+	var verify portal.CheckResult
+	var verifyErr error
+	attempts := 0
+
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		attempts = attempt
+		attemptCtx := ctx
+		var cancel context.CancelFunc
+		if d.verifyAttemptTimeout > 0 {
+			attemptCtx, cancel = context.WithTimeout(ctx, d.verifyAttemptTimeout)
+		}
+		verify, verifyErr = d.portal.CheckInternet(attemptCtx)
+		if cancel != nil {
+			cancel()
+		}
+		if verifyErr == nil && verify.Status == portal.StatusConnected {
+			break
+		}
+		if attempt == maxAttempts || ctx.Err() != nil {
+			break
+		}
+		if d.verifyDelay > 0 {
+			timer := time.NewTimer(d.verifyDelay)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+				verifyErr = ctx.Err()
+				attempt = maxAttempts // exit loop
+			case <-timer.C:
+			}
+		}
+	}
+
 	verifyStatus := string(portal.StatusDisconnected)
 	if verifyErr == nil {
 		verifyStatus = string(verify.Status)
 	}
 	attrs := []any{
 		"verify_status", verifyStatus,
+		"verify_attempts", attempts,
 		"duration_ms", durationMS(started),
 		"login_duration_ms", c.loginMS,
 		"portal_host", d.portalHost(),

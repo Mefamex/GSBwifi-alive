@@ -53,6 +53,9 @@ func cmdConfigShow(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stdout, "target_ssid  (filtre yok)\n")
 	}
 	fmt.Fprintf(stdout, "login_url    %s\n", cfg.Portal.LoginURL)
+	if len(cfg.Portal.TestURLs) > 0 {
+		fmt.Fprintf(stdout, "test_urls    %s\n", strings.Join(cfg.Portal.TestURLs, ", "))
+	}
 	if *showDefaults {
 		fmt.Fprintln(stdout, "durum        varsayılanlar")
 		return exitOK
@@ -73,22 +76,23 @@ func cmdConfigShow(args []string, stdout, stderr io.Writer) int {
 }
 
 type settingsShowJSON struct {
-	ConfigFile    string `json:"config_file"`
-	EnvFile       string `json:"env_file"`
-	ConfigDir     string `json:"config_dir"`
-	LogDir        string `json:"log_dir"`
-	StateDir      string `json:"state_dir"`
-	TCKimlikSet   bool   `json:"tc_kimlik_set"`
-	PasswordSet   bool   `json:"password_set"`
-	LogLevel      string `json:"log_level"`
-	CheckInterval int    `json:"check_interval"`
-	UpdateCheck   bool   `json:"update_check"`
-	TargetSSID    string `json:"target_ssid"`
-	LoginURL      string `json:"login_url"`
-	LogoutURL     string `json:"logout_url"`
-	TestURL       string `json:"test_url"`
-	Defaults      bool   `json:"defaults,omitempty"`
-	Valid         bool   `json:"valid"`
+	ConfigFile    string   `json:"config_file"`
+	EnvFile       string   `json:"env_file"`
+	ConfigDir     string   `json:"config_dir"`
+	LogDir        string   `json:"log_dir"`
+	StateDir      string   `json:"state_dir"`
+	TCKimlikSet   bool     `json:"tc_kimlik_set"`
+	PasswordSet   bool     `json:"password_set"`
+	LogLevel      string   `json:"log_level"`
+	CheckInterval int      `json:"check_interval"`
+	UpdateCheck   bool     `json:"update_check"`
+	TargetSSID    string   `json:"target_ssid"`
+	LoginURL      string   `json:"login_url"`
+	LogoutURL     string   `json:"logout_url"`
+	TestURL       string   `json:"test_url"`
+	TestURLs      []string `json:"test_urls,omitempty"`
+	Defaults      bool     `json:"defaults,omitempty"`
+	Valid         bool     `json:"valid"`
 }
 
 func writeSettingsShowJSON(stdout, stderr io.Writer, paths config.Paths, cfg *config.Config, defaults bool) int {
@@ -107,6 +111,7 @@ func writeSettingsShowJSON(stdout, stderr io.Writer, paths config.Paths, cfg *co
 		LoginURL:      cfg.Portal.LoginURL,
 		LogoutURL:     cfg.Portal.LogoutURL,
 		TestURL:       cfg.Portal.TestURL,
+		TestURLs:      append([]string(nil), cfg.Portal.TestURLs...),
 		Defaults:      defaults,
 		Valid:         cfg.Validate() == nil,
 	}

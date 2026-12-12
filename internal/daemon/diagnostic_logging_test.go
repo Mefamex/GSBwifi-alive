@@ -62,6 +62,7 @@ func TestCycleVerifyLogsVerifyStatusAndError(t *testing.T) {
 	fake := &fakePortal{results: []portal.CheckResult{{Status: portal.StatusPortalLoginNeeded}, {Status: portal.StatusDisconnected}}}
 	runner, _ := newTestDaemon(t, fake, nil, "")
 	runner.log = logger
+	runner.verifyRetries = 1
 
 	_ = runner.Once(context.Background())
 	out := buf.String()
@@ -83,6 +84,7 @@ func TestCheckConnectivityFailureLogsSafeReasonAndPhase(t *testing.T) {
 	fake := &fakePortal{errs: []error{&portal.Error{Code: portal.CodeTimeout, Err: errors.New("raw timeout details should not be logged")}}}
 	runner, _ := newTestDaemon(t, fake, nil, "")
 	runner.log = logger
+	runner.verifyRetries = 1
 
 	_ = runner.Once(context.Background())
 	out := buf.String()
@@ -105,6 +107,7 @@ func TestRunLogsBackoffAndNextCycle(t *testing.T) {
 	}
 	runner, _ := newTestDaemon(t, fake, nil, "")
 	runner.log = logger
+	runner.verifyRetries = 1
 	runner.cfg.CheckInterval = 60_000_000_000 // 60s in ns
 
 	ctx, cancel := context.WithCancel(context.Background())
