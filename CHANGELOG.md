@@ -15,13 +15,14 @@
 
 ### Added
 
-- **Cooperative `run --replace` (#19) :** `gsbwifi-alive run --replace` gracefully stops a verified running instance via `.meta` / `.stop` handoff (no hard kill; fails closed on timeout or unverified locks) and takes over the session.
+- **Cooperative `run --replace` (#19) :** `gsbwifi-alive run --replace` gracefully stops a verified running instance via `.meta` / `.stop` handoff (no hard kill; fails closed on timeout or unverified locks) and takes over the session; interactive launcher launches now pass `--replace` so reopening a window replaces the active session cleanly.
+- **OS Wi-Fi detection & JSON contract metadata :** `netinfo` now forces `LC_ALL=C`/`LANG=C`, adds a Linux `iw` link fallback, and dynamically detects macOS Wi-Fi interfaces; `paths --json` adds `schema_version`, `app`, `version`, `os`, `arch`, and `lock_file`; `status --json` adds `details.untrusted_fields`.
 
 ### Fixed
 
 - **Log export & `run` stdout race (#17) :** eliminated a concurrent `stdout` data race in `run`, kept the active log file first in budget when exporting large log histories, fixed UTF-8 preview truncation, and added Windows `USERNAME` redaction.
 - **Multi-adapter SSID, password placeholders, and `GSBWIFI_CONFIG` (#18) :** skipped disconnected/virtual adapters ahead of the active Wi-Fi interface in `netsh` parsing, stopped rejecting real passwords containing `<` or `xxx`, respected `GSBWIFI_CONFIG` in `update`/`version`, and omitted empty top-level portal fields in `settings set`.
-- **Sanitized logged redirect hostnames :** `urlHost` strips non-printable control characters decoded by `url.Parse` before logging `location_host`.
+- **Log safety, custom probe detection, and update gating :** added `SafeSSID` quoting/escaping, stripped ANSI sequences and `/home`/`/Users`/`C:\Users` path usernames on `logs export`, sanitized `location_host` control characters and length, scanned unknown `200 OK` probe bodies for captive portal markers, and gated background `run` update checks on healthy connectivity.
 
 ## 2026-12-12 | v0.1.5 | Automatic login when the network goes silent
 

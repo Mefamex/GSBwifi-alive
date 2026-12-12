@@ -36,14 +36,6 @@
 
 ## 2. Active Sprint
 
-- [ ] **wifiSentinel parity & hardening (from 2026-12-13 cross-repo review):**
-  - [ ] **`netinfo` OS detection:** Force `LC_ALL=C`/`LANG=C` on external commands, add Linux `iw dev <iface> link` + `nmcli -t` unescaping, dynamic macOS `networksetup -listallhardwareports` Wi-Fi interface detection, and `PATH`-injected fake-tool tests.
-  - [ ] **`logx` & `daemon` privacy/safety:** Add `SafeSSID` wrapper (32-byte rune-safe + control/invalid UTF-8 escaping), harden `urlHost` (strip `<0x20`/`0x7f` pre-parse, filter `ReplacementChar`, 64-char cap), add path-username regex + `StripANSI` to `logs export`.
-  - [ ] **JSON contracts (`plugin`):** Add `untrusted_fields` to `status --json` details, and additive `schema_version`, `app`, `version`, `os`, `arch`, `lock_file` fields to `paths --json`.
-  - [ ] **Portal & update gating:** Add `portalMarkers` fallback scan on unknown `200 OK` probe responses; run background `notifyUpdates` in `run` only when connectivity is healthy (`StateConnected`).
-  - [ ] **Launchers & `--replace`:** Pass `--replace` on interactive double-click launch (`cmdInteractiveLaunch` -> `cmdRunReask`) so reopening a launcher cleanly replaces an existing window.
-  - [ ] **CI, GoReleaser & Hooks:** Add `windows/arm64` build, 3-OS `go test -race -count=1`, CI `-trimpath` `strings` leak check, `go vet` in `release.yml`, bundle `plugin.yaml` + `.env.example` in release archives, and add `/mnt/` + `gofmt` checks to `.githooks/pre-commit`.
-  - [ ] **Long-horizon daemon test:** Add a simulated-clock multi-hour test verifying silent-probe rate limit (`A-3`) and quota refresh cadence.
 - [ ] **Live test with Mefamex (together, not alone):** `check`/`doctor` baseline, `check --test-login`, `quota`, `quota --json`, `status`, `logout` (End Session with web-session fallback from #16), real internet + portal root check after logout, `check --test-login --test-logout`, verify post-login retry + fast `nmcli --rescan no` SSID timing, random 15-30 minute quota refresh while `run` is open (also check whether the web-session cookie can be reused instead of a new login each time), last-known quota restored after restart.
   - Also check whether the extra web-session login done by `quota` affects the running internet session.
 - [ ] **Confirm multi-URL connectivity (`portal.test_urls` from #12) live:** test `generate_204` alongside `success.txt` / `connecttest.txt` while logged in and logged out to confirm a whitelisted 204 no longer masks a logged-out portal.
