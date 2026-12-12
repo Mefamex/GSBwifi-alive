@@ -18,6 +18,8 @@ func cmdConfig(args []string, stdout, stderr io.Writer) int {
 		return cmdConfigShow(args[1:], stdout, stderr)
 	case "path":
 		return cmdConfigPath(args[1:], stdout, stderr)
+	case "keys":
+		return cmdConfigKeys(args[1:], stdout, stderr)
 	case "help", "-h", "--help":
 		printConfigUsage(stdout)
 		return exitOK
@@ -35,14 +37,19 @@ func printConfigUsage(w io.Writer) {
 
 Alt komutlar:
   init   config.yaml şablonunu config dizinine oluşturur (düzenlenebilir)
-  set    TC Kimlik No ve şifreyi config_dir/.env dosyasına kaydeder
-  show   Yapılandırma durumunu gösterir (sırlar maskelenir)
+  set    TC/şifreyi .env'e veya <anahtar> <değer> ayarını config.yaml'a yazar
+  show   Yapılandırma durumunu gösterir (--json, --defaults; sırlar maskelenir)
+  keys   config.yaml içinde düzenlenebilir ayar anahtarlarını listeler
   path   config.yaml, .env ve config dizini yollarını gösterir
   help   Bu metni gösterir
 
 Hızlı senaryolar:
   gsbwifi-alive settings                 # ayarları gör
+  gsbwifi-alive settings show --json     # JSON olarak gör (sırlar maskeli)
+  gsbwifi-alive settings keys            # düzenlenebilir anahtarları listele
   gsbwifi-alive settings set             # TC/şifreyi sorar ve kaydeder
+  gsbwifi-alive settings set check_interval 30
+  gsbwifi-alive settings set log_level=debug
   gsbwifi-alive settings set --tc <11-haneli-tc> --password 'sifre'
   gsbwifi-alive settings set --tc-kimlik <11-haneli-tc> --sifre 'sifre'
   printf 'sifre\n' | gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin

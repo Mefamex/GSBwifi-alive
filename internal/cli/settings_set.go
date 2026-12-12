@@ -36,6 +36,23 @@ func setCredentialsHint(args []string, stdin *os.File, stdout, stderr io.Writer,
 		return flagExit(err)
 	}
 
+	if fs.NArg() > 0 && strings.TrimSpace(*tc) == "" && *password == "" && !*passwordStdin {
+		pos := fs.Args()
+		if len(pos) == 1 {
+			k, v, ok := strings.Cut(pos[0], "=")
+			if !ok {
+				fmt.Fprintf(stderr, "eksik değer: gsbwifi-alive settings set %s <değer>\nAnahtarlar için: gsbwifi-alive settings keys\n", pos[0])
+				return exitError
+			}
+			return cmdConfigSetKey(*configPath, k, v, stdout, stderr)
+		}
+		if len(pos) == 2 {
+			return cmdConfigSetKey(*configPath, pos[0], pos[1], stdout, stderr)
+		}
+		fmt.Fprintln(stderr, "kullanım: gsbwifi-alive settings set <anahtar> <değer> | <anahtar>=<değer>")
+		return exitError
+	}
+
 	paths, err := resolvePaths(*configPath)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
