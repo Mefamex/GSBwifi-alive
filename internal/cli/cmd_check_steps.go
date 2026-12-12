@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/config"
+	"github.com/Mefamex/GSBwifi-alive/internal/logx"
 	"github.com/Mefamex/GSBwifi-alive/internal/netinfo"
 	"github.com/Mefamex/GSBwifi-alive/internal/portal"
 )
@@ -42,7 +43,7 @@ func checkSSID(ctx context.Context, report *checkReport, logger *slog.Logger, ch
 	report.CurrentSSID = ssid
 	checkPhase(logger, checkID, "ssid",
 		"ok", true,
-		"current_ssid", ssid,
+		"current_ssid", logx.SafeSSID(ssid),
 		"duration_ms", time.Since(started).Milliseconds(),
 	)
 }

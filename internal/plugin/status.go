@@ -58,6 +58,7 @@ type Details struct {
 	LastQuotaCheckAt string         `json:"last_quota_check_at"`
 	QuotaStale       bool           `json:"quota_stale"`
 	QuotaError       string         `json:"quota_error"`
+	UntrustedFields  []string       `json:"untrusted_fields,omitempty"`
 }
 
 // ErrNoState means the daemon has not written a state file yet.
@@ -73,8 +74,9 @@ func NewStatus(version string) Status {
 			OS:            runtime.GOOS,
 			Arch:          runtime.GOARCH,
 			PID:           os.Getpid(),
-			QuotaPackages: []QuotaPackage{},
-			QuotaStale:    true,
+			QuotaPackages:   []QuotaPackage{},
+			QuotaStale:      true,
+			UntrustedFields: []string{"details.current_ssid", "details.target_ssid"},
 		},
 	}
 }

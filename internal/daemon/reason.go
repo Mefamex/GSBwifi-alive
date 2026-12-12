@@ -70,8 +70,15 @@ func (d *Daemon) portalHost() string {
 	return ""
 }
 
+const maxLoggedHostLen = 64
+
 func urlHost(raw string) string {
-	raw = strings.TrimSpace(raw)
+	raw = strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return -1
+		}
+		return r
+	}, strings.TrimSpace(raw))
 	if raw == "" {
 		return ""
 	}
@@ -79,10 +86,14 @@ func urlHost(raw string) string {
 	if err != nil {
 		return ""
 	}
-	return strings.Map(func(r rune) rune {
-		if unicode.IsPrint(r) {
+	cleaned := strings.Map(func(r rune) rune {
+		if unicode.IsPrint(r) && r != unicode.ReplacementChar {
 			return r
 		}
 		return -1
 	}, parsed.Hostname())
+	if len(cleaned) > maxLoggedHostLen {
+		return cleaned[:maxLoggedHostLen]
+	}
+	return cleaned
 }

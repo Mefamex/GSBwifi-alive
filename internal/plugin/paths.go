@@ -5,24 +5,39 @@
 // that NerveDispatch and wifiSentinel read, not general app state.
 package plugin
 
-import "github.com/Mefamex/GSBwifi-alive/internal/config"
+import (
+	"runtime"
+
+	"github.com/Mefamex/GSBwifi-alive/internal/config"
+)
 
 // Paths is the `paths --json` schema.
 type Paths struct {
-	ConfigDir  string `json:"config_dir"`
-	LogDir     string `json:"log_dir"`
-	StateDir   string `json:"state_dir"`
-	ConfigFile string `json:"config_file"`
-	EnvFile    string `json:"env_file"`
+	SchemaVersion int    `json:"schema_version"`
+	App           string `json:"app"`
+	Version       string `json:"version,omitempty"`
+	OS            string `json:"os"`
+	Arch          string `json:"arch"`
+	ConfigDir     string `json:"config_dir"`
+	LogDir        string `json:"log_dir"`
+	StateDir      string `json:"state_dir"`
+	ConfigFile    string `json:"config_file"`
+	EnvFile       string `json:"env_file"`
+	LockFile      string `json:"lock_file"`
 }
 
 // FromConfig converts resolved configuration paths to the public schema.
 func FromConfig(paths config.Paths) Paths {
 	return Paths{
-		ConfigDir:  paths.ConfigDir,
-		LogDir:     paths.LogDir,
-		StateDir:   paths.StateDir,
-		ConfigFile: paths.ConfigFile,
-		EnvFile:    paths.EnvFile,
+		SchemaVersion: SchemaVersion,
+		App:           "gsbwifi-alive",
+		OS:            runtime.GOOS,
+		Arch:          runtime.GOARCH,
+		ConfigDir:     paths.ConfigDir,
+		LogDir:        paths.LogDir,
+		StateDir:      paths.StateDir,
+		ConfigFile:    paths.ConfigFile,
+		EnvFile:       paths.EnvFile,
+		LockFile:      LockPath(paths.StateDir),
 	}
 }

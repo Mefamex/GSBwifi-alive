@@ -21,6 +21,7 @@ func cmdPaths(args []string, stdout, stderr io.Writer) int {
 		return exitError
 	}
 	public := plugin.FromConfig(paths)
+	public.Version = version
 
 	if *asJSON {
 		if err := writeJSON(stdout, public); err != nil {

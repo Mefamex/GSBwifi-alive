@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/Mefamex/GSBwifi-alive/internal/logx"
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 )
 
@@ -35,8 +36,8 @@ func (d *Daemon) checkTarget(ctx context.Context, c *cycle) bool {
 		"error_code", "not_on_target_network",
 		"reason", "not_on_target_network",
 		"on_target_network", onTarget,
-		"current_ssid", c.status.Details.CurrentSSID,
-		"target_ssid", d.cfg.TargetSSID,
+		"current_ssid", logx.SafeSSID(c.status.Details.CurrentSSID),
+		"target_ssid", logx.SafeSSID(d.cfg.TargetSSID),
 	)
 	return false
 }
@@ -64,7 +65,7 @@ func (d *Daemon) matchTargetSSID(ctx context.Context, c *cycle) bool {
 	c.status.Details.CurrentSSID = ssid
 	onTarget := ssid == d.cfg.TargetSSID
 	c.debug("ssid checked", "ssid",
-		"current_ssid", ssid,
+		"current_ssid", logx.SafeSSID(ssid),
 		"on_target_network", onTarget,
 		"duration_ms", duration,
 	)

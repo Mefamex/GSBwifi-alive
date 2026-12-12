@@ -12,6 +12,7 @@ import (
 
 	"github.com/Mefamex/GSBwifi-alive/internal/config"
 	"github.com/Mefamex/GSBwifi-alive/internal/daemon"
+	"github.com/Mefamex/GSBwifi-alive/internal/logx"
 	"github.com/Mefamex/GSBwifi-alive/internal/netinfo"
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 )
@@ -23,7 +24,7 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 		"check_interval_seconds", int(env.cfg.CheckInterval/time.Second),
 		"check_interval_ms", env.cfg.CheckInterval.Milliseconds(),
 		"target_ssid_filter", env.cfg.TargetSSID != "",
-		"target_ssid", env.cfg.TargetSSID,
+		"target_ssid", logx.SafeSSID(env.cfg.TargetSSID),
 		"log_level", env.cfg.LogLevel,
 	)
 	safeOut := &syncWriter{w: stdout}
@@ -135,7 +136,7 @@ func onceRun(env *runtimeEnv, configPath string, asJSON bool, stdout, stderr io.
 		"reason", valueOrDefault(status.LastError, "ok"),
 		"internet_online", status.Details.InternetOnline,
 		"on_target_network", status.Details.OnTargetNetwork,
-		"current_ssid", status.Details.CurrentSSID,
+		"current_ssid", logx.SafeSSID(status.Details.CurrentSSID),
 		"duration_ms", time.Since(started).Milliseconds(),
 		"exit_code", exitCode,
 	)

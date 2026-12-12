@@ -18,10 +18,12 @@ const (
 )
 
 var (
-	macRe   = regexp.MustCompile(`(?i)\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b`)
-	ipv4Re  = regexp.MustCompile(`\b(?:\d{1,3}\.){3}\d{1,3}\b`)
-	ipv6Re  = regexp.MustCompile(`(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}`)
-	emailRe = regexp.MustCompile(`[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}`)
+	macRe         = regexp.MustCompile(`(?i)\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b`)
+	ipv4Re        = regexp.MustCompile(`\b(?:\d{1,3}\.){3}\d{1,3}\b`)
+	ipv6Re        = regexp.MustCompile(`(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}`)
+	emailRe       = regexp.MustCompile(`[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}`)
+	unixUserPath  = regexp.MustCompile(`(/(?:home|Users)/)([^/\s"'\\]+)`)
+	winUserPath   = regexp.MustCompile(`([A-Za-z]:\\Users\\)([^\\\s"']+)`)
 )
 
 // Literal is a known sensitive value (username, hostname, SSID, ...) that is
@@ -95,12 +97,27 @@ func (r *Redactor) token(kind, value string) string {
 // Redact returns s with credentials, known literals, MAC addresses, IP
 // addresses, e-mail addresses and T.C. Kimlik numbers anonymised.
 func (r *Redactor) Redact(s string) string {
+	s = StripANSI(s)
 	for _, secret := range r.secrets {
 		s = strings.ReplaceAll(s, secret, "***")
 	}
 	for _, literal := range r.literals {
 		s = strings.ReplaceAll(s, literal.Value, r.token(literal.Kind, literal.Value))
 	}
+	s = unixUserPath.ReplaceAllStringFunc(s, func(match string) string {
+		parts := unixUserPath.FindStringSubmatch(match)
+		if len(parts) != 3 {
+			return match
+		}
+		return parts[1] + r.token("user", parts[2])
+	})
+	s = winUserPath.ReplaceAllStringFunc(s, func(match string) string {
+		parts := winUserPath.FindStringSubmatch(match)
+		if len(parts) != 3 {
+			return match
+		}
+		return parts[1] + r.token("user", parts[2])
+	})
 	s = macRe.ReplaceAllStringFunc(s, func(match string) string {
 		return r.token("mac", strings.ToLower(match))
 	})
