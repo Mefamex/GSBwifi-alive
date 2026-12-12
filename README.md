@@ -23,7 +23,7 @@ GSBWIFI captive portal automatic login and keep-alive. It probes connectivity, s
 [connectivity probe] -> 204 ok / 302 to portal host -> [HTTPS login] -> [verify] -> state.json -> status --json -> wifiSentinel / NerveDispatch
 ```
 
-Each cycle checks the configured connectivity endpoint. A matching redirect to the portal host triggers login, a short recheck verifies it, and the result is written atomically. An optional `target_ssid` filter narrows portal handling; it is not required for detection. Disconnected checks poll every 10 seconds instead of the normal interval. Rejected credentials stop automatic login until credentials change or the process restarts. CAPTCHA and OTP are reported, never solved.
+Each cycle checks the configured connectivity endpoint. A matching redirect to the portal host triggers login (so does a probe that times out while the portal itself answers over HTTPS), a short recheck verifies it, and the result is written atomically. An optional `target_ssid` filter narrows portal handling; it is not required for detection. Disconnected checks poll every 10 seconds instead of the normal interval. Rejected credentials stop automatic login until credentials change or the process restarts. CAPTCHA and OTP are reported, never solved.
 
 **Integration.** [`plugin.yaml`](./plugin.yaml) exposes `status_cmd`, `paths_cmd`, `login-now`, `logout`, and `export-logs` for NerveDispatch. `wifiSentinel` can run `gsbwifi-alive status --json`, for example through `WIFISENTINEL_PORTAL_HELPER_STATUS_CMD`. `login_in_progress` and `portal_login_needed` mean waiting for portal login; `captcha_required`, `login_failed`, `invalid_credentials`, and `stale` status details require attention. `invalid_credentials` prints `gsbwifi-alive settings set`.
 

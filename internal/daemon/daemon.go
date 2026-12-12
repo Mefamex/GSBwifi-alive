@@ -81,6 +81,8 @@ type Daemon struct {
 	rejected             bool
 	rejectedLogged       bool
 	captchaStreak        int
+	silentLogins         int
+	lastSilentLoginAt    time.Time
 	skipStateWrite       bool
 	onCycle              func(plugin.Status)
 	onLoginStart         func()

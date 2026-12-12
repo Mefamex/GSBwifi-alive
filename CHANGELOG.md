@@ -11,6 +11,12 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
+## Unreleased
+
+### Fixed
+
+- **No login when GSBWIFI goes silent after a logout :** sometimes the network does not redirect HTTP probes to the portal, they just time out. `run` and `once` then reported `disconnected` / `timeout` and never logged in. Now, when every probe times out but the portal host itself answers over HTTPS, they log in as usual. If the portal is not reachable nothing is sent. Rejected credentials still stop automatic login and CAPTCHA still backs off; after 3 silent-probe logins in a row that do not bring the internet back, `run` tries again at most every 15 minutes. Verified on the live GSBWIFI portal with `once` (2026-12-12, Linux).
+
 ## 2026-12-12 | v0.1.4 | Logout fallback, multi-URL check, settings editing, log-driven fixes
 
 > **Note:** the `logout` web-session fallback and `portal.test_urls` are verified with offline tests; please report anything odd on the live GSBWIFI portal with `gsbwifi-alive logs export --level strict --yes` in an issue.

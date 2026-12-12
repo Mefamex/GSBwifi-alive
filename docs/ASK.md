@@ -32,8 +32,9 @@ Mefamex kararları (2026-12-09): V-1 ... V-10 önerildiği gibi onaylandı. The 
 | V-10 | `logs inspect` | Keep and simplify; recommendations table; no removal. | Support diagnosis; removal would be risky. |
 | A-1 | Launchers and `run` (was Q-1, decided by the agent 2026-12-11 under Mefamex's night rule "decide non-critical questions yourself") | Launchers keep calling the binary with no arguments; no `run` added. | No arguments already means V-1: ask for missing credentials, then foreground `run`. Passing `run` would skip that first-time setup and fail instead. Easy to revisit. |
 | A-2 | Service text in docs and first-run banner (was Q-1b) | Removed the "Service" section from both READMEs and the startup hint; replaced with "works only while the window is open". `usage` says `run` is foreground, legacy `--daemon/-d` help no longer says "background", launchers print a Turkish missing-binary message. No behaviour change. | Lay users cannot tell an optional service snippet from a required step; the visible-window rule must be the only reading. See [`docs/ASKED/no-os-service.md`](./ASKED/no-os-service.md). |
+| A-3 | Silent-probe login limits (2026-12-12, agent; approved by Mefamex the same day) | After 3 consecutive silent-probe logins without internet, at most one every 15 minutes instead of stopping for good. | An upstream outage looks the same as a logged-out network; a full stop would leave an unattended `run` offline, no limit would keep hitting the portal. |
 
-- **Developer Approval:** Approved by Mefamex (2026-12-09).
+- **Developer Approval:** V-1 ... V-10 approved by Mefamex (2026-12-09).
 
 ### Decisions of 2026-12-09 (evening)
 

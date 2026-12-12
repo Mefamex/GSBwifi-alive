@@ -28,7 +28,11 @@ func (d *Daemon) Cycle(ctx context.Context) plugin.Status {
 	}
 
 	result, err := d.probe(ctx, c)
-	if err != nil {
+	silent := err != nil && d.silentPortal(ctx, c, err)
+	if silent {
+		c.status.LastError = ""
+		result = portal.CheckResult{Status: portal.StatusPortalLoginNeeded}
+	} else if err != nil {
 		return c.finish(d)
 	}
 
@@ -36,6 +40,7 @@ func (d *Daemon) Cycle(ctx context.Context) plugin.Status {
 	case portal.StatusConnected:
 		c.status.State = plugin.StateConnected
 		c.status.Details.InternetOnline = true
+		d.silentLogins = 0
 		d.refreshQuota(ctx, c)
 	case portal.StatusPortalLoginNeeded:
 		c.status.State = plugin.StateLoginInProgress
@@ -44,11 +49,16 @@ func (d *Daemon) Cycle(ctx context.Context) plugin.Status {
 			d.suspendLogin(c)
 			return c.finish(d)
 		}
+		if silent {
+			d.silentLogins++
+			d.lastSilentLoginAt = c.now
+		}
 		if err := d.login(ctx, c, result); err != nil {
 			return c.finish(d)
 		}
 		d.verify(ctx, c)
 		if c.status.Details.InternetOnline {
+			d.silentLogins = 0
 			d.refreshQuota(ctx, c)
 		}
 	default:

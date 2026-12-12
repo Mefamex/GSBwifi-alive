@@ -12,6 +12,11 @@
 
 ---
 
+### 2026-12-12 23:40 +03:00 - Login when the probe is silent but the portal answers
+- **Root cause:** `daemon.Cycle` returned on any probe error, so a network that drops HTTP after logout (timeout, no redirect) never reached `login`; `run` and `once` share this path, `check --test-login` calls `Portal.Login` directly and was not affected.
+- **Changes:** `internal/portal/reachable.go`, `internal/daemon/silent_portal.go`, `cycle.go`; `CheckInternet` with several URLs reports `timeout` only when all of them timed out.
+- **Verification:** `make verify` → exit 0; live on GSBWIFI (Linux): `logout` → probe timeout, portal 200 → `once` exit 0, `connected`, probe 204 again. `run` was not exercised live; it shares `Cycle` and has an offline test.
+
 ### 2026-12-12 21:20 +03:00 - Release v0.1.4 prepared
 - **Changes:** `CHANGELOG.md` Unreleased -> `v0.1.4`, `plugin.yaml` 0.1.4, `cmd/gsbwifi-alive/versioninfo.json` 0.1.4; annotated tag `v0.1.4` pushed; GoReleaser draft reviewed and published.
 - **Verification:** `make verify` exit 0; GitHub Actions `release` workflow success; `gh release view v0.1.4` `isDraft: false`.

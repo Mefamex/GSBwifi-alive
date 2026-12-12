@@ -55,7 +55,9 @@ func (p *Portal) CheckInternet(ctx context.Context) (CheckResult, error) {
 			anyConnected = true
 			continue
 		}
-		if err != nil {
+		// A timeout is kept only when every probe timed out, so callers can tell
+		// a silent network from one that answered with something unexpected.
+		if err != nil && (lastErr == nil || CodeOf(err) != CodeTimeout) {
 			lastErr = err
 		}
 	}

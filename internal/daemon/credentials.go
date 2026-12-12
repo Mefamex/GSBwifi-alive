@@ -43,6 +43,7 @@ func (d *Daemon) refreshCredentialState() {
 	d.rejected = false
 	d.rejectedLogged = false
 	d.captchaStreak = 0
+	d.silentLogins = 0
 	d.log.Info("credentials changed; automatic login re-enabled",
 		"phase", "login",
 		"reason", "credentials_changed",

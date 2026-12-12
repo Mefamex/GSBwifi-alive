@@ -14,6 +14,7 @@
 
 - Never send credentials to any host other than `portal.login_url`'s host, never over plain HTTP, never follow redirects on login.
 - Never keep retrying after `invalid_credentials`; automatic login stays off until the credentials change or the program restarts (account lockout risk). In a double-click window the user is asked for new credentials in place; never re-ask when `GSBWIFI_TC_KIMLIK`/`GSBWIFI_SIFRE` come from the environment (they override `.env`).
+- Never log in on a timed-out probe unless the portal host itself answered over verified HTTPS in the same cycle.
 - Never solve or forward CAPTCHA/OTP; report `captcha_required` and back off.
 - Never run as an OS service or autostart entry; it works only while the app is open (`docs/ASK.md` D-14).
 - Never let two instances run; `run` holds `run.lock` with an OS file lock.
@@ -25,6 +26,7 @@
 1. `run` (or double click) acquires `run.lock`, loads config, starts `daemon.Run`.
 2. Each cycle: optional SSID filter (Linux uses `nmcli dev wifi list --rescan no` so it avoids triggering a 3-4 s active scan), `Portal.CheckInternet` on `portal.test_urls` (or `portal.test_url`).
 3. 204 (or expected body for `success.txt` / `connecttest.txt`, or empty 200) means connected; any portal redirect or intercepted probe takes precedence over a whitelisted 204 and triggers `Portal.Login` to `portal.login_url`, followed by bounded post-login verification retries (default 3 attempts, 4 s per-attempt timeout, 1 s delay).
+   - **Silent probe:** if every probe times out (no redirect), `Portal.Reachable` sends one credential-free `GET https://<portal host>/` (10 s limit). An answer below 500 without a cross-host redirect means "logged out" and takes the same login path; otherwise the cycle stays `disconnected` / `timeout`. Other probe errors (DNS, refused, cross-host redirect) never take this path. One login per cycle; after 3 consecutive silent-probe logins that do not bring the internet back (`silentLoginLimit`), at most one per 15 minutes (`silentLoginPause`) while connectivity is still polled.
 4. Result goes to `state.json` (`status --json` contract) and the log.
 5. Double-click window only (`cmdRunReask`): after a cycle that ends in `invalid_credentials`, ask for TC and password again, save to `.env`; the daemon re-reads `.env` while login is suspended and retries on the next cycle. If the user gives up, it is not asked again until another outcome.
 6. Next delay: `check_interval` when connected; 10 s while disconnected; doubling up to 5 min on `login_failed`, up to 15 min on `captcha_required`.
@@ -40,6 +42,7 @@
 ## 4. Limits and Gotchas
 
 - On 2026-12-09 GSBWIFI answered 204 on `generate_204` after the internet session was ended; connected may be reported while logged out (open item in `docs/TODO.md`).
+- On 2026-12-12, after a logout, GSBWIFI accepted TCP for the HTTP probe but never answered, while the portal answered over HTTPS; this is the silent-probe case above, and `once` logged in by itself in that state the same day. An upstream outage while logged in looks the same, which is why those logins are bounded.
 - 401, failure redirects and rejection text are `invalid_credentials`; an unknown 200 or a 403 is `login_failed` and is retried.
 - Another auto-login tool on the same machine (for example the removed Python implementation) ignores `run.lock`; never run one beside this app.
 
@@ -55,7 +58,8 @@
 ## 6. Related Files
 
 - `internal/daemon/` - loop, cycle, backoff, credential suspension, state.
-- `internal/portal/check.go`, `login.go`, `client.go`, `errors.go` - HTTP side.
+- `internal/daemon/silent_portal.go` - timed-out probe + reachable portal decision and its limits.
+- `internal/portal/check.go`, `reachable.go`, `login.go`, `client.go`, `errors.go` - HTTP side.
 - `internal/plugin/status.go`, `lock.go` - status contract, single-run lock.
 - `internal/cli/cmd_run.go`, `cmd_once.go`, `cmd_launch.go` - entry points; `cmd_launch_reask.go` - ask again on rejected credentials.
 

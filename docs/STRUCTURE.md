@@ -88,7 +88,7 @@
 - `docs/features/logging.md` # log schema, phases, error/reason map, diagnostic + safe sharing guide.
 - `internal/plugin/status.go` # canonical status JSON.
 - `internal/plugin/lock.go` # single-run lock; `flock_unix.go`, `flock_windows.go`, `flock_other.go`.
-- `internal/portal/{client,check,login,logout,errors,reason,textmatch}.go` # HTTP client, connectivity check, login, web logout, error codes, safe reasons, Turkish text matching.
+- `internal/portal/{client,check,reachable,login,logout,errors,reason,textmatch}.go` # HTTP client, connectivity check, portal reachability, login, web logout, error codes, safe reasons, Turkish text matching.
 - `cmd/gsbwifi-alive/modular_test.go` # 250-line limit for production Go files.
 - `internal/plugin/quota.go` # quota contract + refresh gap (`QuotaRefreshMin`/`QuotaRefreshMax`); `internal/daemon/quota.go` # refresh in `run`.
 - `internal/plugin/paths.go` # canonical paths JSON.

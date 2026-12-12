@@ -23,7 +23,7 @@ GSBWIFI captive portal otomatik giriş ve oturum canlı tutma. Bağlantı kontro
 [connectivity probe] -> 204 ok / 302 to portal host -> [HTTPS login] -> [verify] -> state.json -> status --json -> wifiSentinel / NerveDispatch
 ```
 
-Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una uyan yönlendirme girişi başlatır, kısa tekrar kontrolü oturumu doğrular, sonuç atomik yazılır. İsteğe bağlı `target_ssid` filtresi portal işlemini daraltır; temel tespit için gerekmez. Bağlantı yokken kontrol 10 sn'de bir yapılır. Kimlik reddedilirse otomatik giriş durur; kimlik değişince ya da süreç yeniden başlayınca tekrar dener. CAPTCHA ve OTP bildirilir, çözülmez.
+Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una uyan yönlendirme girişi başlatır (kontrol zaman aşımına uğrar ama portal HTTPS üzerinden yanıt verirse de giriş yapılır), kısa tekrar kontrolü oturumu doğrular, sonuç atomik yazılır. İsteğe bağlı `target_ssid` filtresi portal işlemini daraltır; temel tespit için gerekmez. Bağlantı yokken kontrol 10 sn'de bir yapılır. Kimlik reddedilirse otomatik giriş durur; kimlik değişince ya da süreç yeniden başlayınca tekrar dener. CAPTCHA ve OTP bildirilir, çözülmez.
 
 **Entegrasyon.** [`plugin.yaml`](./plugin.yaml); NerveDispatch için `status_cmd`, `paths_cmd`, `login-now`, `logout`, `export-logs` sağlar. `wifiSentinel`, `WIFISENTINEL_PORTAL_HELPER_STATUS_CMD` ile `gsbwifi-alive status --json` çağırabilir. `login_in_progress`, `portal_login_needed` portal girişi bekliyor; `captcha_required`, `login_failed`, `invalid_credentials`, `stale` dikkat ister. `invalid_credentials`, `gsbwifi-alive settings set` komutunu gösterir.
 
