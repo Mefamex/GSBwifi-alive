@@ -11,6 +11,21 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
+## Unreleased
+
+### Added
+
+- **Web-session login fallback for `logout` (#16) :** `EndSessionWithCredentials` checks `/index.html` without logging in first, then falls back to `webSessionLogin` (`JSESSIONID`) when credentials are available so `logout` and `check --test-logout` still work when the portal binds sessions to a cookie.
+- **Multi-URL connectivity check (#12) :** `portal.test_urls` (and `GSBWIFI_TEST_URLS`) probes multiple endpoints (`generate_204`, `success.txt`, `connecttest.txt`) with per-URL body expectations so a whitelisted 204 endpoint cannot mask a logged-out portal.
+- **CLI settings editing and JSON output (#10) :** `settings set <key> <value>` / `<key>=<value>` atomically edits non-secret `config.yaml` keys (including `portal.test_urls`) while keeping secrets strictly in `.env`; added `settings keys [--json]` and `settings show --json` / `--defaults`.
+- **Daily CLI ergonomics (#11, #15) :** added `open [config|logs|state]`, `version --json` / `--check`, `logs export --level standard|strict`, `doctor` alias for `check`, missing `quota`/`open` entries in `help`, and Damerau-Levenshtein command suggestions.
+
+### Fixed
+
+- **Linux SSID lookup latency :** `nmcli dev wifi list --rescan no` avoids triggering a 3-4 s active Wi-Fi scan on every keep-alive cycle (~10 ms).
+- **Post-login verification timeouts :** `daemon.verify()` retries up to 3 times with a short per-attempt timeout (4 s) and 1 s pause so brief portal NAT activation delays no longer trigger false `login_failed` backoff or leave `last_login_at` empty.
+- **False `update available` on `git describe` builds :** post-release suffixes (`-N-gHASH`, `-dirty`) are no longer treated as pre-releases older than their base tag.
+
 ## 2026-12-11 | v0.1.3 | Quota, End Session logout, easier first run
 
 > **Note:** `quota`, persistent quota and the End Session `logout` are new and not yet tested on the live GSBWIFI portal. Please report anything odd with `gsbwifi-alive logs --export` in an issue.

@@ -3,7 +3,7 @@
 > **What It Does:** Produces logs a friend can send and Claude/Mefamex can read to find where a problem is, without leaking credentials or personal data.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-11, commit `7f343ef`  
+> **Last verified:** 2026-12-12, commit `5254e6f`  
 > **Verification command:** `go test -count=1 ./internal/logx/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -22,7 +22,8 @@
 
 - `slog` JSON lines to a rotating file (5 MB x 5); console shows a human summary plus warn/error (`-v` / `--log-level debug` for all).
 - Each daemon cycle carries `cycle_id`, `phase`, durations, `error_code`, `reason`, `http_status`, hosts and SSID fields.
-- `logs --tail N`, `logs inspect` (filters, findings, recommendations, `--json`), `logs --export` (zip, `--redact-level standard|strict`).
+- `logs --tail N`, `logs inspect` (filters, findings, recommendations, `--json`), `logs export --level standard|strict --yes` (and `logs --export --redact-level ...`).
+- `doctor` aliases `check` for quick diagnostics parity with `wifiSentinel`.
 
 ---
 
@@ -34,7 +35,7 @@
 
 ## 4. Limits and Gotchas
 
-`docs/LOGGING.md` is the full reference (schema, phases, error table, workflow).
+[`./logging.md`](./logging.md) is the full reference (schema, phases, error table, workflow).
 
 ---
 

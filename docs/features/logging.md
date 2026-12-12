@@ -1,9 +1,20 @@
-# Logging guide
+# Logging
+
+> **What It Does:** Defines the local structured log format, rotation, phase/error/reason schema, `logs inspect` diagnosis workflow, and safe anonymized sharing (`logs export` / `logs --export`).  
+> **Status:** Active  
+> **Private notes:** No  
+> **Last verified:** 2026-12-12, commit `5254e6f`  
+> **Verification command:** `go test -count=1 ./internal/logx/ ./internal/cli/` -> `ok`
+
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
+
+---
 
 ## Where logs live
 
 ```bash
 gsbwifi-alive paths --json
+gsbwifi-alive open logs
 gsbwifi-alive logs --tail 100
 gsbwifi-alive logs inspect
 ```
@@ -37,7 +48,7 @@ Cycle fields:
 | `cycle_id`, `cycle_seq` | Correlate all lines from one daemon check; `cycle-N`. |
 | `phase` | `cycle_started`, `ssid`, `portal_check`, `portal_check_skipped`, `login`, `verify`, `quota`, `status_write`, `cycle_finished`, `next_cycle`, `check_started`, `check_finished`, `test_login`, `test_logout`, `logout`. |
 | `state` | `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. |
-| `check_status`, `verify_status` | What `CheckInternet` saw before/after login. |
+| `check_status`, `verify_status`, `verify_attempts` | What `CheckInternet` saw before/after login and how many verification probes ran. |
 | `duration_ms` (every phase), `login_duration_ms` (verify) | Timing in milliseconds. |
 | `error_code` | Stable classified error (`timeout`, `network_error`, `tls_error`, `cross_host_redirect`, `invalid_credentials`, `captcha_required`, `http_error`, `ssid_lookup_failed`, `not_on_target_network`, `status_write`, `login_failed`, ...). |
 | `reason` | Safe finer-grained reason (`dns`, `connection_refused`, `connection_reset`, `network_unreachable`, `tls_certificate`, `tls_hostname`, `http_4xx`, `http_5xx`, `portal_rejected_credentials`, `captcha_or_otp`, `login_not_effective`, `unexpected_check_status`, `permission_denied`, `disk_full`, `file_locked`, `io_error`, ...). |
@@ -110,8 +121,9 @@ gsbwifi-alive logs inspect --file gsbwifi-alive.log
 2. For a sanitized support bundle:
 
 ```bash
+gsbwifi-alive logs export --level standard --yes
+gsbwifi-alive logs export --level strict --yes --out destek.zip
 gsbwifi-alive logs --export --redact-level standard
-gsbwifi-alive logs --export --redact-level strict
 ```
 
 `logs inspect` removes obvious passwords/tokens/cookies/authorization values and checksum-valid T.C. Kimlik No values. `logs --export` additionally applies strict/standard anonymization for SSID/BSSID/MAC/IP/email/hostname/user/local literals + known secrets. **Do not send `.env`, `config.yaml` secrets, screenshots of credentials, raw portal responses, or raw logs if leakage is suspected.**
@@ -125,8 +137,8 @@ gsbwifi-alive logs --export --redact-level strict
 
 ## Source pointers
 
-- `internal/logx/logger.go`, `secret.go`, `rotate.go`, `export.go`
+- `internal/logx/logger.go`, `secret.go`, `rotate.go`, `export.go`, `export_zip.go`, `redact.go`
 - `internal/logx/analyze.go`, `internal/cli/cmd_logs.go`, `internal/cli/cmd_logs_inspect.go`
-- `internal/daemon/daemon.go`
-- `internal/portal/portal.go`, `reason.go`
-- `internal/cli/cmd_check.go`, `once.go`, `run.go`, `logout.go`, `config_*.go`
+- `internal/daemon/daemon.go`, `portal_steps.go`
+- `internal/portal/check.go`, `login.go`, `reason.go`
+- `internal/cli/cmd_check.go`, `cmd_once.go`, `cmd_run.go`, `cmd_logout.go`, `settings*.go`

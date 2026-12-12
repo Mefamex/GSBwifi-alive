@@ -8,15 +8,14 @@
 | **Website**  | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **License**  | MIT                                                                             |
 | **Created**  | 2026-12-08                                                                      |
-| **Updated**  | 2026-12-11                                                                      |
+| **Updated**  | 2026-12-12                                                                      |
 | **Stack**    | Go 1.25, `gopkg.in/yaml.v3`, `golang.org/x/term`, `CGO_ENABLED=0`             |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Status**   | Active Development                                                              |
-| **Template** | [mfmx-project-conventions](https://github.com/Mefamex/mfmx-project-conventions) |
 
 GSBWIFI captive portal automatic login and keep-alive. It probes connectivity, signs in over HTTPS, verifies the session, and exposes local JSON state. One static binary serves terminal users and `wifiSentinel` / `NerveDispatch`; no runtime dependency or `sudo` is required.
 
-> **Starting a session (developer or AI agent):** All working documents live under [`docs/`](./docs/). Read [`docs/TODO.md`](./docs/TODO.md), [`docs/NOTES.md`](./docs/NOTES.md), and [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) in order. Rules live in the linked conventions repository; no private local notes are required.
+> **Starting a session (developer or AI agent):** All working documents live under [`docs/`](./docs/). Read [`docs/TODO.md`](./docs/TODO.md), [`docs/NOTES.md`](./docs/NOTES.md), and [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) in order. No private local notes are required.
 
 ## 1. Architecture and Preview
 
@@ -30,7 +29,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 
 ## 2. Key Capabilities
 
-- **Continuous keep-alive:** `run`, `once`, `check`, `quota`, `logout`, `status`, `settings`, `paths`, `logs`, and a one-command interactive launcher.
+- **Continuous keep-alive:** `run`, `once`, `check` (`doctor`), `quota`, `logout`, `status`, `settings`, `paths`, `open`, `logs`, `version`, `update`, and a one-command interactive launcher.
 - **Secure portal login:** HTTPS only, certificate verification, no redirects, no proxy inheritance, credentials sent only to the configured portal host.
 - **Safe failure handling:** rejected credentials stop retries (a double-click window asks for them again in place); CAPTCHA backs off; errors are classified without response bodies; a single-run lock protects state.
 - **Fresh status:** `status` / `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, and PID checks. Old snapshots from a stopped process become `disconnected`, not stale portal failures.
@@ -73,7 +72,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 
 ## 5. Configuration
 
-`gsbwifi-alive settings set` saves `GSBWIFI_TC_KIMLIK` and `GSBWIFI_SIFRE` in `config_dir/.env`, created with `0600`; existing unrelated lines are preserved. `settings` / `settings show` show masked values; `settings init` creates `config.yaml`; `settings path` shows paths. `config` remains an alias. `.env` is read only from config dir, never from the working directory. `GSBWIFI_*` environment variables override `.env`, which overrides `config.yaml`, which overrides defaults.
+`gsbwifi-alive settings set` saves `GSBWIFI_TC_KIMLIK` and `GSBWIFI_SIFRE` in `config_dir/.env`, created with `0600`; existing unrelated lines are preserved. `settings set <key> <value>` (or `<key>=<value>`) atomically edits non-secret keys in `config.yaml` and rejects secrets. `settings` / `settings show [--json] [--defaults]` show masked values; `settings keys [--json]` lists editable keys; `settings init` creates `config.yaml`; `settings path` shows paths; `open [config|logs|state]` opens the folder in the OS file manager. `config` remains an alias. `.env` is read only from config dir, never from the working directory. `GSBWIFI_*` environment variables override `.env`, which overrides `config.yaml`, which overrides defaults.
 
 | Platform | Config dir | State dir | Log dir |
 | :--- | :--- | :--- | :--- |
@@ -92,12 +91,16 @@ portal:
   login_url: "https://wifi.gsb.gov.tr/j_spring_security_check"
   logout_url: "https://wifi.gsb.gov.tr/logout"
   test_url: "http://connectivitycheck.gstatic.com/generate_204"
+  # Optional multi-URL connectivity check (or GSBWIFI_TEST_URLS comma-separated):
+  # test_urls:
+  #   - "http://connectivitycheck.gstatic.com/generate_204"
+  #   - "http://detectportal.firefox.com/success.txt"
   username_field: "j_username"
   password_field: "j_password"
   success_text: "giriş başarılı"
 ```
 
-Prefer interactive `settings set` or `--password-stdin`. `--password` can reach command history and `ps`; it is listed last. `--tc`, `--password`, `--password-stdin`, `--config` are command-line forms; see `gsbwifi-alive settings set --help`. For example, `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin` is preferred over `gsbwifi-alive settings set --tc <11-haneli-tc> --password 'sifre'`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, and `GSBWIFI_SIFRE` are supported. Old `config.ini`, `--speed`, and `--full-cycle` are not.
+Prefer interactive `settings set` or `--password-stdin`. `--password` can reach command history and `ps`; it is listed last. `--tc`, `--password`, `--password-stdin`, `--config` are command-line forms; see `gsbwifi-alive settings set --help`. For example, `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin` is preferred over `gsbwifi-alive settings set --tc <11-haneli-tc> --password 'sifre'`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, and `GSBWIFI_SIFRE` are supported. Old `config.ini`, `--speed`, and `--full-cycle` are not.
 
 ## 6. Usage and Commands
 
@@ -105,20 +108,23 @@ Prefer interactive `settings set` or `--password-stdin`. `--password` can reach 
 gsbwifi-alive                         # interactive setup, then continuous protection
 gsbwifi-alive run                     # foreground keep-alive
 gsbwifi-alive once                    # one check; --json for contract output
-gsbwifi-alive check                   # diagnostics; --test-login, --test-logout, --json
+gsbwifi-alive check                   # diagnostics (alias: doctor); --test-login, --test-logout, --json
 gsbwifi-alive quota                   # portal quota; --json
 gsbwifi-alive update                  # newer release? notify only; --json
 gsbwifi-alive status                  # human status; --json for machine output
 gsbwifi-alive paths                   # --json prints contract paths
+gsbwifi-alive open logs               # open config, logs, or state dir in file manager
 gsbwifi-alive settings set            # hidden password, asked twice
+gsbwifi-alive settings keys           # list editable config.yaml keys (--json)
+gsbwifi-alive settings set log_level=debug
 gsbwifi-alive logs --tail 100         # recent logs
 gsbwifi-alive logs inspect            # findings and recommendations
-gsbwifi-alive logs --export --yes     # anonymized support bundle
+gsbwifi-alive logs export --level strict --yes
 gsbwifi-alive logout                  # end internet session (portal `End Session`, not web `/logout`)
-gsbwifi-alive version
+gsbwifi-alive version --json --check
 ```
 
-Global `-v`, `--verbose`; per-command `--log-level`, `-c`, `--config`, `--help`. `settings set` saves credentials; `login-now` maps to `once`. `logs --export` supports `--out`, `--redact-level standard|strict`, `--yes`; non-interactive export requires `--yes`. Full field map: [`docs/LOGGING.md`](./docs/LOGGING.md).
+Global `-v`, `--verbose`; per-command `--log-level`, `-c`, `--config`, `--help`. `settings set` saves credentials; `login-now` maps to `once`; `doctor` maps to `check`. `logs export` (and `logs --export`) supports `--out`, `--level` / `--redact-level standard|strict`, `--yes`; non-interactive export requires `--yes`. Full field map: [`docs/features/logging.md`](./docs/features/logging.md).
 
 **Exit codes.** `0` success / connected; `1` configuration, I/O, unknown command, or general error; `2` `login_failed` / `captcha_required`; `3` disconnected or `check` found no session. `once` returns `2` for rejected credentials and CAPTCHA, `3` when not connected. `settings show` does not fail merely because credentials are missing.
 
@@ -144,9 +150,9 @@ The program works only while its terminal window is open. Closing the window or 
 Start at [`docs/STRUCTURE.md`](./docs/STRUCTURE.md). Root-level:
 
 - [`cmd/`](./cmd/) thin CLI entrypoints; [`cmd/gsbwifi-alive/`](./cmd/gsbwifi-alive/) calls `internal/cli`.
-- [`internal/`](./internal/) `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `plugin`, `portal`, `update`.
+- [`internal/`](./internal/) `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `open`, `plugin`, `portal`, `update`.
 - [`launchers/`](./launchers/) Windows, macOS, Linux double-click files.
-- [`docs/`](./docs/) `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `LOGGING`, working notes.
+- [`docs/`](./docs/) `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `ASK` + `ASKED/`, and [`docs/features/`](./docs/features/) (`keep-alive`, `settings`, `diagnostics`, `logging`, `quota-logout`, `update-check`).
 - `dist/` generated artifacts, not tracked; [`config.example.yaml`](./config.example.yaml); [`.env.example`](./.env.example).
 - [`plugin.yaml`](./plugin.yaml); [`Makefile`](./Makefile); [`CHANGELOG.md`](./CHANGELOG.md); [`LICENSE`](./LICENSE); [`docs/archive/plan-2026-12-08.md`](./docs/archive/plan-2026-12-08.md).
 - [`README.md`](./README.md); [`README.tr.md`](./README.tr.md); [`.gitignore`](./.gitignore); [`.gitattributes`](./.gitattributes); [`.githooks/`](./.githooks/); [`.github/`](./.github/); [`.goreleaser.yaml`](./.goreleaser.yaml).

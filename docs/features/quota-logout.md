@@ -3,7 +3,7 @@
 > **What It Does:** Shows the portal's remaining quota (`quota`, `status`) and ends the internet session (`logout`) the same way the portal's End Session button does.  
 > **Status:** Experimental (not yet tested against the live portal)  
 > **Private notes:** No  
-> **Last verified:** 2026-12-11, commit `7f343ef` (unit tests with httptest)  
+> **Last verified:** 2026-12-12, commit `5254e6f` (unit tests with httptest; live quota verified in `run` logs)  
 > **Verification command:** `go test -count=1 -run 'Quota|EndSession' ./internal/portal/ ./internal/cli/ ./internal/daemon/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -24,7 +24,7 @@
 
 - **Web session:** a separate `http.Client` with a cookie jar (`JSESSIONID`), no redirects followed, same-host checks.
 - **quota:** GET `/index.html`; if it redirects to login, GET `/login.html`, POST credentials to `portal.login_url`, GET `/index.html` again; parse the "Kota Bilgileri" table into `plugin.QuotaReport` (`Sosyal Media`, `Toplam`).
-- **logout:** GET `/index.html`, find form `servisUpdateForm`, its ViewState and the End Session button (`servisUpdateForm:j_idt127`), POST a PrimeFaces partial request (`javax.faces.partial.execute=@all`, `Faces-Request: partial/ajax`); success only on an accepted `<partial-response>` or a same-origin redirect.
+- **logout:** `EndSessionWithCredentials` first GETs `/index.html` without logging in (zero extra requests if the portal recognizes the session by IP/MAC); if `/index.html` redirects to login or renders a login form and credentials are available, it falls back to `webSessionLogin` (`JSESSIONID`), re-fetches `/index.html`, finds `servisUpdateForm`, its ViewState and the End Session button (`servisUpdateForm:j_idt127`), and POSTs a PrimeFaces partial request (`javax.faces.partial.execute=@all`, `Faces-Request: partial/ajax`); success only on an accepted `<partial-response>` without `<error>`/`<redirect>` or a same-origin redirect. Existing `EndSession` and `EndSessionOutcome` signatures stay backwards-compatible.
 - **Persistent quota:** while `run` is open the daemon refreshes it after a random 15-30 min gap (`plugin.QuotaRefreshMin`/`QuotaRefreshMax`; each refresh is a fresh web login; older than 30 min = stale); `status`/`check` read `quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`; last known values are kept on failure.
 
 ---
@@ -37,7 +37,7 @@ Uses the keep-alive credentials and `portal.login_url` host. `GSBWIFI_LOGOUT_URL
 
 ## 4. Limits and Gotchas
 
-- `logout` starts with an empty cookie jar and does not log in; if the portal binds the session to the browser cookie rather than IP/MAC, it may report "no session". Check first in the live test.
+- `logout` web-session fallback is verified with offline TLS tests; confirm live on GSBWIFI with Mefamex present.
 - Unknown whether the extra web-session login of `quota` affects the running internet session.
 - Number parsing accepts `1,5`, `1.234,56`, `1,234.56`; `1.234` is ambiguous; NaN, Inf and negatives are rejected.
 

@@ -8,15 +8,14 @@
 | **Web**      | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **Lisans**   | MIT                                                                             |
 | **Oluşturma** | 2026-12-08                                                                     |
-| **Güncelleme** | 2026-12-11                                                                    |
+| **Güncelleme** | 2026-12-12                                                                    |
 | **Teknoloji** | Go 1.25, `gopkg.in/yaml.v3`, `golang.org/x/term`, `CGO_ENABLED=0`            |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Durum**    | Aktif Geliştirme                                                                |
-| **Şablon**   | [mfmx-project-conventions](https://github.com/Mefamex/mfmx-project-conventions) |
 
 GSBWIFI captive portal otomatik giriş ve oturum canlı tutma. Bağlantı kontrol edilir, portala HTTPS ile giriş yapılır, oturum doğrulanır ve yerel JSON durum üretilir. Tek statik binary terminal, `wifiSentinel` ve `NerveDispatch` kullanıcılarına hizmet eder; ek çalışma zamanı ya da `sudo` gerekmez.
 
-> **Oturum başlangıcı (geliştirici veya AI ajan):** Çalışma belgeleri [`docs/`](./docs/) altındadır. Önce [`docs/TODO.md`](./docs/TODO.md), [`docs/NOTES.md`](./docs/NOTES.md), [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) okunur. Kurallar bağlantılı şablon deposundadır; zorunlu özel not yoktur.
+> **Oturum başlangıcı (geliştirici veya AI ajan):** Çalışma belgeleri [`docs/`](./docs/) altındadır. Önce [`docs/TODO.md`](./docs/TODO.md), [`docs/NOTES.md`](./docs/NOTES.md), [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) okunur. Zorunlu özel not yoktur.
 
 ## 1. Mimari ve Akış
 
@@ -30,7 +29,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 
 ## 2. Temel Yetenekler
 
-- **Sürekli koruma:** `run`, `once`, `check`, `quota`, `logout`, `status`, `settings`, `paths`, `logs`, argümansız etkileşimli başlatma.
+- **Sürekli koruma:** `run`, `once`, `check` (`doctor`), `quota`, `logout`, `status`, `settings`, `paths`, `open`, `logs`, `version`, `update`, argümansız etkileşimli başlatma.
 - **Güvenli giriş:** Yalnızca HTTPS, sertifika doğrulama, yönlendirme takibi yok, proxy alınmaz, kimlik yalnızca yapılandırılmış portal host'una gider.
 - **Güvenli hata yönetimi:** Kimlik reddinde otomatik deneme durur (çift tıklamayla açılan pencere TC ve şifreyi orada yeniden sorar); CAPTCHA geri çekilir; hata kodları sınıflandırılır; portal gövdesi basılmaz; tek süreç kilidi durumu korur.
 - **Güncel durum:** `status`, `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, PID kontrolü. Çalışmayan sürecin eski durumu `disconnected`, `stale` olur; portal hatası gibi okunmaz.
@@ -73,7 +72,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 
 ## 5. Yapılandırma
 
-`gsbwifi-alive settings set`, `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE` değerlerini `config_dir/.env` dosyasına yazar; `0600`; diğer satırlar korunur. `settings`, `settings show` maskeli gösterir; `settings init` `config.yaml` oluşturur; `settings path` yolları gösterir. `config` takma adıdır. `.env` yalnızca config dizininden okunur; çalışma dizinindeki `.env` okunmaz. `GSBWIFI_*` ortam değişkenleri > `.env` > `config.yaml` > varsayılan.
+`gsbwifi-alive settings set`, `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE` değerlerini `config_dir/.env` dosyasına yazar; `0600`; diğer satırlar korunur. `settings set <anahtar> <değer>` (veya `<anahtar>=<değer>`) gizli olmayan `config.yaml` ayarlarını atomik olarak günceller ve sır anahtarlarını reddeder. `settings` / `settings show [--json] [--defaults]` maskeli gösterir; `settings keys [--json]` düzenlenebilir anahtarları listeler; `settings init` `config.yaml` oluşturur; `settings path` yolları gösterir; `open [config|logs|state]` dizini dosya yöneticisinde açar. `config` takma adıdır. `.env` yalnızca config dizininden okunur; çalışma dizinindeki `.env` okunmaz. `GSBWIFI_*` ortam değişkenleri > `.env` > `config.yaml` > varsayılan.
 
 | Platform | Config dizini | State dizini | Log dizini |
 | :--- | :--- | :--- | :--- |
@@ -92,12 +91,16 @@ portal:
   login_url: "https://wifi.gsb.gov.tr/j_spring_security_check"
   logout_url: "https://wifi.gsb.gov.tr/logout"
   test_url: "http://connectivitycheck.gstatic.com/generate_204"
+  # İsteğe bağlı çoklu bağlantı kontrolü (veya virgülle ayrılmış GSBWIFI_TEST_URLS):
+  # test_urls:
+  #   - "http://connectivitycheck.gstatic.com/generate_204"
+  #   - "http://detectportal.firefox.com/success.txt"
   username_field: "j_username"
   password_field: "j_password"
   success_text: "giriş başarılı"
 ```
 
-Etkileşimli `settings set` veya `--password-stdin` tercih edin. `--password`, komut geçmişine ve `ps` çıktısına düşer; yardımda son sıradadır. `--password 'sifre'` yerine `--password-stdin` ya da etkileşimli giriş kullanın. Örnek: `--tc <11-haneli-tc> --password-stdin`. Bayraklar `gsbwifi-alive settings set --help`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`. `config.ini`, `--speed`, `--full-cycle` desteklenmez.
+Etkileşimli `settings set` veya `--password-stdin` tercih edin. `--password`, komut geçmişine ve `ps` çıktısına düşer; yardımda son sıradadır. `--password 'sifre'` yerine `--password-stdin` ya da etkileşimli giriş kullanın. Örnek: `--tc <11-haneli-tc> --password-stdin`. Bayraklar `gsbwifi-alive settings set --help`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`. `config.ini`, `--speed`, `--full-cycle` desteklenmez.
 
 ## 6. Kullanım ve Komutlar
 
@@ -105,20 +108,23 @@ Etkileşimli `settings set` veya `--password-stdin` tercih edin. `--password`, k
 gsbwifi-alive                         # kurulum, sonra sürekli koruma
 gsbwifi-alive run                     # ön plan
 gsbwifi-alive once                    # tek kontrol; --json
-gsbwifi-alive check                   # teşhis; --test-login; --test-logout; --json
+gsbwifi-alive check                   # teşhis (takma ad: doctor); --test-login; --test-logout; --json
 gsbwifi-alive quota                   # kota; --json
 gsbwifi-alive update                  # yeni sürüm var mı? yalnız bildirir; --json
 gsbwifi-alive status                  # insan çıktısı; --json
 gsbwifi-alive paths                   # --json
+gsbwifi-alive open logs               # config, logs veya state dizinini dosya yöneticisinde aç
 gsbwifi-alive settings set            # gizli şifre, iki kez
+gsbwifi-alive settings keys           # düzenlenebilir config.yaml anahtarları (--json)
+gsbwifi-alive settings set log_level=debug
 gsbwifi-alive logs --tail 100         # son loglar
 gsbwifi-alive logs inspect            # bulgu ve öneri
-gsbwifi-alive logs --export --yes     # anonim destek paketi
+gsbwifi-alive logs export --level strict --yes
 gsbwifi-alive logout                  # internet oturumunu kapat (portal `End Session`, web `/logout` değil)
-gsbwifi-alive version
+gsbwifi-alive version --json --check
 ```
 
-Global `-v`, `--verbose`; komut `--log-level`, `-c`, `--config`, `--help`. `login-now`, `once`. `logs --export`: `--out`, `--redact-level standard|strict`, `--yes`; etkileşimsiz `--yes`. Alan haritası [`docs/LOGGING.md`](./docs/LOGGING.md).
+Global `-v`, `--verbose`; komut `--log-level`, `-c`, `--config`, `--help`. `login-now`, `once`; `doctor`, `check`. `logs export` (ve `logs --export`): `--out`, `--level` / `--redact-level standard|strict`, `--yes`; etkileşimsiz `--yes`. Alan haritası [`docs/features/logging.md`](./docs/features/logging.md).
 
 **Çıkış kodları.** `0`; `1`; `2` `login_failed`, `captcha_required`; `3`. `once` kimlik reddi ve CAPTCHA `2`, bağlı değil `3`. `settings show` eksik kimlikte başarısız değildir.
 
@@ -144,9 +150,9 @@ Program yalnızca terminal penceresi açıkken çalışır. Pencereyi kapatmak v
 [`docs/STRUCTURE.md`](./docs/STRUCTURE.md). Kök:
 
 - [`cmd/`](./cmd/); [`cmd/gsbwifi-alive/`](./cmd/gsbwifi-alive/) `internal/cli`.
-- [`internal/`](./internal/): `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `plugin`, `portal`, `update`.
+- [`internal/`](./internal/): `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `open`, `plugin`, `portal`, `update`.
 - [`launchers/`](./launchers/).
-- [`docs/`](./docs/): `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `LOGGING`.
+- [`docs/`](./docs/): `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `ASK` + `ASKED/`, [`docs/features/`](./docs/features/) (`keep-alive`, `settings`, `diagnostics`, `logging`, `quota-logout`, `update-check`).
 - `dist/`; [`config.example.yaml`](./config.example.yaml); [`.env.example`](./.env.example).
 - [`plugin.yaml`](./plugin.yaml); [`Makefile`](./Makefile); [`CHANGELOG.md`](./CHANGELOG.md); [`LICENSE`](./LICENSE); [`docs/archive/plan-2026-12-08.md`](./docs/archive/plan-2026-12-08.md).
 - [`README.md`](./README.md); [`README.tr.md`](./README.tr.md); [`.gitignore`](./.gitignore); [`.gitattributes`](./.gitattributes); [`.githooks/`](./.githooks/); [`.github/`](./.github/); [`.goreleaser.yaml`](./.goreleaser.yaml).

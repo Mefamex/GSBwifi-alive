@@ -45,7 +45,7 @@ Update this file whenever:
 
 ## 1. Architecture Decisions and Trade-offs
 
-- `cmd/gsbwifi-alive` stays a thin `main`. Reusable/testable CLI logic lives in `internal/cli`; existing core packages remain `internal/config`, `internal/daemon`, `internal/logx`, `internal/netinfo`, `internal/plugin`, `internal/portal`.
+- `cmd/gsbwifi-alive` stays a thin `main`. Reusable/testable CLI logic lives in `internal/cli`; core packages are `internal/config`, `internal/daemon`, `internal/fsutil`, `internal/logx`, `internal/netinfo`, `internal/open`, `internal/plugin`, `internal/portal`, `internal/update`.
 - CLI JSON schemas and legacy aliases are contractual; refactors must keep `status --json`, `paths --json`, `check`, `logs`, `run`, `once`, `logout`, legacy `--daemon/-d`, `--once/-o`, `--status/-s`, `--logout/-l`, `--config/-c`, `--version/-V`, `main.version` ldflag, `plugin.yaml`, and canonical lowercase states intact.
 - `settings` is an alias-style user-friendly command layered over `config`; it does not change stored `.env` / `config.yaml` formats. `.env` only loads from `config_dir` (or `--config` directory + sibling `.env`, never CWD). Secrets belong in `.env`, `GSBWIFI_TC_KIMLIK`, or `GSBWIFI_SIFRE`, never `config.yaml`, logs, commits, examples, or output.
 - Build-time version remains injectable with `-X main.version=...`; `cmd` receives `version` and passes it into `internal/cli.Main`.
@@ -73,7 +73,7 @@ Update this file whenever:
 - `CGO_ENABLED=0`; no C/CGO dependencies; targets: `linux/amd64`, `linux/arm64`, `windows/amd64`, `darwin/amd64`, `darwin/arm64`.
 - Check interval minimum `5` seconds; default `60`; log rotation `5 MB × 5`; `.env` / `config.yaml` `0600` recommended + applied by `settings`, `.env` created by `settings set`, `config_dir` `0700`, POSIX permission warnings; Windows uses ACL guidance.
 - Login requires HTTPS, TLS verification always on, only configured portal host receives credentials, no redirects, no proxy, no portal response bodies, no secrets/TC/cookie/auth/token logging; CAPTCHA never solved.
-- `check_interval`, `log_level`, `target_ssid`, `portal.login_url`, `portal.logout_url`, `portal.test_url`, `portal.username_field`, `portal.password_field`, `portal.success_text`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_CONFIG`.
+- `check_interval`, `log_level`, `target_ssid`, `update_check`, `portal.login_url`, `portal.logout_url`, `portal.test_url`, `portal.test_urls` (`GSBWIFI_TEST_URLS`), `portal.username_field`, `portal.password_field`, `portal.success_text`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_CONFIG`.
 - Canonical repo `Mefamex/GSBwifi-alive`, project name `GSBwifi-alive`, binary `gsbwifi-alive`, module `github.com/Mefamex/GSBwifi-alive`, repo topic `mefamex`.
 
 ---
@@ -85,6 +85,8 @@ Update this file whenever:
 - Windows SmartScreen and macOS Gatekeeper can block unsigned binaries; `.command` needs executable permission; `.desktop` needs executable permission + desktop trust; Linux raw binaries opened from file manager may not get a terminal, use shipped launcher.
 - macOS state/config paths, Linux XDG paths, Windows `%APPDATA%` / `%LOCALAPPDATA%`; no Unix-only shared code; `syscall.SIGTERM` is used only for graceful shutdown and cross-compiles.
 - Real live GSBWIFI smoke, NerveDispatch, wifiSentinel, and desktop GUI checks require external systems/credentials; not inferred as tested.
+- **Linux `nmcli dev wifi` active scan:** calling `nmcli -t -f active,ssid dev wifi` without `--rescan no` triggered a 3-4 s active Wi-Fi scan on every keep-alive cycle (observed in live logs on 2026-12-11/12). Always pass `list --rescan no` (~10 ms).
+- **Post-login NAT/firewall settling:** GSBWIFI can accept a login POST in ~150 ms while outbound HTTP takes 1-2 s to open; a single 10 s verification probe stalled and caused false `login_failed` + 2 min backoff in live logs. `daemon.verify()` retries up to 3 times with a 4 s per-attempt timeout and 1 s delay.
 - **Turkish locale and `[a-z]`:** with `LANG=tr_TR.UTF-8`, `grep`/`awk` ranges like `[a-z]` do not match `i`. Scripts and Makefile recipes that use character ranges must set `LC_ALL=C` (seen in `make help` on 2026-12-11).
 
 ---
@@ -94,7 +96,7 @@ Update this file whenever:
 - `internal/daemon.Cycle` uses `cycle-N` `cycle_id`, explicit `phase`, safe `error_code`, safe `reason`, `http_status`, `duration_ms`, `check_status`, `verify_status`, `portal_host`, `location_host`, `current_ssid`, `target_ssid`, `on_target_network`; never log raw `portal.Error.Err`, response bodies, form data, cookies, T.C. Kimlik No, or `GSBWIFI_SIFRE`. `Run` logs `delay_ms`, `backoff_multiplier`, `failures`, `next_check_at`; `nextDelay` semantics unchanged.
 - `internal/portal.ReasonOf` returns fixed reason labels only (DNS, connection refused/reset/unreachable, timeout, TLS, HTTP 4xx/5xx, invalid credentials, CAPTCHA/OTP, cross-host redirect, invalid redirect, etc.); raw error strings are inspected locally but never returned as log detail. `HTTPStatusOf` extracts numeric status only. `CodeOf` remains canonical `last_error`.
 - `logx.AnalyzeFile` reads a supplied log or `gsbwifi-alive.log` + rotated siblings; `logx.Analyze` is tolerant of non-slog lines; `logx.Sanitize` scrubs checksum-valid T.C. Kimlik No + obvious `password/sifre/secret/token/authorization/cookie/jsessionid/sessionid/api_key/private_key` key-value forms + `GSBWIFI_SIFRE` + `GSBWIFI_TC_KIMLIK`. `logx.RenderAnalysis` + `cmdLogsInspect` expose human + JSON + filters; `logs --export` remains stricter sanitized support bundle path.
-- `docs/LOGGING.md` is the canonical diagnostic guide. If a friend sends raw logs, inspect `logs inspect --file`; ask for `logs inspect` / `logs inspect --json` or `logs --export --redact-level strict` when secrets/PII are suspected; never ask for `.env`.
+- `docs/features/logging.md` is the canonical diagnostic guide. If a friend sends raw logs, inspect `logs inspect --file`; ask for `logs inspect` / `logs inspect --json` or `logs export --level strict --yes` when secrets/PII are suspected; never ask for `.env`.
 
 ---
 

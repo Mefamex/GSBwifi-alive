@@ -3,7 +3,7 @@
 > **What It Does:** Keeps a GSBWIFI captive-portal session alive: checks connectivity in a loop and logs in again when the portal asks for it.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-11, commit `7f343ef` (unit tests only; live portal not re-tested since 2026-12-09)  
+> **Last verified:** 2026-12-12, commit `5254e6f` (unit tests + live Linux logs; live logout/multi-URL re-test pending)  
 > **Verification command:** `go test -count=1 ./internal/daemon/ ./internal/portal/` -> `ok` for both
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -23,8 +23,8 @@
 ## 2. How It Works
 
 1. `run` (or double click) acquires `run.lock`, loads config, starts `daemon.Run`.
-2. Each cycle: optional SSID filter, `Portal.CheckInternet` on `portal.test_url`.
-3. 204 (or empty 200) means connected; a portal answer means `portal_login_needed` and `Portal.Login` POSTs the form to `portal.login_url`, then checks again.
+2. Each cycle: optional SSID filter (Linux uses `nmcli dev wifi list --rescan no` so it avoids triggering a 3-4 s active scan), `Portal.CheckInternet` on `portal.test_urls` (or `portal.test_url`).
+3. 204 (or expected body for `success.txt` / `connecttest.txt`, or empty 200) means connected; any portal redirect or intercepted probe takes precedence over a whitelisted 204 and triggers `Portal.Login` to `portal.login_url`, followed by bounded post-login verification retries (default 3 attempts, 4 s per-attempt timeout, 1 s delay).
 4. Result goes to `state.json` (`status --json` contract) and the log.
 5. Double-click window only (`cmdRunReask`): after a cycle that ends in `invalid_credentials`, ask for TC and password again, save to `.env`; the daemon re-reads `.env` while login is suspended and retries on the next cycle. If the user gives up, it is not asked again until another outcome.
 6. Next delay: `check_interval` when connected; 10 s while disconnected; doubling up to 5 min on `login_failed`, up to 15 min on `captcha_required`.
@@ -33,7 +33,7 @@
 
 ## 3. Settings and Environment Variables
 
-`check_interval` / `GSBWIFI_CHECK_INTERVAL` (default 60 s, minimum 5 s), `target_ssid` / `GSBWIFI_TARGET_SSID`, `portal.*` / `GSBWIFI_LOGIN_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`. Defaults: `config.example.yaml`.
+`check_interval` / `GSBWIFI_CHECK_INTERVAL` (default 60 s, minimum 5 s), `target_ssid` / `GSBWIFI_TARGET_SSID`, `portal.*` / `GSBWIFI_LOGIN_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS` (comma-separated), `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`. Defaults: `config.example.yaml`.
 
 ---
 

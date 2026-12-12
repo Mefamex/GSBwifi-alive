@@ -25,6 +25,10 @@ portal:
   login_url: "https://wifi.gsb.gov.tr/j_spring_security_check"
   logout_url: "https://wifi.gsb.gov.tr/logout"
   test_url: "http://connectivitycheck.gstatic.com/generate_204"
+  # İsteğe bağlı çoklu bağlantı kontrol adresleri (virgülle ayrılmış GSBWIFI_TEST_URLS ile de verilebilir).
+  # test_urls:
+  #   - "http://connectivitycheck.gstatic.com/generate_204"
+  #   - "http://detectportal.firefox.com/success.txt"
   username_field: "j_username"
   password_field: "j_password"
   success_text: "giriş başarılı"

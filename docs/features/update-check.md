@@ -3,7 +3,7 @@
 > **What It Does:** Tells the user when a newer GitHub release exists; it never downloads or replaces anything.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-11, commit `7f343ef`  
+> **Last verified:** 2026-12-12, commit `5254e6f`  
 > **Verification command:** `go test -count=1 ./internal/update/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -20,7 +20,7 @@
 
 ## 2. How It Works
 
-`gsbwifi-alive update` (`--json`) compares the running version with the latest GitHub release (semver). While `run` is open it checks 2 min after start, then every 6 h, and prints one notice per new version. The result is cached in the state dir.
+`gsbwifi-alive update` (`--json`) and `gsbwifi-alive version --check` (`--json`) compare the running version with the latest GitHub release (semver). Post-release `git describe` suffixes (`-N-gHASH`, `-dirty`) are recognized as at or ahead of the base tag, not pre-releases behind it. While `run` is open it checks 2 min after start, then every 6 h, and prints one notice per new version. The result is cached in the state dir.
 
 ---
 
@@ -44,7 +44,7 @@ Version comes from `-ldflags`, else `debug.ReadBuildInfo`, else `dev` (`docs/NOT
 
 ## 6. Related Files
 
-`internal/update/check.go`, `semver.go`; `internal/cli/cmd_update.go`, `cmd_update_notify.go`.
+`internal/update/check.go`, `semver.go`; `internal/cli/cmd_update.go`, `cmd_update_notify.go`, `cmd_version.go`.
 
 ---
 

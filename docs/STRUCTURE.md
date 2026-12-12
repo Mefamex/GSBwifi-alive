@@ -2,7 +2,7 @@
 
 > **Purpose:** Answers "Where is X?" and "What does this folder/file do?" Cold-start map read by developers and AI agents before navigating the codebase.
 
-> **Requirement:** Present in every project; `README.md` covers only the root directory and links here.
+> **Requirement:** Present in every project; `README.md` covers only the root directory and links here. Documentation layout follows [mfmx-project-conventions](https://github.com/Mefamex/mfmx-project-conventions).
 
 > **Writing Rules (Two-Part Anti-Rot Principle):**  
 > 1. **Folders and Entry Points by Hand (Max 10-15 Lines):** Keep Section 1 concise and manual-top-level folders and critical entry points rarely change. Include generated/gitignored folders (`.git/`, `.venv/`, `node_modules/`, `dist/`) marked `(not in repo)` / `(generated)` by **name only** (never list their contents).  
@@ -26,15 +26,16 @@
 - cmd/                   # Application entrypoints
     - gsbwifi-alive/     # Thin `main.go`; `version`; calls `internal/cli.Main`
 - internal/              # Private application packages
-    - cli/               # CLI dispatch, run/once/check/quota/status/logout/logs/paths, settings, dotenv, logging, usage
-    - config/            # Config loading, config.yaml, validation, env, .env parser, platform paths
-    - daemon/            # Keep-alive loop, backoff, runtime state
+    - cli/               # CLI dispatch, run/once/check(doctor)/quota/status/logout/logs/paths/open/version, settings, usage
+    - config/            # Config loading, config.yaml, atomic key editing, validation, env, .env parser, platform paths
+    - daemon/            # Keep-alive loop, verify retries, backoff, quota refresh, runtime state
     - fsutil/            # Atomic file write/replace (POSIX rename, Windows MoveFileExW)
-    - logx/              # Structured slog, masking, rotation, KVKK export
-    - netinfo/           # Optional SSID adapters
+    - logx/              # Structured slog, masking, rotation, KVKK export, inspect analyzer
+    - netinfo/           # Optional SSID adapters (Linux nmcli --rescan no, iwgetid, Windows, macOS)
+    - open/              # Cross-platform file manager launcher (explorer.exe, open, xdg-open)
     - plugin/            # NerveDispatch/wifiSentinel JSON schemas + status + run.lock (OS file lock)
-    - portal/            # Hardened captive-portal HTTP client
-    - update/            # GitHub Releases check (notify only), semver compare
+    - portal/            # Hardened captive-portal HTTP client (multi-URL check, login, quota, End Session)
+    - update/            # GitHub Releases check (notify only), semver + git-describe compare
 - launchers/             # Double-click launcher templates
     - windows/           # `.cmd`
     - darwin/            # `.command`
@@ -56,15 +57,19 @@
 - `internal/cli/cmd_status.go` # `status`, `status --json`, printable status + quota.
 - `internal/cli/cmd_logout.go` # `EndSession`, status update + log-level.
 - `internal/cli/cmd_paths.go` # `paths`, `paths --json`.
-- `internal/cli/cmd_logs.go` # `logs`, export, anonymization plumbing.
+- `internal/cli/cmd_open.go` # `open [config|logs|state]` via `internal/open`.
+- `internal/cli/cmd_version.go` # `version`, `--json`, `--check`.
+- `internal/cli/cmd_logs.go` # `logs`, `logs export --level`, `--export`, anonymization plumbing.
 - `internal/cli/cmd_logs_inspect.go` # `logs inspect`, `--file`, `--json`, filters, rotated reading.
 - `internal/cli/settings.go` # `config` / `settings` dispatch + scenario help.
-- `internal/cli/settings_set.go` # `set`, credential prompts, flags, `.env` update.
-- `internal/cli/settings_show.go` # `show`, masked status + validation + next steps.
+- `internal/cli/settings_set.go` # `set`, credential prompts/flags (`.env`) and `<key> <value>` (`config.yaml`).
+- `internal/cli/settings_keys.go` # `settings keys [--json]` and key/value update wrapper.
+- `internal/cli/settings_show.go` # `show [--json] [--defaults]`, masked status + validation + next steps.
 - `internal/cli/settings_init.go` # `init`, generated `config.yaml`, `--force`.
 - `internal/cli/settings_path.go` # `path`.
 - `internal/config/dotenv.go` # the only `.env` parser/writer: `ParseDotEnv`, `UpsertDotEnv`, quoting.
 - `internal/config/config_file.go` # `config.yaml` reading; `internal/config/validate.go` # `Validate`, `Secrets`, placeholders.
+- `internal/config/edit.go`, `internal/config/edit_keys.go` # atomic non-secret `config.yaml` key editing and key metadata (`EditableKeys`, `SetConfigKey`).
 - `internal/fsutil/atomic.go` # atomic write; `rename_other.go` / `rename_windows.go` replace.
 - `internal/cli/cmd_update.go` # `update`, `--json`; `internal/cli/cmd_update_notify.go` # background notice in `run`.
 - `internal/update/check.go` # GitHub Releases request, 24 h cache; `semver.go` # `Newer`.
@@ -80,7 +85,7 @@
 - `internal/logx/rotate.go` # `5 MB × 5` rotation.
 - `internal/logx/export.go` # `logs --export` flow; `redact.go` # strict/standard anonymization; `export_zip.go` # zip writer.
 - `internal/logx/analyze.go` # `logs inspect` entry (`Analyze`, `AnalyzeFile`); `analyze_{types,parse,findings,recommend,render,sanitize}.go` # parsing, problem localization, recommendations, output, safe scrub.
-- `docs/LOGGING.md` # log schema, phases, error/reason map, diagnostic + safe sharing guide.
+- `docs/features/logging.md` # log schema, phases, error/reason map, diagnostic + safe sharing guide.
 - `internal/plugin/status.go` # canonical status JSON.
 - `internal/plugin/lock.go` # single-run lock; `flock_unix.go`, `flock_windows.go`, `flock_other.go`.
 - `internal/portal/{client,check,login,logout,errors,reason,textmatch}.go` # HTTP client, connectivity check, login, web logout, error codes, safe reasons, Turkish text matching.

@@ -24,6 +24,7 @@
 | :--- | :--- | :--- | :--- |
 | [Keep-alive](./keep-alive.md) | Checks connectivity in a loop and logs in again when the portal asks. | Active | No |
 | [Settings](./settings.md) | Saves and shows credentials and configuration safely. | Active | No |
-| [Diagnostics](./diagnostics.md) | Safe logs, `logs inspect` and anonymized support bundles. | Active | No |
+| [Diagnostics](./diagnostics.md) | Safe logs, `logs inspect`, `doctor` alias, and anonymized support bundles. | Active | No |
+| [Logging](./logging.md) | Full structured log schema, phase/error/reason map, and safe sharing guide. | Active | No |
 | [Quota and logout](./quota-logout.md) | Shows portal quota and ends the internet session via End Session. | Experimental | No |
 | [Update check](./update-check.md) | Reports a newer GitHub release without downloading it. | Active | No |

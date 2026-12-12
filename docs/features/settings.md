@@ -3,7 +3,7 @@
 > **What It Does:** Lets the user save the T.C. Kimlik No and password once (`settings set`, or automatically on first double click) and inspect the configuration safely.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-11, commit `7f343ef`  
+> **Last verified:** 2026-12-12, commit `5254e6f`  
 > **Verification command:** `go test -count=1 ./internal/config/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -24,8 +24,9 @@
 
 1. Precedence: `GSBWIFI_*` environment > `config_dir/.env` > `config.yaml` > defaults.
 2. `settings set` prompts (or takes `--tc`, `--password-stdin`, `--password`), validates the TC checksum, keeps unrelated `.env` keys, writes atomically with `0600` (`config_dir` `0700`).
-3. `settings show` prints masked values, problems and the next command; `settings init` writes a `config.yaml` template; `settings path` prints locations.
-4. Double click without credentials runs the same setup, tries the credentials once on the portal (asks again if rejected, continues if the portal is unreachable), then `run`.
+3. `settings set <key> <value>` and `settings set <key>=<value>` atomically update non-secret keys in `config.yaml` (including `portal.test_urls`), rejecting invalid values and secret keys without touching the file; `settings keys [--json]` lists all editable keys.
+4. `settings show [--json] [--defaults]` prints masked values, problems and the next command; `settings init` writes a `config.yaml` template; `settings path` prints locations; `open [config|logs|state]` opens the directory in the OS file manager.
+5. Double click without credentials runs the same setup, tries the credentials once on the portal (asks again if rejected, continues if the portal is unreachable), then `run`.
 
 ---
 
@@ -51,8 +52,8 @@ All `config.yaml` keys and `GSBWIFI_*` names: `config.example.yaml`, `.env.examp
 
 ## 6. Related Files
 
-- `internal/config/` - load, `config_file.go`, `env.go`, `dotenv.go`, `validate.go`, `paths.go`.
-- `internal/cli/settings*.go`, `prompt.go`, `cmd_launch.go`, `cmd_launch_setup_check.go` (trial login after setup).
+- `internal/config/` - load, `config_file.go`, `edit.go`, `edit_keys.go`, `env.go`, `dotenv.go`, `validate.go`, `paths.go`.
+- `internal/cli/settings*.go`, `cmd_open.go`, `prompt.go`, `cmd_launch.go`, `cmd_launch_setup_check.go` (trial login after setup).
 
 ---
 
