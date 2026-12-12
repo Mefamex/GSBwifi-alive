@@ -31,6 +31,14 @@ func (p *Portal) EndSession(ctx context.Context) error {
 // EndSessionOutcome exposes the no-session case while preserving EndSession's
 // simpler error-only API for existing callers.
 func (p *Portal) EndSessionOutcome(ctx context.Context) (EndSessionResult, error) {
+	return p.EndSessionWithCredentials(ctx, "", "")
+}
+
+// EndSessionWithCredentials terminates the active internet session. It first
+// checks /index.html without logging in; if the portal ties the page to a web
+// JSESSIONID and credentials are provided, it establishes a web session first
+// before submitting the PrimeFaces End Session action.
+func (p *Portal) EndSessionWithCredentials(ctx context.Context, tcKimlik, sifre string) (EndSessionResult, error) {
 	if p.login.Scheme != "https" {
 		return EndSessionFailed, &Error{Code: CodeHTTPError, Err: errors.New("login url must use https")}
 	}
@@ -45,8 +53,20 @@ func (p *Portal) EndSessionOutcome(ctx context.Context) (EndSessionResult, error
 	if err != nil {
 		return EndSessionFailed, err
 	}
-	if needsLogin {
-		return EndSessionNoSession, nil
+	if needsLogin || p.pageHasLoginForm(body) {
+		if strings.TrimSpace(tcKimlik) == "" || strings.TrimSpace(sifre) == "" {
+			return EndSessionNoSession, nil
+		}
+		if err := p.webSessionLogin(ctx, client, tcKimlik, sifre); err != nil {
+			return EndSessionFailed, err
+		}
+		body, needsLogin, err = p.fetchWebPage(ctx, client, indexURL)
+		if err != nil {
+			return EndSessionFailed, err
+		}
+		if needsLogin {
+			return EndSessionNoSession, nil
+		}
 	}
 
 	formAttrs, ok := findServisUpdateForm(body)

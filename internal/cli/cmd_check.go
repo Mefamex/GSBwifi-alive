@@ -52,7 +52,7 @@ func cmdCheck(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	if *testLogout {
-		if code := runTestLogout(ctx, client, report, logger, checkID, stderr); code != exitOK {
+		if code := runTestLogoutWithConfig(ctx, client, cfg, report, logger, checkID, stderr); code != exitOK {
 			return code
 		}
 	}
