@@ -43,8 +43,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "help", "-h", "--help":
 		return cmdHelp(args[1:], stdout, stderr)
 	case "version", "--version", "-V":
-		printVersion(stdout)
-		return exitOK
+		return cmdVersion(args[1:], stdout, stderr)
 	}
 
 	if strings.HasPrefix(args[0], "-") {
@@ -68,6 +67,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdQuota(args[1:], stdout, stderr)
 	case "paths":
 		return cmdPaths(args[1:], stdout, stderr)
+	case "open":
+		return cmdOpen(args[1:], stdout, stderr)
 	case "logs":
 		return cmdLogs(args[1:], stdout, stderr)
 	case "config", "settings":

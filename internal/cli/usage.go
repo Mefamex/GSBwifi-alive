@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"io"
+	"strings"
 )
 
 // flagHelp describes one command flag for the help screen. Flags are rendered
@@ -69,16 +70,55 @@ func cmdHelp(args []string, stdout, stderr io.Writer) int {
 // suggestCommand returns a near match for an unknown command, or "".
 func suggestCommand(input string) string {
 	commands := []string{
-		"run", "once", "status", "logout", "check", "quota", "paths",
+		"run", "once", "status", "logout", "check", "quota", "paths", "open",
 		"logs", "config", "settings", "update", "version", "help",
 	}
-	lower := input
+	lower := strings.ToLower(strings.TrimSpace(input))
+	if len(lower) < 2 {
+		return ""
+	}
 	for _, command := range commands {
-		if len(lower) >= 3 && (len(command) >= len(lower) && command[:len(lower)] == lower) {
+		if len(lower) >= 3 && strings.HasPrefix(command, lower) {
 			return command
 		}
 	}
-	return ""
+	best := ""
+	bestDist := 3
+	for _, command := range commands {
+		d := editDistance(lower, command)
+		if d < bestDist {
+			bestDist = d
+			best = command
+		}
+	}
+	return best
+}
+
+func editDistance(a, b string) int {
+	ra, rb := []rune(a), []rune(b)
+	n, m := len(ra), len(rb)
+	d := make([][]int, n+1)
+	for i := range d {
+		d[i] = make([]int, m+1)
+		d[i][0] = i
+	}
+	for j := 0; j <= m; j++ {
+		d[0][j] = j
+	}
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= m; j++ {
+			cost := 0
+			if ra[i-1] != rb[j-1] {
+				cost = 1
+			}
+			v := min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+cost)
+			if i > 1 && j > 1 && ra[i-1] == rb[j-2] && ra[i-2] == rb[j-1] {
+				v = min(v, d[i-2][j-2]+1)
+			}
+			d[i][j] = v
+		}
+	}
+	return d[n][m]
 }
 
 func printUsage(w io.Writer) {
@@ -93,11 +133,13 @@ Komutlar:
   status     Son durumu göster (--json: wifiSentinel/NerveDispatch sözleşmesi)
   logout     Portaldan çıkış yap (test)
   check      Canlı teşhis (--test-login, --test-logout, --json)
+  quota      Portal kota bilgilerini göster (--json)
   paths      Platform standardı yolları göster (--json)
+  open       config, logs veya state dizinini dosya yöneticisinde aç
   logs       Son logları göster; inspect ile teşhis; --export ile anonim destek paketi üret
   config     Kimlik bilgisi ve ayarları yönet (set, show, init, path)
   settings   config için kısa kullanıcı komutu; argümansız show
-  version    Sürümü yazdır
+  version    Sürümü yazdır (--json, --check)
   update     Yeni sürüm var mı kontrol et (yalnızca bildirir)
   help       Bu metni göster; help <komut> ile komut yardımı
 
