@@ -90,6 +90,30 @@ var commandHelps = map[string]commandHelp{
 			"gsbwifi-alive paths --json",
 		},
 	},
+	"open": {
+		Summary: "config, logs veya state dizinini dosya yöneticisinde aç",
+		Flags: []flagHelp{
+			{Name: "config", Value: "dosya", Description: "config.yaml yolu (veya GSBWIFI_CONFIG)"},
+		},
+		Examples: []string{
+			"gsbwifi-alive open",
+			"gsbwifi-alive open logs",
+			"gsbwifi-alive open state",
+		},
+	},
+	"version": {
+		Summary: "Sürüm bilgisini yazdır (isteğe bağlı JSON ve güncelleme kontrolü)",
+		Flags: []flagHelp{
+			{Name: "json", Description: "Sürüm bilgisini JSON olarak yazdır"},
+			{Name: "check", Description: "Yeni sürüm var mı kontrol et (yalnızca bildirir)"},
+			{Name: "config", Value: "dosya", Description: "config.yaml yolu (veya GSBWIFI_CONFIG)"},
+		},
+		Examples: []string{
+			"gsbwifi-alive version",
+			"gsbwifi-alive version --json",
+			"gsbwifi-alive version --check",
+		},
+	},
 	"logs": {
 		Summary: "Son logları göster veya anonim destek paketi üret",
 		Flags: []flagHelp{
