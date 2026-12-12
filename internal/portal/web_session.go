@@ -157,6 +157,9 @@ func (p *Portal) webSessionLogin(ctx context.Context, client *http.Client, tcKim
 		if containsCaptcha(body) {
 			return &Error{Code: CodeCaptchaRequired, Err: errors.New("portal requires human verification")}
 		}
+		if containsRejection(body) {
+			return &Error{Code: CodeInvalidCredentials, Err: errors.New("portal rejected the credentials")}
+		}
 		// The following authenticated GET is the authoritative check.
 		return nil
 	case code == http.StatusUnauthorized || code == http.StatusForbidden:

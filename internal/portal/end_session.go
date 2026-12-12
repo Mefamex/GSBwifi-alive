@@ -64,7 +64,7 @@ func (p *Portal) EndSessionWithCredentials(ctx context.Context, tcKimlik, sifre 
 		if err != nil {
 			return EndSessionFailed, err
 		}
-		if needsLogin {
+		if needsLogin || p.pageHasLoginForm(body) {
 			return EndSessionNoSession, nil
 		}
 	}
@@ -172,7 +172,7 @@ func partialResponseOK(responseBody string) bool {
 	if !strings.Contains(lower, "<partial-response") {
 		return false
 	}
-	return !strings.Contains(lower, "<error") && !strings.Contains(lower, "<error-name")
+	return !strings.Contains(lower, "<error") && !strings.Contains(lower, "<error-name") && !strings.Contains(lower, "<redirect")
 }
 
 func sameOrigin(a, b *url.URL) bool {
