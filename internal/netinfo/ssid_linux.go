@@ -4,7 +4,9 @@ package netinfo
 
 import (
 	"context"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -17,6 +19,14 @@ func platformCurrentSSID(ctx context.Context) (string, error) {
 		}
 	}
 
+	for _, iface := range wirelessInterfaces() {
+		if out, err := run(ctx, "iw", "dev", iface, "link"); err == nil {
+			if ssid := parseIWLinkSSID(string(out)); ssid != "" {
+				return ssid, nil
+			}
+		}
+	}
+
 	if out, err := run(ctx, "iwgetid", "-r"); err == nil {
 		ssid := strings.TrimSpace(string(out))
 		if ssid != "" {
@@ -25,6 +35,33 @@ func platformCurrentSSID(ctx context.Context) (string, error) {
 	}
 
 	return "", ErrNotConnected
+}
+
+func wirelessInterfaces() []string {
+	entries, err := os.ReadDir("/sys/class/net")
+	if err != nil {
+		return nil
+	}
+	var ifaces []string
+	for _, entry := range entries {
+		info, err := os.Stat(filepath.Join("/sys/class/net", entry.Name(), "wireless"))
+		if err == nil && info.IsDir() {
+			ifaces = append(ifaces, entry.Name())
+		}
+	}
+	return ifaces
+}
+
+func parseIWLinkSSID(out string) string {
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimSpace(strings.TrimSuffix(line, "\r"))
+		if strings.HasPrefix(line, "SSID:") {
+			if ssid := strings.TrimSpace(strings.TrimPrefix(line, "SSID:")); ssid != "" {
+				return ssid
+			}
+		}
+	}
+	return ""
 }
 
 func parseNMCLIActiveSSID(out string) string {
@@ -46,5 +83,7 @@ func parseNMCLIActiveSSID(out string) string {
 func run(ctx context.Context, name string, args ...string) ([]byte, error) {
 	runCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	return exec.CommandContext(runCtx, name, args...).Output()
+	cmd := exec.CommandContext(runCtx, name, args...)
+	cmd.Env = append(os.Environ(), "LC_ALL=C", "LANG=C")
+	return cmd.Output()
 }

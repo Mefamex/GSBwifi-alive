@@ -51,3 +51,30 @@ func parseNetworksetup(out string) (string, error) {
 	}
 	return ssid, nil
 }
+
+// parseHardwarePortInterfaces extracts Wi-Fi / AirPort device names from
+// `networksetup -listallhardwareports` output.
+func parseHardwarePortInterfaces(out string) []string {
+	var ifaces []string
+	var isWiFi bool
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimSpace(strings.TrimSuffix(line, "\r"))
+		if line == "" {
+			isWiFi = false
+			continue
+		}
+		if strings.HasPrefix(line, "Hardware Port:") {
+			lower := strings.ToLower(line)
+			isWiFi = strings.Contains(lower, "wi-fi") || strings.Contains(lower, "airport")
+			continue
+		}
+		if isWiFi && strings.HasPrefix(line, "Device:") {
+			dev := strings.TrimSpace(strings.TrimPrefix(line, "Device:"))
+			if dev != "" {
+				ifaces = append(ifaces, dev)
+			}
+			isWiFi = false
+		}
+	}
+	return ifaces
+}

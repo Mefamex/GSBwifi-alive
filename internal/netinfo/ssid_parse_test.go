@@ -81,3 +81,11 @@ func TestParseNetworksetup(t *testing.T) {
 		})
 	}
 }
+
+func TestParseHardwarePortInterfaces(t *testing.T) {
+	out := "Hardware Port: Ethernet\nDevice: en4\nEthernet Address: aa:bb:cc:dd:ee:ff\n\nHardware Port: Wi-Fi\nDevice: en3\nEthernet Address: 11:22:33:44:55:66\n"
+	got := parseHardwarePortInterfaces(out)
+	if len(got) != 1 || got[0] != "en3" {
+		t.Fatalf("parseHardwarePortInterfaces = %v, want [en3]", got)
+	}
+}
