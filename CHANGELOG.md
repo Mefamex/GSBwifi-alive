@@ -11,7 +11,7 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
-## Unreleased
+## 2026-12-12 | v0.1.5 | Automatic login when the network goes silent
 
 ### Fixed
 
