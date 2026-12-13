@@ -1,7 +1,7 @@
 # TODO - gsbwifi-alive
 
 > **Context Anchor:**
-> `gsbwifi-alive` provides a secure cross-platform GSBWIFI captive-portal keep-alive CLI. v0.1.3 (quota, End Session logout, credential re-ask) is published; the current milestone is the live GSBWIFI test with Mefamex. Remaining live checks require real GSBWIFI credentials/network or external NerveDispatch/wifiSentinel installations.
+> `gsbwifi-alive` provides a secure cross-platform GSBWIFI captive-portal keep-alive CLI. Live GSBWIFI checks (`logout`, `quota`, `once`, `run --replace`, multi-URL) are verified on Linux; remaining work covers long-run quota cookie reuse and Windows/macOS real-device verification.
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 

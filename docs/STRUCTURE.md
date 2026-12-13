@@ -26,7 +26,7 @@
 - cmd/                   # Application entrypoints
     - gsbwifi-alive/     # Thin `main.go`; `version`; calls `internal/cli.Main`
 - internal/              # Private application packages
-    - cli/               # CLI dispatch, run/once/check(doctor)/quota/status/logout/logs/paths/open/version, settings, usage
+    - cli/               # CLI dispatch, run/once/check(doctor)/quota/status/logout/logs/paths/open/update/version, settings, usage
     - config/            # Config loading, config.yaml, atomic key editing, validation, env, .env parser, platform paths
     - daemon/            # Keep-alive loop, verify retries, backoff, quota refresh, runtime state
     - fsutil/            # Atomic file write/replace (POSIX rename, Windows MoveFileExW)
@@ -35,11 +35,8 @@
     - open/              # Cross-platform file manager launcher (explorer.exe, open, xdg-open)
     - plugin/            # NerveDispatch/wifiSentinel JSON schemas + status + run.lock (OS file lock)
     - portal/            # Hardened captive-portal HTTP client (multi-URL check, login, quota, End Session)
-    - update/            # GitHub Releases check (notify only), semver + git-describe compare
-- launchers/             # Double-click launcher templates
-    - windows/           # `.cmd`
-    - darwin/            # `.command`
-    - linux/             # `.desktop` + `.sh`
+    - update/            # GitHub Releases check + SHA-256 verified self-update (`update --apply`), semver + git-describe compare
+- launchers/             # Double-click launcher templates (`gsbwifi-alive.cmd`, `.command`, `.desktop`, `-launcher.sh`)
 - docs/                  # TODO, NOTES, STRUCTURE, ASK + ASKED/ decisions, features/, completion log
 - dist/                  # (generated) Builds + release artifacts
 - .env.example           # Credential template; real `.env` is local/private
@@ -50,7 +47,7 @@
 
 - `cmd/gsbwifi-alive/main.go` # thin CLI entrypoint and release version.
 - `internal/cli/app.go` # root dispatch + legacy aliases + `Main`.
-- `internal/cli/cmd_run.go` # `run`, interactive setup fallback, log-level, daemon startup.
+- `internal/cli/cmd_run.go` # `run` (`--replace`), interactive setup fallback, log-level, daemon startup.
 - `internal/cli/cmd_once.go` # single check, status output, log-level.
 - `internal/cli/cmd_check.go` # diagnostic check + report; optional login/logout tests + saved quota.
 - `internal/cli/cmd_quota.go` # read-only portal quota; human + `quota --json`.
@@ -71,8 +68,8 @@
 - `internal/config/config_file.go` # `config.yaml` reading; `internal/config/validate.go` # `Validate`, `Secrets`, placeholders.
 - `internal/config/edit.go`, `internal/config/edit_keys.go` # atomic non-secret `config.yaml` key editing and key metadata (`EditableKeys`, `SetConfigKey`).
 - `internal/fsutil/atomic.go` # atomic write; `rename_other.go` / `rename_windows.go` replace; `acl{,_windows,_other}.go` `.env` ACL hardening.
-- `internal/cli/cmd_update.go` # `update`, `--json`; `internal/cli/cmd_update_notify.go` # background notice in `run`.
-- `internal/update/check.go` # GitHub Releases request, 24 h cache; `semver.go` # `Newer`.
+- `internal/cli/cmd_update.go` # `update` (`--apply`, `--json`); `internal/cli/cmd_update_notify.go` # healthy-only background notice in `run`.
+- `internal/update/check.go` # GitHub Releases request, 24 h cache; `apply.go`, `archive.go`, `download.go` # HTTPS + SHA-256 verified self-update; `semver.go` # `Newer`.
 - `internal/cli/terminal_pause.go` # no-args pause + conditions.
 - `internal/cli/terminal_pause_windows.go` # Windows `GetConsoleProcessList`.
 - `internal/cli/terminal_pause_other.go` # non-Windows no-op.
@@ -87,7 +84,7 @@
 - `internal/logx/analyze.go` # `logs inspect` entry (`Analyze`, `AnalyzeFile`); `analyze_{types,parse,findings,recommend,render,sanitize}.go` # parsing, problem localization, recommendations, output, safe scrub.
 - `docs/features/logging.md` # log schema, phases, error/reason map, diagnostic + safe sharing guide.
 - `internal/plugin/status.go` # canonical status JSON.
-- `internal/plugin/lock.go` # single-run lock; `flock_unix.go`, `flock_windows.go`, `flock_other.go`.
+- `internal/plugin/lock.go` # single-run lock; `replace.go`, `replace_acquire.go` # cooperative `run --replace`; `flock_unix.go`, `flock_windows.go`, `flock_other.go`.
 - `internal/portal/{client,check,reachable,login,logout,errors,reason,textmatch}.go` # HTTP client, connectivity check, portal reachability, login, web logout, error codes, safe reasons, Turkish text matching.
 - `cmd/gsbwifi-alive/modular_test.go` # 250-line limit for production Go files.
 - `internal/plugin/quota.go` # quota contract + refresh gap (`QuotaRefreshMin`/`QuotaRefreshMax`); `internal/daemon/quota.go` # refresh in `run`.

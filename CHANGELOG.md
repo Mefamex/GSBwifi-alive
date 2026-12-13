@@ -11,20 +11,20 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
-## Unreleased
+## 2026-12-13 | v0.1.6 | Self-update, Windows hardening, 20s timeout, and log safety
 
 ### Added
 
 - **Cooperative `run --replace` (#19) :** `gsbwifi-alive run --replace` gracefully stops a verified running instance via `.meta` / `.stop` handoff (no hard kill; fails closed on timeout or unverified locks) and takes over the session; interactive launcher launches now pass `--replace` so reopening a window replaces the active session cleanly.
-- **OS Wi-Fi detection & JSON contract metadata :** `netinfo` now forces `LC_ALL=C`/`LANG=C`, adds a Linux `iw` link fallback, and dynamically detects macOS Wi-Fi interfaces; `paths --json` adds `schema_version`, `app`, `version`, `os`, `arch`, and `lock_file`; `status --json` adds `details.untrusted_fields`.
-- **Verified self-update (`update --apply`) :** `gsbwifi-alive update --apply` downloads the matching release archive over HTTPS, verifies its SHA-256 digest against `checksums.txt` from the same release, and atomically replaces the executable (`update` without `--apply` remains notify-only).
+- **OS Wi-Fi detection & JSON contract metadata :** `netinfo` now forces `LC_ALL=C`/`LANG=C`, adds a Linux `iw` link fallback, dynamically detects macOS Wi-Fi interfaces, and detects Windows 11 24H2+ omitted-SSID location permission blocks; `paths --json` adds `schema_version`, `app`, `version`, `os`, `arch`, and `lock_file`; `status --json` adds `details.untrusted_fields`.
+- **Verified self-update (`update --apply`) :** `gsbwifi-alive update --apply` downloads the matching release archive over HTTPS (enforcing HTTPS on redirects), verifies its SHA-256 digest against `checksums.txt` from the same release, and atomically replaces the executable (`update` without `--apply` remains notify-only).
 
 ### Fixed
 
 - **Log export & `run` stdout race (#17) :** eliminated a concurrent `stdout` data race in `run`, kept the active log file first in budget when exporting large log histories, fixed UTF-8 preview truncation, and added Windows `USERNAME` redaction.
 - **Multi-adapter SSID, password placeholders, and `GSBWIFI_CONFIG` (#18) :** skipped disconnected/virtual adapters ahead of the active Wi-Fi interface in `netsh` parsing, stopped rejecting real passwords containing `<` or `xxx`, respected `GSBWIFI_CONFIG` in `update`/`version`, and omitted empty top-level portal fields in `settings set`.
-- **Sanitized logged redirect hostnames, custom probes, and update gating :** added `SafeSSID` quoting/escaping, stripped ANSI sequences and `/home`/`/Users`/`C:\Users` path usernames on `logs export`, sanitized `location_host` control characters and length, scanned unknown `200 OK` probe bodies for captive portal markers, and gated background `run` update checks on healthy connectivity.
-- **20s GSBWIFI portal timeout :** increased default portal HTTP, dial, TLS handshake, response header, and silent-probe reachability timeouts from `10s`/`15s` to `20s`.
+- **Log safety, custom probe detection, non-TTY `run`, and update gating :** added `SafeSSID` quoting/escaping (including C1/BiDi runes), stripped ANSI sequences and `/home`/`/Users`/`C:\Users` path usernames on `logs export`, sanitized `location_host` control characters and UTF-8-safe length, scanned unknown `200 OK` probe bodies for captive portal markers, guarded a nil `onCycle` panic when `run` stdout is non-TTY, and gated background `run` update checks on healthy connectivity.
+- **20s GSBWIFI portal timeout & Windows atomic replace :** increased default portal HTTP, dial, TLS handshake, response header, and silent-probe reachability timeouts to `20s`, and added brief sharing-violation retries on Windows `MoveFileExW`.
 
 ## 2026-12-12 | v0.1.5 | Automatic login when the network goes silent
 

@@ -1,9 +1,9 @@
 # Quota and logout
 
 > **What It Does:** Shows the portal's remaining quota (`quota`, `status`) and ends the internet session (`logout`) the same way the portal's End Session button does.  
-> **Status:** Experimental (not yet tested against the live portal)  
+> **Status:** Active (verified live on GSBWIFI Linux; 15-30 min long-run cookie-reuse observation pending)  
 > **Private notes:** No  
-> **Last verified:** 2026-12-12, commit `5254e6f` (unit tests with httptest; live quota verified in `run` logs)  
+> **Last verified:** 2026-12-13, commit `627d734` (live `quota --json`, `logout`, `check --test-login --test-logout`, `status --json` persistence)  
 > **Verification command:** `go test -count=1 -run 'Quota|EndSession' ./internal/portal/ ./internal/cli/ ./internal/daemon/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -37,15 +37,15 @@ Uses the keep-alive credentials and `portal.login_url` host. `GSBWIFI_LOGOUT_URL
 
 ## 4. Limits and Gotchas
 
-- `logout` web-session fallback is verified with offline TLS tests; confirm live on GSBWIFI with Mefamex present.
-- Unknown whether the extra web-session login of `quota` affects the running internet session.
+- `logout` web-session fallback and `EndSessionWithCredentials` verified live on GSBWIFI Linux (`2026-12-13`).
+- `quota --json` followed by `check --json` confirmed the extra web-session login does not disrupt the active internet session.
 - Number parsing accepts `1,5`, `1.234,56`, `1,234.56`; `1.234` is ambiguous; NaN, Inf and negatives are rejected.
 
 ---
 
 ## 5. How to Test
 
-Automated: verification command above. Live (together with Mefamex): see "Live test with Mefamex" in `docs/TODO.md`.
+Automated: verification command above. Live (long-run): see "Long-run quota observation (`run` open 15-30 min)" in `docs/TODO.md`.
 
 ---
 
@@ -61,5 +61,5 @@ Automated: verification command above. Live (together with Mefamex): see "Live t
 ## 7. Links
 
 - **Decisions:** `docs/ASKED/portal-quota.md`, `docs/ASKED/end-session-logout.md`
-- **Open tasks:** "Live test with Mefamex"
+- **Open tasks:** "Long-run quota observation (`run` open 15-30 min)"
 - **History:** `docs/TODO.DONE.md` (2026-12-09, 2026-12-11)

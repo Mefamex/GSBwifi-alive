@@ -8,7 +8,7 @@
 | **Website**  | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **License**  | MIT                                                                             |
 | **Created**  | 2026-12-08                                                                      |
-| **Updated**  | 2026-12-12                                                                      |
+| **Updated**  | 2026-12-13                                                                      |
 | **Stack**    | Go 1.25, `gopkg.in/yaml.v3`, `golang.org/x/term`, `CGO_ENABLED=0`             |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Status**   | Active Development                                                              |
@@ -112,7 +112,7 @@ gsbwifi-alive check                   # diagnostics (alias: doctor); --test-logi
 gsbwifi-alive quota                   # portal quota; --json
 gsbwifi-alive update                  # check for newer release (--apply installs with SHA-256)
 gsbwifi-alive status                  # human status; --json for machine output
-gsbwifi-alive paths                   # --json prints contract paths
+gsbwifi-alive paths                   # --json prints contract paths (schema_version, app, version, os, arch, lock_file)
 gsbwifi-alive open logs               # open config, logs, or state dir in file manager
 gsbwifi-alive settings set            # hidden password, asked twice
 gsbwifi-alive settings keys           # list editable config.yaml keys (--json)
@@ -128,7 +128,7 @@ Global `-v`, `--verbose`; per-command `--log-level`, `-c`, `--config`, `--help`.
 
 **Exit codes.** `0` success / connected; `1` configuration, I/O, unknown command, or general error; `2` `login_failed` / `captcha_required`; `3` disconnected or `check` found no session. `once` returns `2` for rejected credentials and CAPTCHA, `3` when not connected. `settings show` does not fail merely because credentials are missing.
 
-**`status --json`.** `state` is `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, or `disconnected`. `last_error` is `""`, `tls_error`, `timeout`, `cross_host_redirect`, `invalid_credentials`, `captcha_required`, `http_error`, or `network_error`. `details.stale`, `details.internet_online`, `details.current_ssid`, `details.target_ssid`, `details.last_login_at`, `details.pid`, `details.os`, `details.arch`, `details.on_target_network`. Stale output keeps schema fields; no fields are removed. Human stale output says to start `gsbwifi-alive run`. Source fields are otherwise documented in [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) and `plugin.yaml`.
+**`status --json`.** `state` is `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, or `disconnected`. `last_error` is `""`, `tls_error`, `timeout`, `cross_host_redirect`, `invalid_credentials`, `captcha_required`, `http_error`, or `network_error`. `details.stale`, `details.internet_online`, `details.current_ssid`, `details.target_ssid`, `details.last_login_at`, `details.pid`, `details.os`, `details.arch`, `details.on_target_network`, `details.untrusted_fields`. Stale output keeps schema fields; no fields are removed. Human stale output says to start `gsbwifi-alive run`. Source fields are otherwise documented in [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) and `plugin.yaml`.
 
 ### While it runs
 

@@ -3,7 +3,7 @@
 > **What It Does:** Keeps a GSBWIFI captive-portal session alive: checks connectivity in a loop and logs in again when the portal asks for it.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-12, commit `5254e6f` (unit tests + live Linux logs; live logout/multi-URL re-test pending)  
+> **Last verified:** 2026-12-13, commit `627d734` (unit tests + live Linux GSBWIFI `logout`, `once`, `run --replace`, multi-URL)  
 > **Verification command:** `go test -count=1 ./internal/daemon/ ./internal/portal/` -> `ok` for both
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -23,11 +23,11 @@
 
 ## 2. How It Works
 
-1. `run` (or double click) acquires `run.lock`, loads config, starts `daemon.Run`.
+1. `run` (or double click, which passes `--replace`) acquires `run.lock` (gracefully replacing a verified running instance when `--replace` is set), loads config, starts `daemon.Run`.
 2. Each cycle: optional SSID filter (Linux uses `nmcli dev wifi list --rescan no` so it avoids triggering a 3-4 s active scan), `Portal.CheckInternet` on `portal.test_urls` (or `portal.test_url`).
 3. 204 (or expected body for `success.txt` / `connecttest.txt`, or empty 200) means connected; any portal redirect or intercepted probe takes precedence over a whitelisted 204 and triggers `Portal.Login` to `portal.login_url`, followed by bounded post-login verification retries (default 3 attempts, 4 s per-attempt timeout, 1 s delay).
-   - **Silent probe:** if every probe times out (no redirect), `Portal.Reachable` sends one credential-free `GET https://<portal host>/` (10 s limit). An answer below 500 without a cross-host redirect means "logged out" and takes the same login path; otherwise the cycle stays `disconnected` / `timeout`. Other probe errors (DNS, refused, cross-host redirect) never take this path. One login per cycle; after 3 consecutive silent-probe logins that do not bring the internet back (`silentLoginLimit`), at most one per 15 minutes (`silentLoginPause`) while connectivity is still polled.
-4. Result goes to `state.json` (`status --json` contract) and the log.
+   - **Silent probe:** if every probe times out (no redirect), `Portal.Reachable` sends one credential-free `GET https://<portal host>/` (20 s limit). An answer below 500 without a cross-host redirect means "logged out" and takes the same login path; otherwise the cycle stays `disconnected` / `timeout`. Other probe errors (DNS, refused, cross-host redirect) never take this path. One login per cycle; after 3 consecutive silent-probe logins that do not bring the internet back (`silentLoginLimit`), at most one per 15 minutes (`silentLoginPause`) while connectivity is still polled.
+4. Result goes to `state.json` (`status --json` contract, including `details.untrusted_fields`) and the log (`SafeSSID` + sanitized `location_host`).
 5. Double-click window only (`cmdRunReask`): after a cycle that ends in `invalid_credentials`, ask for TC and password again, save to `.env`; the daemon re-reads `.env` while login is suspended and retries on the next cycle. If the user gives up, it is not asked again until another outcome.
 6. Next delay: `check_interval` when connected; 10 s while disconnected; doubling up to 5 min on `login_failed`, up to 15 min on `captcha_required`.
 
@@ -68,5 +68,5 @@
 ## 7. Links
 
 - **Decisions:** `docs/ASK.md` V-1, V-3, V-8, D-14
-- **Open tasks:** "Connectivity check uses more than one page", "Confirm the `generate_204` finding live", "Live test with Mefamex"
+- **Open tasks:** "Long-run quota observation (`run` open 15-30 min)" in `docs/TODO.md`
 - **History:** `docs/TODO.DONE.md`

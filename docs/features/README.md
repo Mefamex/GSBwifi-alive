@@ -26,5 +26,5 @@
 | [Settings](./settings.md) | Saves and shows credentials and configuration safely. | Active | No |
 | [Diagnostics](./diagnostics.md) | Safe logs, `logs inspect`, `doctor` alias, and anonymized support bundles. | Active | No |
 | [Logging](./logging.md) | Full structured log schema, phase/error/reason map, and safe sharing guide. | Active | No |
-| [Quota and logout](./quota-logout.md) | Shows portal quota and ends the internet session via End Session. | Experimental | No |
-| [Update check](./update-check.md) | Reports a newer GitHub release without downloading it. | Active | No |
+| [Quota and logout](./quota-logout.md) | Shows portal quota and ends the internet session via End Session. | Active | No |
+| [Update check](./update-check.md) | Checks for newer GitHub releases and supports SHA-256 verified `update --apply`. | Active | No |

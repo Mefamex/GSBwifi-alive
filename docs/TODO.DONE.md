@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-13 03:12 +03:00 - Release v0.1.6 prepared & Windows/security hardening
+- **Changes:** Added SHA-256 verified `update --apply` (with redirect HTTPS enforcement, bounded tar/zip extraction, Windows PID-tagged `.old` rotation), Win11 24H2+ omitted-SSID `ErrLocationPermission`, Windows `MoveFileExW` sharing-violation retries, `SafeSSID` C1/BiDi escaping, UTF-8-safe `urlHost` truncation, `notifyUpdates` shutdown wait, and synced all `.md` docs, `plugin.yaml`, `versioninfo.json`, and `CHANGELOG.md` for `v0.1.6`.
+- **Verification:** `make verify` (`go vet`, `go test ./...`, `go test -race ./...`, `make build`) → exit 0.
+
 ### 2026-12-13 03:00 +03:00 - Portal 20s timeout & live GSBWIFI verification
 - **Changes:** Increased `internal/portal/client.go` (`defaultTimeout`, dial, TLS handshake, response header) and `internal/portal/reachable.go` (`reachableTimeout`) to `20s`.
 - **Verification:**

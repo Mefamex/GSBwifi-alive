@@ -8,7 +8,7 @@
 | **Web**      | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **Lisans**   | MIT                                                                             |
 | **Oluşturma** | 2026-12-08                                                                     |
-| **Güncelleme** | 2026-12-12                                                                    |
+| **Güncelleme** | 2026-12-13                                                                    |
 | **Teknoloji** | Go 1.25, `gopkg.in/yaml.v3`, `golang.org/x/term`, `CGO_ENABLED=0`            |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Durum**    | Aktif Geliştirme                                                                |
@@ -100,7 +100,7 @@ portal:
   success_text: "giriş başarılı"
 ```
 
-Etkileşimli `settings set` veya `--password-stdin` tercih edin. `--password`, komut geçmişine ve `ps` çıktısına düşer; yardımda son sıradadır. `--password 'sifre'` yerine `--password-stdin` ya da etkileşimli giriş kullanın. Örnek: `--tc <11-haneli-tc> --password-stdin`. Bayraklar `gsbwifi-alive settings set --help`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`. `config.ini`, `--speed`, `--full-cycle` desteklenmez.
+Etkileşimli `settings set` veya `--password-stdin` tercih edin. `--password`, komut geçmişine ve `ps` çıktısına düşer; yardımda son sıradadır. `--password 'sifre'` yerine `--password-stdin` ya da etkileşimli giriş kullanın. Örnek: `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin`. Bayraklar `gsbwifi-alive settings set --help`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`. `config.ini`, `--speed`, `--full-cycle` desteklenmez.
 
 ## 6. Kullanım ve Komutlar
 
@@ -112,7 +112,7 @@ gsbwifi-alive check                   # teşhis (takma ad: doctor); --test-login
 gsbwifi-alive quota                   # kota; --json
 gsbwifi-alive update                  # yeni sürüm kontrolü (--apply SHA-256 ile kurar)
 gsbwifi-alive status                  # insan çıktısı; --json
-gsbwifi-alive paths                   # --json
+gsbwifi-alive paths                   # --json (schema_version, app, version, os, arch, lock_file)
 gsbwifi-alive open logs               # config, logs veya state dizinini dosya yöneticisinde aç
 gsbwifi-alive settings set            # gizli şifre, iki kez
 gsbwifi-alive settings keys           # düzenlenebilir config.yaml anahtarları (--json)
@@ -128,7 +128,7 @@ Global `-v`, `--verbose`; komut `--log-level`, `-c`, `--config`, `--help`. `logi
 
 **Çıkış kodları.** `0`; `1`; `2` `login_failed`, `captcha_required`; `3`. `once` kimlik reddi ve CAPTCHA `2`, bağlı değil `3`. `settings show` eksik kimlikte başarısız değildir.
 
-**`status --json`.** `state`: `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. `last_error`: `""`, `tls_error`, `timeout`, `cross_host_redirect`, `invalid_credentials`, `captcha_required`, `http_error`, `network_error`. `details.stale`, `internet_online`, `current_ssid`, `target_ssid`, `last_login_at`, `pid`, `os`, `arch`, `on_target_network`. Bayat çıktıda alanlar kalır; silme/yeniden adlandırma yok. Bayat insan çıktısı `gsbwifi-alive run`. Ayrıntı [`docs/STRUCTURE.md`](./docs/STRUCTURE.md), `plugin.yaml`.
+**`status --json`.** `state`: `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. `last_error`: `""`, `tls_error`, `timeout`, `cross_host_redirect`, `invalid_credentials`, `captcha_required`, `http_error`, `network_error`. `details.stale`, `internet_online`, `current_ssid`, `target_ssid`, `last_login_at`, `pid`, `os`, `arch`, `on_target_network`, `untrusted_fields`. Bayat çıktıda alanlar kalır; silme/yeniden adlandırma yok. Bayat insan çıktısı `gsbwifi-alive run`. Ayrıntı [`docs/STRUCTURE.md`](./docs/STRUCTURE.md), `plugin.yaml`.
 
 ### Çalışırken
 
