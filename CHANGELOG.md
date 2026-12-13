@@ -17,6 +17,7 @@
 
 - **Cooperative `run --replace` (#19) :** `gsbwifi-alive run --replace` gracefully stops a verified running instance via `.meta` / `.stop` handoff (no hard kill; fails closed on timeout or unverified locks) and takes over the session; interactive launcher launches now pass `--replace` so reopening a window replaces the active session cleanly.
 - **OS Wi-Fi detection & JSON contract metadata :** `netinfo` now forces `LC_ALL=C`/`LANG=C`, adds a Linux `iw` link fallback, and dynamically detects macOS Wi-Fi interfaces; `paths --json` adds `schema_version`, `app`, `version`, `os`, `arch`, and `lock_file`; `status --json` adds `details.untrusted_fields`.
+- **Verified self-update (`update --apply`) :** `gsbwifi-alive update --apply` downloads the matching release archive over HTTPS, verifies its SHA-256 digest against `checksums.txt` from the same release, and atomically replaces the executable (`update` without `--apply` remains notify-only).
 
 ### Fixed
 

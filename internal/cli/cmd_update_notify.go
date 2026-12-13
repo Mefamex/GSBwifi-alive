@@ -32,7 +32,7 @@ func notifyUpdates(ctx context.Context, env *runtimeEnv, stdout io.Writer, isHea
 		res := update.Check(ctx, update.Options{Current: version, CacheDir: env.cfg.Paths.StateDir})
 		if res.UpdateAvailable {
 			env.log.Info("update available", "phase", "update_check", "latest", res.Latest, "url", res.URL)
-			fmt.Fprintf(stdout, "Yeni sürüm var: %s (kurulu: %s) - %s\n", res.Latest, version, res.URL)
+			fmt.Fprintf(stdout, "Yeni sürüm var: %s (kurulu: %s) - %s (kurmak için: gsbwifi-alive update --apply)\n", res.Latest, version, res.URL)
 			return
 		}
 		timer.Reset(6 * time.Hour)

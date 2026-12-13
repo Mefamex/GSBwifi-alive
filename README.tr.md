@@ -110,7 +110,7 @@ gsbwifi-alive run                     # ön plan (--replace mevcut oturumun yeri
 gsbwifi-alive once                    # tek kontrol; --json
 gsbwifi-alive check                   # teşhis (takma ad: doctor); --test-login; --test-logout; --json
 gsbwifi-alive quota                   # kota; --json
-gsbwifi-alive update                  # yeni sürüm var mı? yalnız bildirir; --json
+gsbwifi-alive update                  # yeni sürüm kontrolü (--apply SHA-256 ile kurar)
 gsbwifi-alive status                  # insan çıktısı; --json
 gsbwifi-alive paths                   # --json
 gsbwifi-alive open logs               # config, logs veya state dizinini dosya yöneticisinde aç

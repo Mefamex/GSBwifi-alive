@@ -110,7 +110,7 @@ gsbwifi-alive run                     # foreground keep-alive (--replace stops e
 gsbwifi-alive once                    # one check; --json for contract output
 gsbwifi-alive check                   # diagnostics (alias: doctor); --test-login, --test-logout, --json
 gsbwifi-alive quota                   # portal quota; --json
-gsbwifi-alive update                  # newer release? notify only; --json
+gsbwifi-alive update                  # check for newer release (--apply installs with SHA-256)
 gsbwifi-alive status                  # human status; --json for machine output
 gsbwifi-alive paths                   # --json prints contract paths
 gsbwifi-alive open logs               # open config, logs, or state dir in file manager

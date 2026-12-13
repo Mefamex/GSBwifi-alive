@@ -72,13 +72,15 @@ var commandHelps = map[string]commandHelp{
 		},
 	},
 	"update": {
-		Summary: "Yeni sürüm var mı kontrol et (yalnızca bildirir)",
+		Summary: "Yeni sürüm kontrolü yap (--apply ile SHA-256 doğrulamalı kur)",
 		Flags: []flagHelp{
 			{Name: "config", Value: "dosya", Description: "config.yaml yolu (veya GSBWIFI_CONFIG)"},
+			{Name: "apply", Description: "Yeni sürümü SHA-256 doğrulayarak indir ve kur"},
 			{Name: "json", Description: "Sonucu JSON olarak yazdır"},
 		},
 		Examples: []string{
 			"gsbwifi-alive update",
+			"gsbwifi-alive update --apply",
 			"gsbwifi-alive update --json",
 		},
 	},
