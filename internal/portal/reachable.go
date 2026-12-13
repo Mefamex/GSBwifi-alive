@@ -12,7 +12,7 @@ import (
 
 // reachableTimeout bounds the reachability check. The portal usually answers in
 // well under a second, but 5.1 s was measured live right after a logout.
-const reachableTimeout = 10 * time.Second
+const reachableTimeout = 20 * time.Second
 
 // Reachable reports whether the configured portal host itself answers over
 // verified HTTPS. It requests the site root, never the login endpoint, and

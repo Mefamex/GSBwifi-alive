@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	defaultTimeout   = 15 * time.Second
+	defaultTimeout   = 20 * time.Second
 	defaultUserAgent = "gsbwifi-alive (+https://github.com/Mefamex/GSBwifi-alive)"
 )
 
@@ -23,14 +23,17 @@ const (
 //   - environment proxies are ignored so that requests cannot be rerouted;
 //   - every request has a timeout.
 func newHTTPClient(timeout time.Duration) *http.Client {
-	dialer := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}
+	if timeout <= 0 {
+		timeout = defaultTimeout
+	}
+	dialer := &net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second}
 	transport := &http.Transport{
 		Proxy:                 nil,
 		DialContext:           dialer.DialContext,
 		ForceAttemptHTTP2:     true,
 		TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12},
-		TLSHandshakeTimeout:   10 * time.Second,
-		ResponseHeaderTimeout: 10 * time.Second,
+		TLSHandshakeTimeout:   timeout,
+		ResponseHeaderTimeout: timeout,
 		MaxIdleConns:          8,
 		IdleConnTimeout:       60 * time.Second,
 	}

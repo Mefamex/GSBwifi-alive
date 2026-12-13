@@ -22,7 +22,8 @@
 
 - **Log export & `run` stdout race (#17) :** eliminated a concurrent `stdout` data race in `run`, kept the active log file first in budget when exporting large log histories, fixed UTF-8 preview truncation, and added Windows `USERNAME` redaction.
 - **Multi-adapter SSID, password placeholders, and `GSBWIFI_CONFIG` (#18) :** skipped disconnected/virtual adapters ahead of the active Wi-Fi interface in `netsh` parsing, stopped rejecting real passwords containing `<` or `xxx`, respected `GSBWIFI_CONFIG` in `update`/`version`, and omitted empty top-level portal fields in `settings set`.
-- **Log safety, custom probe detection, and update gating :** added `SafeSSID` quoting/escaping, stripped ANSI sequences and `/home`/`/Users`/`C:\Users` path usernames on `logs export`, sanitized `location_host` control characters and length, scanned unknown `200 OK` probe bodies for captive portal markers, and gated background `run` update checks on healthy connectivity.
+- **Sanitized logged redirect hostnames, custom probes, and update gating :** added `SafeSSID` quoting/escaping, stripped ANSI sequences and `/home`/`/Users`/`C:\Users` path usernames on `logs export`, sanitized `location_host` control characters and length, scanned unknown `200 OK` probe bodies for captive portal markers, and gated background `run` update checks on healthy connectivity.
+- **20s GSBWIFI portal timeout :** increased default portal HTTP, dial, TLS handshake, response header, and silent-probe reachability timeouts from `10s`/`15s` to `20s`.
 
 ## 2026-12-12 | v0.1.5 | Automatic login when the network goes silent
 

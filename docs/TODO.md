@@ -36,9 +36,7 @@
 
 ## 2. Active Sprint
 
-- [ ] **Live test with Mefamex (together, not alone):** `check`/`doctor` baseline, `check --test-login`, `quota`, `quota --json`, `status`, `logout` (End Session with web-session fallback from #16), real internet + portal root check after logout, `check --test-login --test-logout`, verify post-login retry + fast `nmcli --rescan no` SSID timing, random 15-30 minute quota refresh while `run` is open (also check whether the web-session cookie can be reused instead of a new login each time), last-known quota restored after restart.
-  - Also check whether the extra web-session login done by `quota` affects the running internet session.
-- [ ] **Confirm multi-URL connectivity (`portal.test_urls` from #12) live:** test `generate_204` alongside `success.txt` / `connecttest.txt` while logged in and logged out to confirm a whitelisted 204 no longer masks a logged-out portal.
+- [ ] **Long-run quota observation (`run` open 15-30 min):** verify random 15-30 minute quota refresh while `run` stays open and check whether the web-session cookie can be reused instead of a new login each time.
 
 ---
 

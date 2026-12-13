@@ -12,6 +12,12 @@
 
 ---
 
+### 2026-12-13 03:00 +03:00 - Portal 20s timeout & live GSBWIFI verification
+- **Changes:** Increased `internal/portal/client.go` (`defaultTimeout`, dial, TLS handshake, response header) and `internal/portal/reachable.go` (`reachableTimeout`) to `20s`.
+- **Verification:**
+  - `make verify` (`go vet`, `go test ./...`, `go test -race ./...`, `make build`) → exit 0.
+  - Live on GSBWIFI (Linux): `nmcli --rescan no` 11 ms; `quota --json` + `check --json` confirmed web-session login does not disrupt active internet; multi-URL (`generate_204`, `success.txt`, `connecttest.txt`) verified logged in (`connected`) and logged out (`portal_login_needed`); `logout` → 302 probe / 200 portal root → `once --json` restored (`connected`, `quota_stale: false`); `check --test-login --test-logout` ok → `once --json` restored; `status --json` retained last-known quota after exit.
+
 ### 2026-12-13 02:35 +03:00 - wifiSentinel parity & hardening sprint
 - **Changes:**
   - `netinfo`: forced `LC_ALL=C`/`LANG=C`, added Linux `iw dev <iface> link` fallback, dynamic macOS `networksetup -listallhardwareports` detection, and `PATH`-injected fake-tool tests.
