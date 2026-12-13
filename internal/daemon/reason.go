@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/portal"
 )
@@ -93,7 +94,11 @@ func urlHost(raw string) string {
 		return -1
 	}, parsed.Hostname())
 	if len(cleaned) > maxLoggedHostLen {
-		return cleaned[:maxLoggedHostLen]
+		end := maxLoggedHostLen
+		for end > 0 && !utf8.RuneStart(cleaned[end]) {
+			end--
+		}
+		return cleaned[:end]
 	}
 	return cleaned
 }

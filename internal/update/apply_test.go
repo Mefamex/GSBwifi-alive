@@ -148,3 +148,27 @@ func TestApplyRejectsBadChecksumAndNonHTTPS(t *testing.T) {
 		t.Fatalf("target modified on failed checksum: %q", got)
 	}
 }
+
+func TestParseChecksumRejectsNonHex(t *testing.T) {
+	bad := strings.Repeat("z", 64) + "  gsbwifi-alive_0.2.0_linux_amd64.tar.gz\n"
+	if _, err := parseChecksum(bad, "gsbwifi-alive_0.2.0_linux_amd64.tar.gz"); err == nil {
+		t.Fatal("expected error for non-hex sha256")
+	}
+}
+
+func TestSafeHTTPClientBlocksRedirectDowngrade(t *testing.T) {
+	httpTarget := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("downgraded"))
+	}))
+	defer httpTarget.Close()
+
+	httpsSrv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, httpTarget.URL+"/asset", http.StatusFound)
+	}))
+	defer httpsSrv.Close()
+
+	client := safeHTTPClient(httpsSrv.Client(), false)
+	if _, err := client.Get(httpsSrv.URL + "/start"); err == nil {
+		t.Fatal("expected HTTPS->HTTP redirect downgrade to be rejected")
+	}
+}

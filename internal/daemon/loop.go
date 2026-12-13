@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/Mefamex/GSBwifi-alive/internal/logx"
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 )
 
@@ -18,7 +19,7 @@ func (d *Daemon) Run(ctx context.Context) error {
 		"interval_seconds", int(d.cfg.CheckInterval/time.Second),
 		"check_interval_ms", d.cfg.CheckInterval.Milliseconds(),
 		"target_ssid_filter", d.cfg.TargetSSID != "",
-		"target_ssid", d.cfg.TargetSSID,
+		"target_ssid", logx.SafeSSID(d.cfg.TargetSSID),
 		"state_dir", d.cfg.Paths.StateDir,
 		"log_dir", d.cfg.Paths.LogDir,
 		"check_stage", "startup",

@@ -6,19 +6,19 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
-	"net/url"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
 )
 
 const (
-	applyTimeout    = 60 * time.Second
-	maxArchiveBytes = 64 * 1024 * 1024
-	maxChecksumFile = 256 * 1024
+	applyTimeout         = 60 * time.Second
+	maxArchiveBytes      = 64 * 1024 * 1024
+	maxDecompressedBytes = 128 * 1024 * 1024
+	maxChecksumFile      = 256 * 1024
 )
 
 // ApplyOptions configures a verified self-update.
@@ -60,6 +60,9 @@ func Apply(ctx context.Context, opts ApplyOptions) ApplyResult {
 	if ctx == nil {
 		ctx = context.Background()
 	}
+	if opts.Current == "" || opts.Current == "dev" {
+		return ApplyResult{Current: opts.Current, Error: "dev derlemesi sürüm karşılaştırması yapamaz"}
+	}
 	goos := opts.GOOS
 	if goos == "" {
 		goos = runtime.GOOS
@@ -68,10 +71,7 @@ func Apply(ctx context.Context, opts ApplyOptions) ApplyResult {
 	if goarch == "" {
 		goarch = runtime.GOARCH
 	}
-	client := opts.Client
-	if client == nil {
-		client = &http.Client{Timeout: applyTimeout}
-	}
+	client := safeHTTPClient(opts.Client, opts.AllowInsecureForTest)
 
 	rel, err := fetchReleaseWithAssets(ctx, client, opts)
 	if err != nil {
@@ -139,7 +139,12 @@ func Apply(ctx context.Context, opts ApplyOptions) ApplyResult {
 		}
 		targetPath = exe
 	}
-	if err := replaceExecutable(targetPath, binBytes); err != nil {
+	resolvedPath, err := filepath.EvalSymlinks(targetPath)
+	if err != nil {
+		res.Error = fmt.Sprintf("resolve executable symlink: %v", err)
+		return res
+	}
+	if err := replaceExecutable(resolvedPath, binBytes); err != nil {
 		res.Error = err.Error()
 		return res
 	}
@@ -147,7 +152,7 @@ func Apply(ctx context.Context, opts ApplyOptions) ApplyResult {
 	res.Updated = true
 	res.Asset = assetName
 	res.SHA256 = actualHash
-	res.Path = targetPath
+	res.Path = resolvedPath
 	return res
 }
 
@@ -195,42 +200,4 @@ func findReleaseAssets(assets []releaseAsset, assetName string) (assetURL, check
 		return "", "", fmt.Errorf("release has no asset %s", assetName)
 	}
 	return assetURL, checksumURL, nil
-}
-
-func checkDownloadURL(raw string, allowInsecure bool) error {
-	u, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil || u.Host == "" {
-		return fmt.Errorf("invalid download URL")
-	}
-	if u.Scheme == "https" {
-		return nil
-	}
-	if allowInsecure && u.Scheme == "http" {
-		return nil
-	}
-	return fmt.Errorf("refusing non-HTTPS URL scheme %q", u.Scheme)
-}
-
-func downloadBytes(ctx context.Context, client *http.Client, rawURL, current string, limit int64) ([]byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("User-Agent", "gsbwifi-alive/"+current)
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("status %d", resp.StatusCode)
-	}
-	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
-	if err != nil {
-		return nil, err
-	}
-	if int64(len(data)) > limit {
-		return nil, fmt.Errorf("download exceeds %d bytes", limit)
-	}
-	return data, nil
 }

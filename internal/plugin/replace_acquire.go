@@ -33,7 +33,10 @@ func AcquireLockWithReplace(ctx context.Context, stateDir string, timeout time.D
 
 	if lock, err := AcquireLock(stateDir); err == nil {
 		meta := NewInstanceMeta()
-		_ = WriteMeta(stateDir, meta)
+		if werr := WriteMeta(stateDir, meta); werr != nil {
+			_ = lock.Release()
+			return nil, InstanceMeta{}, fmt.Errorf("oturum metadata yazılamadı: %w", werr)
+		}
 		return lock, meta, nil
 	} else {
 		var busy *AlreadyRunningError
@@ -46,7 +49,10 @@ func AcquireLockWithReplace(ctx context.Context, stateDir string, timeout time.D
 	if err != nil || targetMeta.InstanceID == "" {
 		if lock, acqErr := AcquireLock(stateDir); acqErr == nil {
 			meta := NewInstanceMeta()
-			_ = WriteMeta(stateDir, meta)
+			if werr := WriteMeta(stateDir, meta); werr != nil {
+				_ = lock.Release()
+				return nil, InstanceMeta{}, fmt.Errorf("oturum metadata yazılamadı: %w", werr)
+			}
 			return lock, meta, nil
 		}
 		return nil, InstanceMeta{}, ErrUnverifiedInstance
@@ -73,7 +79,10 @@ func AcquireLockWithReplace(ctx context.Context, stateDir string, timeout time.D
 		return nil, InstanceMeta{}, err
 	}
 	meta := NewInstanceMeta()
-	_ = WriteMeta(stateDir, meta)
+	if werr := WriteMeta(stateDir, meta); werr != nil {
+		_ = lock.Release()
+		return nil, InstanceMeta{}, fmt.Errorf("oturum metadata yazılamadı: %w", werr)
+	}
 	return lock, meta, nil
 }
 

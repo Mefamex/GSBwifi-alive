@@ -42,6 +42,16 @@ func TestParseNetshSSID(t *testing.T) {
 			out:  "    Name : Virtual\r\n    SSID : \r\n\r\n    Name : Wi-Fi\r\n    SSID : GSBWIFI\r\n",
 			want: "GSBWIFI",
 		},
+		{
+			name:    "win11 24H2 omitted SSID while connected means location permission",
+			out:     "    Name : Wi-Fi\r\n    State : connected\r\n",
+			wantErr: ErrLocationPermission,
+		},
+		{
+			name:    "turkish win11 omitted SSID while connected means location permission",
+			out:     "    Ad : Wi-Fi\r\n    Durum : bağlandı\r\n",
+			wantErr: ErrLocationPermission,
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

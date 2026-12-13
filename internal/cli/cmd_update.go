@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 
+	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 	"github.com/Mefamex/GSBwifi-alive/internal/update"
 )
 
@@ -22,7 +23,7 @@ func cmdUpdate(args []string, stdout, stderr io.Writer) int {
 	}
 
 	if *apply {
-		return runUpdateApply(*asJSON, stdout, stderr)
+		return runUpdateApply(*configPath, *asJSON, stdout, stderr)
 	}
 
 	cacheDir := ""
@@ -63,7 +64,7 @@ func cmdUpdate(args []string, stdout, stderr io.Writer) int {
 	return exitOK
 }
 
-func runUpdateApply(asJSON bool, stdout, stderr io.Writer) int {
+func runUpdateApply(configPath string, asJSON bool, stdout, stderr io.Writer) int {
 	res := update.Apply(context.Background(), update.ApplyOptions{
 		Current: version,
 		URL:     os.Getenv("GSBWIFI_UPDATE_URL"),
@@ -89,5 +90,10 @@ func runUpdateApply(asJSON bool, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintf(stdout, "Güncellendi: %s -> %s (SHA-256 doğrulandı)\n", res.Current, res.Latest)
 	fmt.Fprintf(stdout, "Dosya: %s\n", res.Path)
+	if paths, err := resolvePaths(configPath); err == nil {
+		if _, held := plugin.LockHeld(paths.StateDir); held {
+			fmt.Fprintln(stdout, "Çalışan oturumu yeni sürümle yenilemek için: gsbwifi-alive run --replace")
+		}
+	}
 	return exitOK
 }

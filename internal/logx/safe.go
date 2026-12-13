@@ -36,7 +36,7 @@ func SafeSSID(raw string) string {
 		if used+width > maxSafeSSIDBytes {
 			break
 		}
-		if r < 0x20 || r == 0x7f {
+		if isUnsafeSSIDRune(r) {
 			fmt.Fprintf(&b, `\x%02x`, r)
 		} else if r == '"' || r == '\\' {
 			b.WriteByte('\\')
@@ -49,6 +49,13 @@ func SafeSSID(raw string) string {
 	}
 	b.WriteByte('"')
 	return b.String()
+}
+
+func isUnsafeSSIDRune(r rune) bool {
+	if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) {
+		return true
+	}
+	return (r >= 0x2028 && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069)
 }
 
 // StripANSI removes ANSI escape sequences from log lines before export.

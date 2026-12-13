@@ -85,9 +85,19 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 		cancelDaemon()
 		<-watchDone
 	}()
+	notifyDone := make(chan struct{})
 	if env.cfg.UpdateCheck {
-		go notifyUpdates(ctx, env, safeOut, healthy.Load)
+		go func() {
+			defer close(notifyDone)
+			notifyUpdates(ctx, env, safeOut, healthy.Load)
+		}()
+	} else {
+		close(notifyDone)
 	}
+	defer func() {
+		cancelDaemon()
+		<-notifyDone
+	}()
 	if err := runner.Run(ctx); err != nil {
 		env.log.Error("daemon stopped with error",
 			"phase", "run_error",

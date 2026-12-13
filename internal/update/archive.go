@@ -5,12 +5,14 @@ import (
 	"archive/zip"
 	"bytes"
 	"compress/gzip"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"os"
 	"path"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 )
 
@@ -24,6 +26,9 @@ func parseChecksum(content, assetName string) (string, error) {
 		if name == assetName {
 			if len(fields[0]) != 64 {
 				return "", fmt.Errorf("invalid sha256 length for %s", assetName)
+			}
+			if _, err := hex.DecodeString(fields[0]); err != nil {
+				return "", fmt.Errorf("invalid sha256 hex for %s", assetName)
 			}
 			return strings.ToLower(fields[0]), nil
 		}
@@ -44,7 +49,7 @@ func extractBinaryFromTarGz(archive []byte, binName string) ([]byte, error) {
 		return nil, fmt.Errorf("open gzip: %w", err)
 	}
 	defer func() { _ = gz.Close() }()
-	tr := tar.NewReader(gz)
+	tr := tar.NewReader(io.LimitReader(gz, maxDecompressedBytes))
 	for {
 		hdr, err := tr.Next()
 		if err == io.EOF {
@@ -77,7 +82,8 @@ func extractBinaryFromZip(archive []byte, binName string) ([]byte, error) {
 		return nil, fmt.Errorf("open zip: %w", err)
 	}
 	for _, f := range zr.File {
-		if f.FileInfo().IsDir() || path.Base(f.Name) != binName {
+		normalized := strings.ReplaceAll(f.Name, `\`, "/")
+		if !f.Mode().IsRegular() || path.Base(normalized) != binName {
 			continue
 		}
 		rc, err := f.Open()
@@ -98,10 +104,6 @@ func extractBinaryFromZip(archive []byte, binName string) ([]byte, error) {
 }
 
 func replaceExecutable(targetPath string, binBytes []byte) error {
-	resolved, err := filepath.EvalSymlinks(targetPath)
-	if err == nil {
-		targetPath = resolved
-	}
 	dir := filepath.Dir(targetPath)
 	tmp, err := os.CreateTemp(dir, ".gsbwifi-alive-update-*")
 	if err != nil {
@@ -127,8 +129,8 @@ func replaceExecutable(targetPath string, binBytes []byte) error {
 	}
 
 	if runtime.GOOS == "windows" {
-		oldPath := targetPath + ".old"
-		_ = os.Remove(oldPath)
+		sweepOldBackups(targetPath)
+		oldPath := targetPath + ".old." + strconv.Itoa(os.Getpid())
 		if err := os.Rename(targetPath, oldPath); err != nil && !os.IsNotExist(err) {
 			return fmt.Errorf("backup current binary: %w", err)
 		}
@@ -146,4 +148,14 @@ func replaceExecutable(targetPath string, binBytes []byte) error {
 	}
 	cleanup = false
 	return nil
+}
+
+func sweepOldBackups(targetPath string) {
+	matches, err := filepath.Glob(targetPath + ".old*")
+	if err != nil {
+		return
+	}
+	for _, m := range matches {
+		_ = os.Remove(m)
+	}
 }

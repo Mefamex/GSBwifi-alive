@@ -145,7 +145,7 @@ func expectedBodyToken(u *url.URL) string {
 
 func hasPortalMarker(body string) bool {
 	lower := strings.ToLower(body)
-	for _, marker := range []string{"captive", "giriş yap", "oturum aç", "wifi.gsb.gov.tr", "j_spring_security_check"} {
+	for _, marker := range []string{"wifi.gsb.gov.tr", "j_spring_security_check", "gsbwifi", "captive portal"} {
 		if strings.Contains(lower, marker) {
 			return true
 		}

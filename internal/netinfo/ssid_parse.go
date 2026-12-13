@@ -6,8 +6,13 @@ import "strings"
 // interfaces` output. Windows OEM code pages are not transcoded; see README
 // platform notes.
 func parseNetshSSID(out string) (string, error) {
+	connectedWithoutSSID := false
 	for _, line := range strings.Split(out, "\n") {
 		line = strings.TrimSpace(strings.TrimSuffix(line, "\r"))
+		if isNetshConnectedStateLine(line) {
+			connectedWithoutSSID = true
+			continue
+		}
 		if !strings.HasPrefix(line, "SSID") || strings.HasPrefix(line, "BSSID") {
 			continue
 		}
@@ -25,7 +30,23 @@ func parseNetshSSID(out string) (string, error) {
 		}
 		return ssid, nil
 	}
+	if connectedWithoutSSID {
+		return "", ErrLocationPermission
+	}
 	return "", ErrNotConnected
+}
+
+func isNetshConnectedStateLine(line string) bool {
+	key, val, ok := strings.Cut(line, ":")
+	if !ok {
+		return false
+	}
+	k := strings.ToLower(strings.TrimSpace(key))
+	if k != "state" && k != "durum" {
+		return false
+	}
+	v := strings.ToLower(strings.TrimSpace(val))
+	return v == "connected" || v == "bağlandı" || v == "baglandi"
 }
 
 // parseNetworksetup extracts the SSID from `networksetup
