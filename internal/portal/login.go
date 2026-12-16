@@ -12,7 +12,19 @@ import (
 // Login sends the credentials to login_url. It succeeds on a same-host
 // redirect or when the 200 response contains success_text. CAPTCHA challenges
 // are reported as captcha_required and never solved.
+//
+// After an accepted login idle connections are dropped: GSBWIFI stops answering
+// on TCP connections opened before the login, so reusing the one that carried
+// the portal redirect stalled the first verification probe until its timeout.
 func (p *Portal) Login(ctx context.Context, tcKimlik, sifre string) error {
+	err := p.postLogin(ctx, tcKimlik, sifre)
+	if err == nil {
+		p.client.CloseIdleConnections()
+	}
+	return err
+}
+
+func (p *Portal) postLogin(ctx context.Context, tcKimlik, sifre string) error {
 	if p.login.Scheme != "https" {
 		return &Error{Code: CodeHTTPError, Err: errors.New("login url must use https")}
 	}
