@@ -12,6 +12,11 @@
 
 ---
 
+### 2026-12-16 23:58 +03:00 - Four bugs found in the v0.1.6 live logs
+- **Root causes:** (1) the first probe after a login reused the pre-login TCP connection, which GSBWIFI leaves unanswered; (2) `SIGHUP` was not handled; (3) `internal/cli/runtime_portal.go` still set 15 s; (4) quota refresh did not check whether the portal exists on the current network.
+- **Changes:** `portal.Login` closes idle connections, `cli.shutdownSignals`, portal package default timeout, `Reachable` before each quota refresh. One test per bug, all failing before the change.
+- **Verification:** `make verify` → exit 0; built binary stopped with `SIGHUP` → exit 0, `running: false`. The faster login is not yet measured on the live portal.
+
 ### 2026-12-13 03:12 +03:00 - Release v0.1.6 prepared & Windows/security hardening
 - **Changes:** Added SHA-256 verified `update --apply` (with redirect HTTPS enforcement, bounded tar/zip extraction, Windows PID-tagged `.old` rotation), Win11 24H2+ omitted-SSID `ErrLocationPermission`, Windows `MoveFileExW` sharing-violation retries, `SafeSSID` C1/BiDi escaping, UTF-8-safe `urlHost` truncation, `notifyUpdates` shutdown wait, and synced all `.md` docs, `plugin.yaml`, `versioninfo.json`, and `CHANGELOG.md` for `v0.1.6`.
 - **Verification:** `make verify` (`go vet`, `go test ./...`, `go test -race ./...`, `make build`) → exit 0.
