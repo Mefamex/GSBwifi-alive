@@ -69,6 +69,18 @@ func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
 		return
 	}
 
+	// The portal exists only on the GSBWIFI network. Elsewhere (for example on a
+	// phone hotspot) the internet works but a quota login can only fail.
+	if checker, ok := d.portal.(ReachabilityChecker); ok {
+		if err := checker.Reachable(ctx); err != nil {
+			c.info("quota refresh skipped: portal is not reachable", "quota",
+				"reason", "portal_unreachable",
+				"error_code", string(portal.CodeOf(err)),
+			)
+			return
+		}
+	}
+
 	report, err := provider.Quota(ctx, d.cfg.Credentials.TCKimlik.Reveal(), d.cfg.Credentials.Sifre.Reveal())
 	if err != nil {
 		d.quotaError = string(portal.CodeOf(err))
