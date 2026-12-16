@@ -2,6 +2,7 @@ package daemon
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
@@ -13,6 +14,7 @@ func (d *Daemon) probe(ctx context.Context, c *cycle) (portal.CheckResult, error
 	started := time.Now()
 	result, err := d.portal.CheckInternet(ctx)
 	duration := durationMS(started)
+	c.probeMS = duration
 	checkStatus := string(portal.StatusDisconnected)
 	if err == nil {
 		checkStatus = string(result.Status)
@@ -37,7 +39,12 @@ func (d *Daemon) probe(ctx context.Context, c *cycle) (portal.CheckResult, error
 		c.warn("connectivity check failed", "portal_check", attrs...)
 		return result, err
 	}
-	c.info("connectivity check completed", "portal_check", attrs...)
+	// A healthy result is already in the one-line cycle summary.
+	level := slog.LevelInfo
+	if result.Status == portal.StatusConnected {
+		level = slog.LevelDebug
+	}
+	c.log.Log(ctx, level, "connectivity check completed", c.attrs("portal_check", attrs...)...)
 	return result, nil
 }
 

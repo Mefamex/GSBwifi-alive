@@ -18,6 +18,7 @@ type cycle struct {
 	status  plugin.Status
 	log     *slog.Logger
 	loginMS int64
+	probeMS int64
 }
 
 func (d *Daemon) newCycle() *cycle {
@@ -76,6 +77,7 @@ func (d *Daemon) logCycle(c *cycle) {
 		"internet_online", status.Details.InternetOnline,
 		"on_target_network", status.Details.OnTargetNetwork,
 		"duration_ms", durationMS(c.started),
+		"probe_ms", c.probeMS,
 	}
 	if status.Details.CurrentSSID != "" {
 		attrs = append(attrs, "current_ssid", status.Details.CurrentSSID)

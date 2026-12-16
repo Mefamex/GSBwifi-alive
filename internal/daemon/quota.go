@@ -6,6 +6,7 @@ import (
 	"math/rand/v2"
 	"time"
 
+	"github.com/Mefamex/GSBwifi-alive/internal/logx"
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 	"github.com/Mefamex/GSBwifi-alive/internal/portal"
 )
@@ -81,12 +82,16 @@ func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
 		}
 	}
 
+	started := time.Now()
 	report, err := provider.Quota(ctx, d.cfg.Credentials.TCKimlik.Reveal(), d.cfg.Credentials.Sifre.Reveal())
 	if err != nil {
 		d.quotaError = string(portal.CodeOf(err))
 		c.warn("quota refresh failed", "quota",
 			"error_code", d.quotaError,
-			"reason", d.quotaError,
+			"reason", safeReason(err),
+			"http_status", portal.HTTPStatusOf(err),
+			"duration_ms", durationMS(started),
+			"current_ssid", logx.SafeSSID(c.status.Details.CurrentSSID),
 		)
 		return
 	}
@@ -102,7 +107,11 @@ func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
 	d.quotaPackages = append([]plugin.QuotaPackage(nil), report.Packages...)
 	d.lastQuotaCheckAt = c.now
 	d.quotaError = ""
-	c.info("quota refresh completed", "quota", "package_count", len(d.quotaPackages))
+	c.info("quota refresh completed", "quota",
+		"package_count", len(d.quotaPackages),
+		"remaining_mb", quotaLogValue(d.quotaPackages),
+		"duration_ms", durationMS(started),
+	)
 }
 
 func validQuotaReport(report plugin.QuotaReport) bool {

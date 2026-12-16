@@ -18,12 +18,14 @@ func (d *Daemon) Cycle(ctx context.Context) plugin.Status {
 		d.credentialKey = d.currentCredentialKey()
 	}
 
-	c.info("cycle started", "cycle_started",
+	c.debug("cycle started", "cycle_started",
 		"target_ssid_filter", d.cfg.TargetSSID != "",
 		"check_interval_seconds", int(d.cfg.CheckInterval/time.Second),
 	)
 
-	if !d.checkTarget(ctx, c) {
+	onTarget := d.checkTarget(ctx, c)
+	d.noteNetwork(c)
+	if !onTarget {
 		return c.finish(d)
 	}
 

@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-17 00:10 +03:00 - Quieter and more useful log
+- **Changes:** Healthy checks write one INFO line instead of four; quota values, safe quota failure reason, `network changed` and `phase=resume` lines added (`internal/daemon/events.go`, `docs/features/logging.md`).
+- **Verification:** `make verify` → exit 0; `internal/daemon/log_signal_test.go`.
+
 ### 2026-12-16 23:58 +03:00 - Four bugs found in the v0.1.6 live logs
 - **Root causes:** (1) the first probe after a login reused the pre-login TCP connection, which GSBWIFI leaves unanswered; (2) `SIGHUP` was not handled; (3) `internal/cli/runtime_portal.go` still set 15 s; (4) quota refresh did not check whether the portal exists on the current network.
 - **Changes:** `portal.Login` closes idle connections, `cli.shutdownSignals`, portal package default timeout, `Reachable` before each quota refresh. One test per bug, all failing before the change.

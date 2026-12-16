@@ -83,6 +83,7 @@ type Daemon struct {
 	captchaStreak        int
 	silentLogins         int
 	lastSilentLoginAt    time.Time
+	lastSSID             string
 	skipStateWrite       bool
 	onCycle              func(plugin.Status)
 	onLoginStart         func()
