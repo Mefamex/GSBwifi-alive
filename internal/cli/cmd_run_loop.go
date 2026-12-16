@@ -4,11 +4,9 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
 	"os/signal"
 	"sync"
 	"sync/atomic"
-	"syscall"
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/config"
@@ -66,7 +64,7 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 		return exitError
 	}
 
-	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	sigCtx, stop := signal.NotifyContext(context.Background(), shutdownSignals()...)
 	defer stop()
 	ctx, cancelDaemon := context.WithCancel(sigCtx)
 	watchDone := make(chan struct{})
@@ -144,7 +142,7 @@ func onceRun(env *runtimeEnv, configPath string, asJSON bool, stdout, stderr io.
 		return exitError
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	ctx, stop := signal.NotifyContext(context.Background(), shutdownSignals()...)
 	defer stop()
 	status := runner.Once(ctx)
 	exitCode := statusExitCode(status)
