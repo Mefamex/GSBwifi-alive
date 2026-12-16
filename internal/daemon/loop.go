@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/logx"
@@ -32,12 +33,15 @@ func (d *Daemon) Run(ctx context.Context) error {
 			d.onCycle(status)
 		}
 		delay := d.scheduleNext(status)
+		// Round(0) strips the monotonic clock, which stops while suspended.
+		due := time.Now().Round(0).Add(delay)
 		timer := time.NewTimer(delay)
 		select {
 		case <-ctx.Done():
 			timer.Stop()
 			return nil
 		case <-timer.C:
+			d.noteResume(due, time.Now())
 		}
 	}
 }
@@ -85,7 +89,11 @@ func (d *Daemon) scheduleNextAt(status plugin.Status, now time.Time) time.Durati
 		}
 	}
 
-	d.log.Info("next cycle scheduled",
+	level := slog.LevelInfo
+	if status.State == plugin.StateConnected {
+		level = slog.LevelDebug
+	}
+	d.log.Log(context.Background(), level, "next cycle scheduled",
 		"cycle_id", fmt.Sprintf("cycle-%d", d.cycleSeq),
 		"phase", "next_cycle",
 		"state", status.State,
