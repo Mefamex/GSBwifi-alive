@@ -20,6 +20,11 @@
 - **20 s portal timeout :** v0.1.6 announced 20 s, but the commands still used 15 s.
 - **No quota login on other networks :** on a phone hotspot or another network `run` no longer tries to read the GSBWIFI quota; the last known values stay and are marked stale.
 
+### Changed
+
+- **Quieter log :** a healthy check writes one line instead of four; the other three are still written with `log_level: debug`. Checks with a problem keep all their lines. The same disk space now covers a much longer period.
+- **More useful log :** remaining quota (`remaining_mb`), the real reason of a failed quota read, Wi-Fi network changes (`network changed`) and late checks after sleep (`phase=resume`) are logged.
+
 ## 2026-12-13 | v0.1.6 | Self-update, Windows hardening, 20s timeout, and log safety
 
 ### Added
