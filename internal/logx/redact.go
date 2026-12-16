@@ -8,6 +8,7 @@ import (
 	"net"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -23,7 +24,9 @@ var (
 	ipv6Re       = regexp.MustCompile(`(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}`)
 	emailRe      = regexp.MustCompile(`[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}`)
 	unixUserPath = regexp.MustCompile(`(/(?:home|Users)/)([^/\s"'\\]+)`)
-	winUserPath  = regexp.MustCompile(`([A-Za-z]:\\Users\\)([^\\\s"']+)`)
+	// ssidFieldRe matches current_ssid=..., previous_ssid="..." and the JSON form.
+	ssidFieldRe = regexp.MustCompile(`((?:current|previous|target)_ssid(?:=|"\s*:\s*))("(?:\\.|[^"\\])*"|[^\s",}]+)`)
+	winUserPath = regexp.MustCompile(`([A-Za-z]:\\Users\\)([^\\\s"']+)`)
 )
 
 // Literal is a known sensitive value (username, hostname, SSID, ...) that is
@@ -101,6 +104,8 @@ func (r *Redactor) Redact(s string) string {
 	for _, secret := range r.secrets {
 		s = strings.ReplaceAll(s, secret, "***")
 	}
+	// Before the literals, which know only the current and the target network.
+	s = ssidFieldRe.ReplaceAllStringFunc(s, r.redactSSIDField)
 	for _, literal := range r.literals {
 		s = strings.ReplaceAll(s, literal.Value, r.token(literal.Kind, literal.Value))
 	}
@@ -137,4 +142,20 @@ func (r *Redactor) Redact(s string) string {
 		return r.token("email", strings.ToLower(match))
 	})
 	return MaskTC(s)
+}
+
+// redactSSIDField replaces the value of one SSID field. Log lines hold the same
+// name with different quoting, so quotes are removed before hashing.
+func (r *Redactor) redactSSIDField(match string) string {
+	parts := ssidFieldRe.FindStringSubmatch(match)
+	name := parts[2]
+	for range 2 {
+		if unquoted, err := strconv.Unquote(name); err == nil {
+			name = unquoted
+		}
+	}
+	if name == "" {
+		return match
+	}
+	return parts[1] + `"` + r.token("ssid", name) + `"`
 }
