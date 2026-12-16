@@ -11,6 +11,15 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
+## Unreleased
+
+### Fixed
+
+- **About 5 seconds faster login :** the first check after a login reused a connection opened before it, which GSBWIFI no longer answers, so every redirected login waited for a timeout. That connection is now closed after the login.
+- **Closing the terminal window :** `run` now stops cleanly (`running: false` in `status --json`, a `daemon stopped` log line). `nohup` still keeps it running.
+- **20 s portal timeout :** v0.1.6 announced 20 s, but the commands still used 15 s.
+- **No quota login on other networks :** on a phone hotspot or another network `run` no longer tries to read the GSBWIFI quota; the last known values stay and are marked stale.
+
 ## 2026-12-13 | v0.1.6 | Self-update, Windows hardening, 20s timeout, and log safety
 
 ### Added

@@ -1,8 +1,6 @@
 package cli
 
 import (
-	"time"
-
 	"github.com/Mefamex/GSBwifi-alive/internal/config"
 	"github.com/Mefamex/GSBwifi-alive/internal/portal"
 )
@@ -16,7 +14,6 @@ func portalConfig(cfg *config.Config) portal.Config {
 		UsernameField: cfg.Portal.UsernameField,
 		PasswordField: cfg.Portal.PasswordField,
 		SuccessText:   cfg.Portal.SuccessText,
-		Timeout:       15 * time.Second,
 		UserAgent:     "gsbwifi-alive/" + version + " (+https://github.com/Mefamex/GSBwifi-alive)",
 	}
 }
