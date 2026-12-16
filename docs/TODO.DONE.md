@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-17 00:12 +03:00 - Quota forecast and daily summary
+- **Changes:** `history.json` (quota samples, 31 days of totals), forecast fields on quota packages, warning once a day, `bugün` / `dün` rows in `status`, `daily summary` log line.
+- **Verification:** `make verify` → exit 0; `status` output checked with sample data. Not yet observed over a real day.
+
 ### 2026-12-17 00:10 +03:00 - Quieter and more useful log
 - **Changes:** Healthy checks write one INFO line instead of four; quota values, safe quota failure reason, `network changed` and `phase=resume` lines added (`internal/daemon/events.go`, `docs/features/logging.md`).
 - **Verification:** `make verify` → exit 0; `internal/daemon/log_signal_test.go`.

@@ -46,7 +46,7 @@ Cycle fields:
 | Field | Meaning |
 | :--- | :--- |
 | `cycle_id`, `cycle_seq` | Correlate all lines from one daemon check; `cycle-N`. |
-| `phase` | `cycle_started`, `ssid`, `portal_check`, `portal_check_skipped`, `login`, `verify`, `quota`, `status_write`, `cycle_finished`, `next_cycle`, `resume`, `check_started`, `check_finished`, `test_login`, `test_logout`, `logout`. |
+| `phase` | `cycle_started`, `ssid`, `portal_check`, `portal_check_skipped`, `login`, `verify`, `quota`, `status_write`, `cycle_finished`, `next_cycle`, `resume`, `daily_summary`, `history`, `check_started`, `check_finished`, `test_login`, `test_logout`, `logout`. |
 | `state` | `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. |
 | `check_status`, `verify_status`, `verify_attempts` | What `CheckInternet` saw before/after login and how many verification probes ran. |
 | `duration_ms` (every phase), `login_duration_ms` (verify) | Timing in milliseconds. |
@@ -61,6 +61,7 @@ Cycle fields:
 | `probe_ms` | Connectivity probe time on the cycle summary line. |
 | `remaining_mb` | `phase=quota`: remaining/total MB per package, e.g. `Total 9980.81/32768.00`. |
 | `previous_ssid`, `current_ssid` | `msg="network changed"`: the Wi-Fi network changed since the last known one. |
+| `day`, `checks`, `outages`, `offline_seconds`, `logins`, `quota_used_mb` | `phase=daily_summary`: totals of a finished day, written at the first check of the next recorded day. Outages shorter than `check_interval` can be missed; sleep is not counted. |
 | `late_seconds`, `due_at` | `phase=resume`: the check ran at least 30 s late (sleep or clock change), which explains a gap in the log. |
 
 A healthy check writes one INFO line (`connectivity cycle`). `cycle started`, `connectivity check completed` and `next cycle scheduled` are DEBUG for healthy checks; the last two stay INFO when something is wrong.

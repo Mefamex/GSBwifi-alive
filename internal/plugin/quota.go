@@ -23,6 +23,10 @@ type QuotaPackage struct {
 	StartDate        string  `json:"start_date,omitempty"`
 	EndDate          string  `json:"end_date,omitempty"`
 	RemainingTime    string  `json:"remaining_time,omitempty"`
+	// DailyUsageMB and EstimatedEmptyAt are estimated from the history of `run`;
+	// empty until it covers at least 12 hours.
+	DailyUsageMB     float64 `json:"daily_usage_mb,omitempty"`
+	EstimatedEmptyAt string  `json:"estimated_empty_at,omitempty"`
 }
 
 // QuotaReport is a point-in-time read of all quota packages shown by the portal.

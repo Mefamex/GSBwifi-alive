@@ -112,6 +112,7 @@ func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
 		"remaining_mb", quotaLogValue(d.quotaPackages),
 		"duration_ms", durationMS(started),
 	)
+	d.recordQuota(c)
 }
 
 func validQuotaReport(report plugin.QuotaReport) bool {

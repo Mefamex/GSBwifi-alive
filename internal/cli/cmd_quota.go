@@ -44,6 +44,11 @@ func cmdQuota(args []string, stdout, stderr io.Writer) int {
 		return exitError
 	}
 
+	now := time.Now()
+	if history, err := plugin.ReadHistory(cfg.Paths.StateDir); err == nil {
+		history.Forecast(report.Packages, now)
+	}
+
 	if *asJSON {
 		if err := writeJSON(stdout, report); err != nil {
 			fmt.Fprintln(stderr, err)
@@ -74,5 +79,8 @@ func printQuota(w io.Writer, report plugin.QuotaReport) {
 		fmt.Fprintf(w, "Başlangıç Tarihi:  %s\n", orDash(pkg.StartDate))
 		fmt.Fprintf(w, "Sona Erme Tarihi:  %s\n", orDash(pkg.EndDate))
 		fmt.Fprintf(w, "Kalan Kota Zamanı: %s\n", orDash(pkg.RemainingTime))
+		if text := forecastText(pkg, time.Now()); text != "" {
+			fmt.Fprintf(w, "Tahmin:            %s\n", text)
+		}
 	}
 }
