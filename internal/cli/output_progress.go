@@ -15,8 +15,10 @@ func newRunProgress(stdout io.Writer) (onCycle func(plugin.Status), onLoginStart
 	if !stdoutIsTerminal() {
 		return nil, nil
 	}
+	quotaNotice := newQuotaNotice(stdout)
 	onCycle = func(status plugin.Status) {
 		fmt.Fprintf(stdout, "%s  %s\n", time.Now().Format("15:04:05"), cycleSummary(status))
+		quotaNotice(status, time.Now())
 	}
 	onLoginStart = func() {
 		fmt.Fprintf(stdout, "%s  portal bulundu, giriş yapılıyor...\n", time.Now().Format("15:04:05"))

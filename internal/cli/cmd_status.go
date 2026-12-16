@@ -80,6 +80,9 @@ func cmdStatus(args []string, stdout, stderr io.Writer) int {
 		return exitOK
 	}
 	printStatus(stdout, status)
+	if history, err := plugin.ReadHistory(paths.StateDir); err == nil {
+		printDays(stdout, history, time.Now())
+	}
 	return exitOK
 }
 
@@ -111,6 +114,9 @@ func printStatus(w io.Writer, status plugin.Status) {
 				name = "(paket adı yok)"
 			}
 			fmt.Fprintf(w, "kota           %s %.2f/%.2f MB\n", name, pkg.RemainingQuotaMB, pkg.TotalQuotaMB)
+			if text := forecastText(pkg, time.Now()); text != "" {
+				fmt.Fprintf(w, "               %s\n", text)
+			}
 		}
 		fmt.Fprintf(w, "kota kontrol   %s\n", orDash(status.Details.LastQuotaCheckAt))
 	} else {

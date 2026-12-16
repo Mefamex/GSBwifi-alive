@@ -97,6 +97,12 @@ type Daemon struct {
 	pickQuotaGap       func() time.Duration
 	quotaPackages      []plugin.QuotaPackage
 	quotaError         string
+	lastQuotaWarnAt    time.Time
+
+	// history is nil outside Run.
+	history     *plugin.History
+	wasOffline  bool
+	lastCycleAt time.Time
 
 	mu     sync.Mutex
 	status plugin.Status

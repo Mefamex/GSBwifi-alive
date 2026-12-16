@@ -87,6 +87,7 @@
 - `internal/plugin/lock.go` # single-run lock; `replace.go`, `replace_acquire.go` # cooperative `run --replace`; `flock_unix.go`, `flock_windows.go`, `flock_other.go`.
 - `internal/portal/{client,check,reachable,login,logout,errors,reason,textmatch}.go` # HTTP client, connectivity check, portal reachability, login, web logout, error codes, safe reasons, Turkish text matching.
 - `cmd/gsbwifi-alive/modular_test.go` # 250-line limit for production Go files.
+- `internal/plugin/history.go` # `history.json`: quota samples, daily totals, forecast; `internal/daemon/history.go` # written only by `run`.
 - `internal/plugin/quota.go` # quota contract + refresh gap (`QuotaRefreshMin`/`QuotaRefreshMax`); `internal/daemon/quota.go` # refresh in `run`.
 - `internal/plugin/paths.go` # canonical paths JSON.
 - `plugin.yaml` # NerveDispatch plugin manifest.

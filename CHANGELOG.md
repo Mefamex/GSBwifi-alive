@@ -13,6 +13,11 @@
 
 ## Unreleased
 
+### Added
+
+- **Quota forecast :** `status`, `quota` and the `run` window show the average daily use and warn when the quota is expected to run out before its renewal. It needs `run` to have collected at least 12 hours of data. `status --json` and `quota --json` gain the optional fields `daily_usage_mb` and `estimated_empty_at`.
+- **Daily summary :** `status` shows today and yesterday: outages, offline time, logins and quota used. The finished day is also written to the log (`daily summary`). Data stays on the computer in `history.json` (31 days).
+
 ### Fixed
 
 - **About 5 seconds faster login :** the first check after a login reused a connection opened before it, which GSBWIFI no longer answers, so every redirected login waited for a timeout. That connection is now closed after the login.

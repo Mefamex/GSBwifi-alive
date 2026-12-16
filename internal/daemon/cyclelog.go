@@ -19,6 +19,8 @@ type cycle struct {
 	log     *slog.Logger
 	loginMS int64
 	probeMS int64
+	// loggedIn is true when this cycle logged in and verified the internet.
+	loggedIn bool
 }
 
 func (d *Daemon) newCycle() *cycle {
@@ -60,6 +62,7 @@ func (c *cycle) finish(d *Daemon) plugin.Status {
 	if c.status.State == plugin.StateConnected {
 		c.status.LastError = ""
 	}
+	d.recordCycle(c)
 	d.syncQuotaStatus(&c.status, c.now)
 	d.logCycle(c)
 	d.persist(c.status)

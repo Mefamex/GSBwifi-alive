@@ -25,6 +25,7 @@ func (d *Daemon) Run(ctx context.Context) error {
 		"log_dir", d.cfg.Paths.LogDir,
 		"check_stage", "startup",
 	)
+	d.loadHistory()
 	defer d.shutdown(runStarted, ctx)
 
 	for {
@@ -51,6 +52,7 @@ func (d *Daemon) shutdown(runStarted time.Time, ctx context.Context) {
 	status := d.Status()
 	status.Running = false
 	d.persist(status)
+	d.saveHistory()
 	stopReason := "shutdown"
 	if ctx.Err() != nil {
 		switch {
