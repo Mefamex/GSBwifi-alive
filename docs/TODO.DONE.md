@@ -12,7 +12,7 @@
 
 ---
 
-### 2026-12-17 00:30 +03:00 - Quota forecast and daily summary
+### 2026-12-17 00:12 +03:00 - Quota forecast and daily summary
 - **Changes:** `history.json` (quota samples, 31 days of totals), forecast fields on quota packages, warning once a day, `bugün` / `dün` rows in `status`, `daily summary` log line.
 - **Verification:** `make verify` → exit 0; `status` output checked with sample data. Not yet observed over a real day.
 
