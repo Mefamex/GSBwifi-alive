@@ -12,6 +12,9 @@
 
 ---
 
+### 2026-12-19 01:20 +03:00 - Tests for self-update error paths and the run loop
+- **Changes:** `internal/update/apply_errors_test.go` (bad release JSON, missing assets/checksums, unsafe URL schemes, failed downloads, checksum and archive errors, symlink and missing targets, Windows zip, backup sweep, redirect limits); `internal/cli/cmd_run_loop_test.go` (graceful stop on stop request, `run --replace` takeover, update notifier shutdown, bad flags, `once` keeps a live daemon's status). Coverage: `internal/update` 66% → 86%, `runDaemon` 0% → 78%, `runForeground` 68% → 100%. No production code changed.
+- **Verification:** `make verify` → exit 0; new tests pass 10× under `-race`.
 ### 2026-12-19 01:20 +03:00 - Pinned staticcheck/govulncheck, separate CI jobs, Dependabot
 - **Changes:** `make staticcheck` and `make vuln` (3 OS, pinned versions into `.tools/`); `make lint` always runs staticcheck instead of skipping it when not installed; CI runs the same targets as two jobs; `.github/dependabot.yml` for Actions and Go modules.
 - **Verification:** `make staticcheck` → exit 0 (linux/windows/darwin). `make vuln` needs `vuln.go.dev`, checked in CI.
