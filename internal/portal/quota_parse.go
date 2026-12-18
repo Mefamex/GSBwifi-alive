@@ -58,7 +58,7 @@ func parseQuotaReport(page string) (plugin.QuotaReport, error) {
 				current.TotalQuotaMB = n
 				numericSeen[pkgIndex]["total"] = true
 			case "toplam kalan kota (mb)", "toplam kalan kota", "kalan kota (mb)", "total remaining quota (mb)", "remaining quota (mb)", "total remaining quota":
-				n, err := parseQuotaNumber(value)
+				n, err := parseRemainingQuota(value)
 				if err != nil {
 					return plugin.QuotaReport{}, fmt.Errorf("remaining quota: %w", err)
 				}
@@ -119,6 +119,17 @@ func nextCell(cells []string, i int) string {
 		return ""
 	}
 	return cells[i+1]
+}
+
+// parseRemainingQuota also accepts the sentence the portal shows instead of a
+// number when a package is used up ("Your quota is expired."). The Turkish text
+// has not been seen yet, so any digit-free text naming the quota counts.
+func parseRemainingQuota(raw string) (float64, error) {
+	lower := strings.ToLower(raw)
+	if !strings.ContainsAny(raw, "0123456789") && (strings.Contains(lower, "quota") || strings.Contains(lower, "kota")) {
+		return 0, nil
+	}
+	return parseQuotaNumber(raw)
 }
 
 func parseQuotaNumber(raw string) (float64, error) {

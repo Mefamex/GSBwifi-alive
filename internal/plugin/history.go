@@ -173,6 +173,9 @@ func (h *History) Forecast(packages []QuotaPackage, readAt time.Time) {
 	}
 }
 
+// Exhausted reports whether a known package has nothing left.
+func (p QuotaPackage) Exhausted() bool { return p.TotalQuotaMB > 0 && p.RemainingQuotaMB <= 0 }
+
 // EmptyBeforeRenewal reports whether the package is expected to run out before
 // its end date, and when.
 func (p QuotaPackage) EmptyBeforeRenewal() (time.Time, bool) {

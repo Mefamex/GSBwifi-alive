@@ -68,6 +68,11 @@ func (p *Portal) CheckInternet(ctx context.Context) (CheckResult, error) {
 }
 
 func (p *Portal) checkOne(ctx context.Context, targetURL *url.URL) (CheckResult, error) {
+	if p.probeTimeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, p.probeTimeout)
+		defer cancel()
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, targetURL.String(), nil)
 	if err != nil {
 		return CheckResult{Status: StatusDisconnected}, &Error{Code: CodeHTTPError, Err: err}
