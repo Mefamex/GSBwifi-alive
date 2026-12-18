@@ -9,7 +9,7 @@
 | **Lisans**   | MIT                                                                             |
 | **Oluşturma** | 2026-12-08                                                                     |
 | **Güncelleme** | 2026-12-19                                                                    |
-| **Teknoloji** | Go 1.25, `gopkg.in/yaml.v3`, `golang.org/x/term`, `CGO_ENABLED=0`            |
+| **Teknoloji** | Go 1.26, `go.yaml.in/yaml/v3`, `golang.org/x/term`, `CGO_ENABLED=0`            |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Durum**    | Aktif Geliştirme                                                                |
 
@@ -41,8 +41,8 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 
 ## 3. Teknoloji Yığını ve Gereksinimler
 
-- Release binary kullanıcıya Go, ek çalışma zamanı, yönetici hakkı veya ek paket istemez. `CGO_ENABLED=0`; Linux, macOS, Windows; AMD64, ARM64.
-- Kaynaktan derleme Go 1.25+. `make build` bu işletim sistemi için derler; `make snapshot` (GoReleaser) yayınla aynı arşivleri üretir. Release arşivinde ikisi de gerekmez.
+- Release binary kullanıcıya Go, ek çalışma zamanı, yönetici hakkı veya ek paket istemez. `CGO_ENABLED=0`; Linux, macOS, Windows; AMD64, ARM64. macOS için en az sürüm 13 (Ventura) gerekir.
+- Kaynaktan derleme Go 1.26+. `make build` bu işletim sistemi için derler; `make snapshot` (GoReleaser) yayınla aynı arşivleri üretir. Release arşivinde ikisi de gerekmez.
 - Etkileşimli kurulum için terminal. Etkileşimsiz çalıştırma için `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE` ya da önceden kayıtlı kimlik; şifre `--password-stdin` ile verilebilir.
 - SSID okuma için Windows 11 (24H2+) ve macOS 14+ konum izni isteyebilir. Temel portal tespiti SSID istemez. Portal Wi-Fi ağı için rastgele MAC özelliğini kapatın. `sudo` kullanmayın; hiçbir zaman gerekmez.
 - `target_ssid` Türkçe karakter içeriyorsa Windows'ta eşleşmeyebilir (`netsh` OEM kod sayfası, CP857); bu durumda boş bırakın.

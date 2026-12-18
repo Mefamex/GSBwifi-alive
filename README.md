@@ -9,7 +9,7 @@
 | **License**  | MIT                                                                             |
 | **Created**  | 2026-12-08                                                                      |
 | **Updated**  | 2026-12-19                                                                      |
-| **Stack**    | Go 1.25, `gopkg.in/yaml.v3`, `golang.org/x/term`, `CGO_ENABLED=0`             |
+| **Stack**    | Go 1.26, `go.yaml.in/yaml/v3`, `golang.org/x/term`, `CGO_ENABLED=0`             |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Status**   | Active Development                                                              |
 
@@ -41,8 +41,8 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 
 ## 3. Tech Stack and Requirements
 
-- Released binaries need no Go, account, administrator rights, or extra runtime. Builds use `CGO_ENABLED=0` for Linux, macOS, and Windows on AMD64 and ARM64.
-- Source builds require Go 1.25+. `make build` builds for this OS; `make snapshot` (GoReleaser) builds the same archives as a release. Release archives need neither.
+- Released binaries need no Go, account, administrator rights, or extra runtime. Builds use `CGO_ENABLED=0` for Linux, macOS, and Windows on AMD64 and ARM64. macOS needs version 13 (Ventura) or later.
+- Source builds require Go 1.26+. `make build` builds for this OS; `make snapshot` (GoReleaser) builds the same archives as a release. Release archives need neither.
 - A terminal is required for interactive setup. Non-interactive runs need `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`, or pre-saved credentials; passwords can also be piped with `--password-stdin`.
 - Optional location permission can improve SSID reading on Windows 11 (24H2+) or macOS 14+. SSID reading is not needed for basic portal detection. Turn off the randomized MAC address for the portal Wi-Fi. Do not use `sudo`; it is never needed.
 - `target_ssid` with Turkish characters may not match on Windows (`netsh` prints the OEM code page, CP857); leave it empty in that case.
