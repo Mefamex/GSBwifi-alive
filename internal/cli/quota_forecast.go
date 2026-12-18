@@ -12,6 +12,9 @@ import (
 
 // forecastText describes the expected end of a package, empty when unknown.
 func forecastText(pkg plugin.QuotaPackage, now time.Time) string {
+	if pkg.Exhausted() {
+		return "kota bitti, yenilenme " + orDash(pkg.EndDate)
+	}
 	emptyAt, err := time.Parse(time.RFC3339, pkg.EstimatedEmptyAt)
 	if err != nil || !emptyAt.After(now) {
 		return ""
@@ -30,20 +33,19 @@ func roughDuration(d time.Duration) string {
 	return fmt.Sprintf("%.1f gün", d.Hours()/24)
 }
 
-// newQuotaNotice returns a printer that repeats the early-end warning at most
-// once a day in the run window.
+// newQuotaNotice returns a printer that repeats the early-end and the used-up
+// warning at most once a day each, per package, in the run window.
 func newQuotaNotice(w io.Writer) func(plugin.Status, time.Time) {
-	var last time.Time
+	last := make(map[string]time.Time)
 	return func(status plugin.Status, now time.Time) {
-		if !last.IsZero() && now.Sub(last) < 24*time.Hour {
-			return
-		}
 		for _, pkg := range status.Details.QuotaPackages {
-			if _, early := pkg.EmptyBeforeRenewal(); !early {
+			_, early := pkg.EmptyBeforeRenewal()
+			key := fmt.Sprintf("%s/%t", pkg.PackageType, pkg.Exhausted())
+			if !early && !pkg.Exhausted() || !last[key].IsZero() && now.Sub(last[key]) < 24*time.Hour {
 				continue
 			}
 			if text := forecastText(pkg, now); text != "" {
-				last = now
+				last[key] = now
 				fmt.Fprintf(w, "%s  kota (%s): %s\n", now.Format("15:04:05"), packageName(pkg), text)
 			}
 		}

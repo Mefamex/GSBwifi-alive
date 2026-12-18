@@ -22,7 +22,8 @@
 
 - **About 5 seconds faster login :** the first check after a login reused a connection opened before it, which GSBWIFI no longer answers, so every redirected login waited for a timeout. That connection is now closed after the login.
 - **Closing the terminal window :** `run` now stops cleanly (`running: false` in `status --json`, a `daemon stopped` log line). `nohup` still keeps it running.
-- **20 s portal timeout :** v0.1.6 announced 20 s, but the commands still used 15 s.
+- **20 s portal timeout :** v0.1.6 announced 20 s, but the commands still used 15 s. The internet check itself now waits at most 10 s, so a login on a network that stays silent starts sooner.
+- **Used-up quota :** when a package is used up the portal shows a sentence instead of a number and every quota read failed. It now counts as 0 MB, and `status`, `quota` and the `run` window say "kota bitti" with the renewal date.
 - **No quota login on other networks :** on a phone hotspot or another network `run` no longer tries to read the GSBWIFI quota; the last known values stay and are marked stale.
 - **Network names in shared logs :** `logs export` hid only the current and the target Wi-Fi name; names of networks used earlier stayed readable. All of them are hidden now.
 

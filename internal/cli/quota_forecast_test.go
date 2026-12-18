@@ -11,7 +11,7 @@ import (
 
 func TestForecastTextAndNotice(t *testing.T) {
 	now := time.Date(2026, 12, 16, 23, 44, 0, 0, time.Local)
-	early := plugin.QuotaPackage{PackageType: "Total", RemainingQuotaMB: 9980, DailyUsageMB: 3992,
+	early := plugin.QuotaPackage{PackageType: "Total", TotalQuotaMB: 32768, RemainingQuotaMB: 9980, DailyUsageMB: 3992,
 		EndDate: "31.12.2026", EstimatedEmptyAt: now.Add(60 * time.Hour).Format(time.RFC3339)}
 	late := early
 	late.EstimatedEmptyAt = now.AddDate(0, 1, 0).Format(time.RFC3339)
@@ -38,6 +38,16 @@ func TestForecastTextAndNotice(t *testing.T) {
 	}
 	if got := strings.Count(buf.String(), "\n"); got != 1 {
 		t.Fatalf("notice printed %d times:\n%s", got, &buf)
+	}
+
+	used := early
+	used.TotalQuotaMB, used.RemainingQuotaMB = 32768, 0
+	status.Details.QuotaPackages = []plugin.QuotaPackage{used}
+	buf.Reset()
+	notice(status, now.Add(3*time.Hour))
+	notice(status, now.Add(4*time.Hour))
+	if got := buf.String(); strings.Count(got, "\n") != 1 || !strings.Contains(got, "kota bitti, yenilenme 31.12.2026") {
+		t.Fatalf("used-up notice: %q", got)
 	}
 }
 

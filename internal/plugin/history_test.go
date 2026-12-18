@@ -69,6 +69,9 @@ func TestAddSampleCountsUsageNotRenewal(t *testing.T) {
 			t.Fatalf("step %d used %v, want %v", i, got, step.used)
 		}
 	}
+	if got := h.AddSample(now.Add(50*time.Hour), totalPackage(20000)); got != 0 {
+		t.Fatalf("use of unknown days must not be given to one day, got %v", got)
+	}
 	h.AddSample(now.Add(30*24*time.Hour), totalPackage(30000))
 	if len(h.Samples) != 1 {
 		t.Fatalf("old samples must be dropped, have %d", len(h.Samples))

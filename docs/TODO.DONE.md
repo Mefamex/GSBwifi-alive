@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-19 00:30 +03:00 - Live check of the login fix, shorter probe, used-up quota
+- **Changes:** connectivity probe limit 10 s (`defaultProbeTimeout`), `Your quota is expired.` parsed as 0 MB, "kota bitti" text.
+- **Verification:** `make verify` → exit 0. Live on GSBWIFI: 8 logout/login rounds alternating v0.1.6 and main; redirected logins 4/4 at the first attempt, silent network detected in 10 s instead of 20 s.
+
 ### 2026-12-17 00:12 +03:00 - Quota forecast and daily summary
 - **Changes:** `history.json` (quota samples, 31 days of totals), forecast fields on quota packages, warning once a day, `bugün` / `dün` rows in `status`, `daily summary` log line.
 - **Verification:** `make verify` → exit 0; `status` output checked with sample data. Not yet observed over a real day.

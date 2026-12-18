@@ -12,8 +12,12 @@ import (
 )
 
 const (
-	defaultTimeout   = 20 * time.Second
-	defaultUserAgent = "gsbwifi-alive (+https://github.com/Mefamex/GSBwifi-alive)"
+	defaultTimeout = 20 * time.Second
+	// defaultProbeTimeout bounds one connectivity probe. A logged-out GSBWIFI may
+	// never answer it, so a long wait only delays the login; the portal itself
+	// keeps defaultTimeout.
+	defaultProbeTimeout = 10 * time.Second
+	defaultUserAgent    = "gsbwifi-alive (+https://github.com/Mefamex/GSBwifi-alive)"
 )
 
 // newHTTPClient returns the hardened client used for all portal traffic:
@@ -71,6 +75,8 @@ type Portal struct {
 	test   *url.URL
 	tests  []*url.URL
 	client *http.Client
+
+	probeTimeout time.Duration
 }
 
 // New builds a portal client with the hardened HTTP transport.
@@ -130,7 +136,7 @@ func NewWithClient(cfg Config, base *http.Client) (*Portal, error) {
 		}
 	}
 
-	return &Portal{cfg: cfg, login: login, logout: logout, test: test, tests: tests, client: client}, nil
+	return &Portal{cfg: cfg, login: login, logout: logout, test: test, tests: tests, client: client, probeTimeout: defaultProbeTimeout}, nil
 }
 
 func parseURL(name, raw string, required bool) (*url.URL, error) {

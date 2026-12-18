@@ -22,8 +22,10 @@ const (
 	forecastWindow = 3 * 24 * time.Hour
 	// forecastMinSpan keeps a short busy evening from predicting a whole month.
 	forecastMinSpan = 12 * time.Hour
-	portalDate      = "02.01.2006"
-	dayFormat       = "2006-01-02"
+	// maxMidnightGap covers normal refreshes (15-30 min) around midnight.
+	maxMidnightGap = time.Hour
+	portalDate     = "02.01.2006"
+	dayFormat      = "2006-01-02"
 )
 
 // QuotaSample is the remaining quota per package type at one moment.
@@ -109,7 +111,8 @@ func (h *History) Today(now time.Time) (today, finished *DayTotals) {
 }
 
 // AddSample records a quota read and returns the MB used since the previous
-// one from the largest package. A renewal (more quota than before) counts as 0.
+// one from the largest package. A renewal (more quota than before) counts as 0,
+// and so does use while `run` was closed across midnight: its day is unknown.
 func (h *History) AddSample(now time.Time, packages []QuotaPackage) float64 {
 	sample := QuotaSample{At: now, RemainingMB: make(map[string]float64, len(packages))}
 	var main QuotaPackage
@@ -121,7 +124,9 @@ func (h *History) AddSample(now time.Time, packages []QuotaPackage) float64 {
 	}
 	used := 0.0
 	if n := len(h.Samples); n > 0 {
-		if before, ok := h.Samples[n-1].RemainingMB[main.PackageType]; ok {
+		previous := h.Samples[n-1]
+		sameDay := previous.At.In(now.Location()).Format(dayFormat) == now.Format(dayFormat)
+		if before, ok := previous.RemainingMB[main.PackageType]; ok && (sameDay || now.Sub(previous.At) <= maxMidnightGap) {
 			used = math.Max(0, before-main.RemainingQuotaMB)
 		}
 	}
@@ -172,6 +177,9 @@ func (h *History) Forecast(packages []QuotaPackage, readAt time.Time) {
 		pkg.EstimatedEmptyAt = readAt.Add(time.Duration(hours * float64(time.Hour))).Format(time.RFC3339)
 	}
 }
+
+// Exhausted reports whether a known package has nothing left.
+func (p QuotaPackage) Exhausted() bool { return p.TotalQuotaMB > 0 && p.RemainingQuotaMB <= 0 }
 
 // EmptyBeforeRenewal reports whether the package is expected to run out before
 // its end date, and when.

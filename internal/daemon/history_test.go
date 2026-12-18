@@ -80,3 +80,20 @@ func TestOnceDoesNotTouchHistory(t *testing.T) {
 		t.Fatalf("once wrote history: %+v, %v", h, err)
 	}
 }
+
+func TestUsedUpQuotaIsNotLoggedAsForecast(t *testing.T) {
+	now := time.Date(2026, 12, 19, 0, 32, 0, 0, time.Local)
+	p := &fakeQuotaPortal{fakePortal: &fakePortal{}, report: plugin.QuotaReport{Packages: []plugin.QuotaPackage{{
+		PackageType: "Total", TotalQuotaMB: 32768, RemainingQuotaMB: 0, EndDate: "31.12.2026"}}}}
+	d := newQuotaTestDaemon(t, p, &now)
+	buf := logTo(d, slog.LevelInfo)
+	d.loadHistory()
+	d.history.AddSample(now.Add(-48*time.Hour), []plugin.QuotaPackage{{PackageType: "Total", TotalQuotaMB: 32768, RemainingQuotaMB: 9627}})
+	d.Cycle(context.Background())
+	if out := buf.String(); !strings.Contains(out, "quota is used up") || strings.Contains(out, "may run out") {
+		t.Fatalf("unexpected log:\n%s", out)
+	}
+	if today, _ := d.history.FindDay(now); today.QuotaUsedMB != 0 {
+		t.Fatalf("two days of use given to today: %+v", today)
+	}
+}
