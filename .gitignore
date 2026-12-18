@@ -9,6 +9,7 @@ state.json
 /gsbwifi-alive
 /gsbwifi-alive.exe
 /dist/
+/.tools/
 *.test
 *.out
 *.syso

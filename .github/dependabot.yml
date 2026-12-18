@@ -1,0 +1,30 @@
+# Dependabot: weekly update PRs for GitHub Actions and Go modules.
+# Minor and patch bumps are grouped into one PR per ecosystem; major bumps
+# get their own PR so breaking changes are reviewed separately.
+# Analyzer versions (staticcheck, govulncheck) are pinned in the Makefile
+# and are updated by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Istanbul
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      actions:
+        update-types: [minor, patch]
+
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Istanbul
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      go-modules:
+        update-types: [minor, patch]
