@@ -100,6 +100,14 @@ func (d *Daemon) recordQuota(c *cycle) {
 		return
 	}
 	for _, pkg := range d.quotaPackages {
+		if pkg.Exhausted() {
+			d.lastQuotaWarnAt = c.now
+			c.warn("quota is used up", "quota",
+				"package", logx.SafeSSID(pkg.PackageType),
+				"end_date", logx.SafeSSID(pkg.EndDate),
+			)
+			continue
+		}
 		emptyAt, early := pkg.EmptyBeforeRenewal()
 		if !early {
 			continue
