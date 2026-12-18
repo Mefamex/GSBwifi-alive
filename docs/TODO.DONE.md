@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-19 01:20 +03:00 - Tests for self-update error paths and the run loop
+- **Changes:** `internal/update/apply_errors_test.go` (bad release JSON, missing assets/checksums, unsafe URL schemes, failed downloads, checksum and archive errors, symlink and missing targets, Windows zip, backup sweep, redirect limits); `internal/cli/cmd_run_loop_test.go` (graceful stop on stop request, `run --replace` takeover, update notifier shutdown, bad flags, `once` keeps a live daemon's status). Coverage: `internal/update` 66% → 86%, `runDaemon` 0% → 78%, `runForeground` 68% → 100%. No production code changed.
+- **Verification:** `make verify` → exit 0; new tests pass 10× under `-race`.
+
 ### 2026-12-19 00:39 +03:00 - Release v0.1.7 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #20-#23).
 - **Verification:** `make verify` → exit 0.
