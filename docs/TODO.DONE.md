@@ -12,6 +12,9 @@
 
 ---
 
+### 2026-12-19 01:20 +03:00 - Pinned staticcheck/govulncheck, separate CI jobs, Dependabot
+- **Changes:** `make staticcheck` and `make vuln` (3 OS, pinned versions into `.tools/`); `make lint` always runs staticcheck instead of skipping it when not installed; CI runs the same targets as two jobs; `.github/dependabot.yml` for Actions and Go modules.
+- **Verification:** `make staticcheck` → exit 0 (linux/windows/darwin). `make vuln` needs `vuln.go.dev`, checked in CI.
 ### 2026-12-19 01:09 +03:00 - Release v0.1.8 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PR #25).
 - **Verification:** `make verify` → exit 0.
