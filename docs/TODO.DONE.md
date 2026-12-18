@@ -15,6 +15,7 @@
 ### 2026-12-19 01:30 +03:00 - Quota refresh reuses the portal web session
 - **Changes:** `Portal.QuotaSession` keeps the quota cookie jar in memory, falls back to a single fresh login when it no longer shows the quota page, drops it on any error; `web_session` field in `phase=quota` log lines (`internal/portal/quota_session.go`, `internal/daemon/quota.go`).
 - **Verification:** `go test -count=1 ./...` → ok; `internal/portal/quota_session_test.go` (reuse, expiry by redirect and by login form, error, forget). Live observation still open in `docs/TODO.md`.
+
 ### 2026-12-19 01:09 +03:00 - Release v0.1.8 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PR #25).
 - **Verification:** `make verify` → exit 0.
