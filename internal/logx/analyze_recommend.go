@@ -38,6 +38,9 @@ func recommendationFor(code, reason, phase, message string) string {
 	reason = strings.ToLower(strings.TrimSpace(reason))
 	phase = strings.ToLower(strings.TrimSpace(phase))
 	msg := strings.ToLower(message)
+	if phase == "quota" && code != "" {
+		return "kota okunamadı, internet oturumunu etkilemez: `reason`, `http_status`; canlı deneme `gsbwifi-alive quota`."
+	}
 	switch code {
 	case "invalid_credentials":
 		return "kimlik sorunu: `GSBWIFI_TC_KIMLIK` + `GSBWIFI_SIFRE`, `settings show`, `check --test-login`; TC checksum ve şifreyi `settings set` ile kontrol et; sırları loglara/issue'ya koyma."
@@ -59,6 +62,12 @@ func recommendationFor(code, reason, phase, message string) string {
 		return "dosya sorunu: `paths`, state/log dizini izinleri, disk doluluğu, antivirus/lock; `settings path`, `paths --json`."
 	case "ssid_lookup_failed":
 		return "SSID sorunu: `target_ssid`, `current_ssid`, `ssid_reason`, OS Wi-Fi izinleri; filtreyi boş bırakarak 302 host eşleşmesi kullan."
+	}
+	if strings.HasPrefix(msg, "quota is used up") {
+		return "kota bitti: giriş çalışır ama internet yavaş olabilir; yenilenme tarihi `end_date` alanında, güncel değer `gsbwifi-alive quota`."
+	}
+	if strings.HasPrefix(msg, "quota may run out") {
+		return "kota yenilenmeden bitebilir: `daily_usage_mb`, `estimated_empty_at`; güncel değer `gsbwifi-alive quota`."
 	}
 	if phase == "status_write" || strings.Contains(msg, "write status") {
 		return "dosya sorunu: state dizini izinleri, disk doluluğu, antivirus/lock; `paths --json`."

@@ -23,6 +23,7 @@ func Analyze(content string, recent int) Analysis {
 		Messages:   map[string]int{},
 	}
 	var records []LogRecord
+	private := reportRedactor()
 	for _, rawLine := range strings.Split(content, "\n") {
 		line := strings.TrimSpace(strings.TrimSuffix(rawLine, "\r"))
 		if line == "" {
@@ -36,6 +37,7 @@ func Analyze(content string, recent int) Analysis {
 		}
 		report.Parsed++
 		rec := recordFromAttrs(attrs, line)
+		rec.Message = private.Redact(rec.Message)
 		records = append(records, rec)
 		if rec.Time != "" {
 			if report.FirstTime == "" || timeLess(rec.Time, report.FirstTime) {
@@ -52,6 +54,9 @@ func Analyze(content string, recent int) Analysis {
 		inc(report.Reasons, rec.Reason)
 		inc(report.States, rec.State)
 		inc(report.Messages, rec.Message)
+	}
+	usable := withoutInterrupted(records)
+	for _, rec := range usable {
 		if isProblemRecord(rec) {
 			report.RecentErrors = append(report.RecentErrors, rec)
 		}
@@ -59,9 +64,13 @@ func Analyze(content string, recent int) Analysis {
 	if len(report.RecentErrors) > recent {
 		report.RecentErrors = report.RecentErrors[len(report.RecentErrors)-recent:]
 	}
-	report.Findings = findings(records)
+	for i := range report.RecentErrors {
+		private.redactRecord(&report.RecentErrors[i])
+	}
+	report.Outages = outages(usable)
+	report.Findings = findings(usable)
 	report.Frequent = topFrequencies(report.ErrorCodes, report.Reasons, report.Phases, report.Components, report.Messages)
-	report.Recommendations = recommendations(records)
+	report.Recommendations = recommendations(usable)
 	return report
 }
 

@@ -30,6 +30,9 @@ func (d *Daemon) Run(ctx context.Context) error {
 
 	for {
 		status := d.Cycle(ctx)
+		if ctx.Err() != nil {
+			return nil
+		}
 		if d.onCycle != nil {
 			d.onCycle(status)
 		}

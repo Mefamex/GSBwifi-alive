@@ -74,6 +74,9 @@ func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
 	// phone hotspot) the internet works but a quota login can only fail.
 	if checker, ok := d.portal.(ReachabilityChecker); ok {
 		if err := checker.Reachable(ctx); err != nil {
+			if ctx.Err() != nil {
+				return
+			}
 			c.info("quota refresh skipped: portal is not reachable", "quota",
 				"reason", "portal_unreachable",
 				"error_code", string(portal.CodeOf(err)),
@@ -84,6 +87,9 @@ func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
 
 	started := time.Now()
 	report, err := provider.Quota(ctx, d.cfg.Credentials.TCKimlik.Reveal(), d.cfg.Credentials.Sifre.Reveal())
+	if err != nil && ctx.Err() != nil {
+		return // the program is stopping; the portal did not fail
+	}
 	if err != nil {
 		d.quotaError = string(portal.CodeOf(err))
 		c.warn("quota refresh failed", "quota",
