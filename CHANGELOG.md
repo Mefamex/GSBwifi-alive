@@ -17,6 +17,16 @@
 
 - **Fewer portal logins for quota :** while `run` is open, a quota refresh reuses the portal web session (cookie) of the previous one and logs in again only when it has expired. The cookie stays in memory only. The log shows which happened (`web_session`).
 
+### Security
+
+- **Release binaries built with current Go :** releases up to v0.1.8 were built with Go 1.25.0 and lacked the security fixes made to its standard library since then (TLS, certificates, HTTP). Releases are now built with the newest stable Go.
+
+### Changed
+
+- **macOS 13 or later :** the current Go version no longer supports macOS 12 and older.
+- **Minimum Go 1.26 :** only for building from source.
+- **Dependencies :** `golang.org/x/term` v0.49.0, `golang.org/x/sys` v0.51.0; the archived `gopkg.in/yaml.v3` is replaced by its maintained continuation `go.yaml.in/yaml/v3` v3.0.6. Settings files are read and written as before.
+
 ## 2026-12-19 | v0.1.8 | Outages in the log, private log reports
 
 ### Added

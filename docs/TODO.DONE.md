@@ -12,6 +12,11 @@
 
 ---
 
+### 2026-12-19 02:50 +03:00 - All dependencies raised by hand, releases built with stable Go
+- **Root cause (release toolchain):** `release.yml` took the Go version from `go.mod`, so v0.1.8 was built with Go 1.25.0; `govulncheck -mode=binary` listed 65 standard library findings in it.
+- **Changes:** Go 1.26.0 minimum, `x/term` v0.49.0, `x/sys` v0.51.0, `gopkg.in/yaml.v3` → `go.yaml.in/yaml/v3` v3.0.6, `goversioninfo` v1.7.0, `checkout` v7, `setup-go` v7, `gitleaks-action` v3, `goreleaser-action` v7; release and build jobs use stable Go. `staticcheck` v0.8.2 and `govulncheck` v1.11.0 were already the newest.
+- **Verification:** `make verify`, `make staticcheck`, `make vuln` → exit 0; `goreleaser check` and `make snapshot` with GoReleaser v2.20.6. `goreleaser-action` v7 itself runs only on a tag. Portal login not tried on GSBWIFI.
+
 ### 2026-12-19 01:30 +03:00 - Quota refresh reuses the portal web session
 - **Changes:** `Portal.QuotaSession` keeps the quota cookie jar in memory, falls back to a single fresh login when it no longer shows the quota page, drops it on any error; `web_session` field in `phase=quota` log lines (`internal/portal/quota_session.go`, `internal/daemon/quota.go`).
 - **Verification:** `go test -count=1 ./...` → ok; `internal/portal/quota_session_test.go` (reuse, expiry by redirect and by login form, error, forget). Live observation still open in `docs/TODO.md`.
@@ -72,23 +77,3 @@
   - `logx`, `daemon`, `plugin`: added `SafeSSID` + `StripANSI`, path-username regex redaction, `urlHost` `<0x20`/`0x7f`/`ReplacementChar`/64-char hardening, `untrusted_fields` in `status --json`, and additive metadata in `paths --json`.
   - `portal`, `cli`, `CI`: added `portalMarkers` fallback on custom `200 OK` probes, healthy-only `notifyUpdates` gating, `--replace` on interactive launch, `windows/arm64` build, 3-OS `-race -count=1`, CI `-trimpath` binary leak check, and 2h simulated-clock daemon test (`long_horizon_test.go`).
 - **Verification:** `make verify` (`go vet`, `go test ./...`, `go test -race ./...`, `make build`) → exit 0.
-
-### 2026-12-12 23:50 +03:00 - Release v0.1.5 prepared
-- **Changes:** `CHANGELOG.md` Unreleased -> `v0.1.5`, `plugin.yaml` and `cmd/gsbwifi-alive/versioninfo.json` 0.1.5. Release approved by Mefamex.
-- **Verification:** `make verify` exit 0; `gitleaks detect --log-opts=--all` no leaks; personal path scan 0 matches.
-
-### 2026-12-12 23:40 +03:00 - Login when the probe is silent but the portal answers
-- **Root cause:** `daemon.Cycle` returned on any probe error, so a network that drops HTTP after logout (timeout, no redirect) never reached `login`; `run` and `once` share this path, `check --test-login` calls `Portal.Login` directly and was not affected.
-- **Changes:** `internal/portal/reachable.go`, `internal/daemon/silent_portal.go`, `cycle.go`; `CheckInternet` with several URLs reports `timeout` only when all of them timed out.
-- **Verification:** `make verify` → exit 0; live on GSBWIFI (Linux): `logout` → probe timeout, portal 200 → `once` exit 0, `connected`, probe 204 again. `run` was not exercised live; it shares `Cycle` and has an offline test.
-
-### 2026-12-12 21:20 +03:00 - Release v0.1.4 prepared
-- **Changes:** `CHANGELOG.md` Unreleased -> `v0.1.4`, `plugin.yaml` 0.1.4, `cmd/gsbwifi-alive/versioninfo.json` 0.1.4; annotated tag `v0.1.4` pushed; GoReleaser draft reviewed and published.
-- **Verification:** `make verify` exit 0; GitHub Actions `release` workflow success; `gh release view v0.1.4` `isDraft: false`.
-
-### 2026-12-12 21:15 +03:00 - V-4 alias cleanup (N-1) & optional Windows .env ACL hardening
-- **Changes:**
-  - Removed deprecated V-4 hidden flags (`--tc-kimlik`, `--kimlik`, `--sifre`) from `settings set` and cleaned `settings` usage output (`--tc`, `--password-stdin`, `--password` last).
-  - Added `internal/fsutil/acl{,_windows,_other}.go` (`ICACLSArgs`, `HardenPrivateFileACL`) and `settings set --harden-acl` to optionally apply `icacls <env> /inheritance:r /grant:r "%USERNAME%:R,W"` on Windows (and `0600` on POSIX) without invoking a shell.
-  - Updated `docs/TODO.md`, `docs/features/settings.md`, `docs/STRUCTURE.md`, `CHANGELOG.md`, `README.md`, and `README.tr.md`.
-- **Verification:** `make verify` (`gofmt`, `go vet`, `go test ./...`, `go test -race ./...`, `make build`) + `GOOS=windows GOARCH=amd64 go build ./...` → exit 0.

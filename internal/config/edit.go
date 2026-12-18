@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 // SetConfigKey validates and atomically updates one non-secret key in config.yaml.
