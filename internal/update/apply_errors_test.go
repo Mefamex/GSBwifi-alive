@@ -265,9 +265,14 @@ func TestApplyFollowsSymlinkTarget(t *testing.T) {
 	if err := os.Symlink(real, link); err != nil {
 		t.Fatal(err)
 	}
+	// The temp dir itself can sit behind a symlink (/var -> /private/var on macOS).
+	want, err := filepath.EvalSymlinks(real)
+	if err != nil {
+		t.Fatal(err)
+	}
 	res := applyAgainst(srv, link)
-	if res.Error != "" || !res.Updated || res.Path != real {
-		t.Fatalf("unexpected result: %+v (want path %s)", res, real)
+	if res.Error != "" || !res.Updated || res.Path != want {
+		t.Fatalf("unexpected result: %+v (want path %s)", res, want)
 	}
 	if got, _ := os.ReadFile(real); string(got) != "new" {
 		t.Fatalf("real binary not replaced: %q", got)
@@ -369,6 +374,9 @@ func TestReplaceExecutableStageFailure(t *testing.T) {
 }
 
 func TestReplaceExecutableRenameFailureCleansUp(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows moves the old target aside first, so a directory target does not block the rename")
+	}
 	dir := t.TempDir()
 	// A non-empty directory at the target path makes the final rename fail.
 	target := filepath.Join(dir, "gsbwifi-alive")
