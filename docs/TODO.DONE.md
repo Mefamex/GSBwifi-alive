@@ -12,6 +12,11 @@
 
 ---
 
+### 2026-12-19 01:20 +03:00 - Outages in the log, private `logs inspect`
+- **Root causes:** the log had no line for the end of an outage; a check cancelled by Ctrl+C was recorded as `disconnected` (seen in the live log of 2026-12-18); `logs inspect --json` kept raw `current_ssid` values although the docs ask people to send it.
+- **Changes:** `internal/daemon/outage.go`, `internal/logx/analyze_outages.go`, one finding per check, `reportRedactor` for the report.
+- **Verification:** `make verify` → exit 0; on the real 15554-line log: 8 outages, 7m48s in total, 0 readable network names (12 before). The new `connection restored` line is not yet seen on a live network.
+
 ### 2026-12-19 00:39 +03:00 - Release v0.1.7 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #20-#23).
 - **Verification:** `make verify` → exit 0.

@@ -36,7 +36,11 @@ func (d *Daemon) probe(ctx context.Context, c *cycle) (portal.CheckResult, error
 			"reason", safeReason(err),
 			"http_status", portal.HTTPStatusOf(err),
 		)
-		c.warn("connectivity check failed", "portal_check", attrs...)
+		level := slog.LevelWarn
+		if ctx.Err() != nil {
+			level = slog.LevelDebug
+		}
+		c.log.Log(ctx, level, "connectivity check failed", c.attrs("portal_check", attrs...)...)
 		return result, err
 	}
 	// A healthy result is already in the one-line cycle summary.

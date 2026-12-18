@@ -56,6 +56,7 @@ func (d *Daemon) recordCycle(c *cycle) {
 	if d.wasOffline {
 		if gap := c.now.Sub(d.lastCycleAt); gap > 0 && gap <= maxOfflineGap {
 			today.OfflineSeconds += int(gap / time.Second)
+			d.outage.offline += gap
 		}
 		changed = true
 	}
@@ -63,6 +64,7 @@ func (d *Daemon) recordCycle(c *cycle) {
 		today.Outages++
 		changed = true
 	}
+	d.noteOutage(c, offline)
 	d.wasOffline, d.lastCycleAt = offline, c.now
 	if changed {
 		d.saveHistory()

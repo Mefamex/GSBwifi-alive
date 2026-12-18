@@ -10,7 +10,7 @@ import (
 
 // Cycle performs one probe/login round and persists the resulting status.
 func (d *Daemon) Cycle(ctx context.Context) plugin.Status {
-	c := d.newCycle()
+	c := d.newCycle(ctx)
 
 	if d.loginSuspended() {
 		d.refreshCredentialState()

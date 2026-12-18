@@ -81,7 +81,7 @@
 - `internal/logx/secret.go` # `Secret`, T.C. Kimlik masking, sensitive attr redaction.
 - `internal/logx/rotate.go` # `5 MB × 5` rotation.
 - `internal/logx/export.go` # `logs --export` flow; `redact.go` # strict/standard anonymization; `export_zip.go` # zip writer.
-- `internal/logx/analyze.go` # `logs inspect` entry (`Analyze`, `AnalyzeFile`); `analyze_{types,parse,findings,recommend,render,sanitize}.go` # parsing, problem localization, recommendations, output, safe scrub.
+- `internal/logx/analyze.go` # `logs inspect` entry (`Analyze`, `AnalyzeFile`); `analyze_{types,parse,findings,outages,recommend,render,sanitize}.go` # parsing, problem localization, recommendations, output, safe scrub.
 - `docs/features/logging.md` # log schema, phases, error/reason map, diagnostic + safe sharing guide.
 - `internal/plugin/status.go` # canonical status JSON.
 - `internal/plugin/lock.go` # single-run lock; `replace.go`, `replace_acquire.go` # cooperative `run --replace`; `flock_unix.go`, `flock_windows.go`, `flock_other.go`.

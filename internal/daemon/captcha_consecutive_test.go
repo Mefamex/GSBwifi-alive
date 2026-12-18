@@ -13,7 +13,7 @@ func TestCaptchaStreakResetsAfterNonCaptchaLoginFailure(t *testing.T) {
 	result := portal.CheckResult{Status: portal.StatusPortalLoginNeeded}
 
 	fake.loginErr = &portal.Error{Code: portal.CodeCaptchaRequired}
-	if err := runner.login(context.Background(), runner.newCycle(), result); err == nil {
+	if err := runner.login(context.Background(), runner.newCycle(context.Background()), result); err == nil {
 		t.Fatal("captcha login error expected")
 	}
 	if runner.captchaStreak != 1 {
@@ -21,7 +21,7 @@ func TestCaptchaStreakResetsAfterNonCaptchaLoginFailure(t *testing.T) {
 	}
 
 	fake.loginErr = &portal.Error{Code: portal.CodeNetworkError}
-	if err := runner.login(context.Background(), runner.newCycle(), result); err == nil {
+	if err := runner.login(context.Background(), runner.newCycle(context.Background()), result); err == nil {
 		t.Fatal("network login error expected")
 	}
 	if runner.captchaStreak != 0 {

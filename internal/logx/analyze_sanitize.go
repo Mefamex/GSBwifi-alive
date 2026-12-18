@@ -2,6 +2,7 @@ package logx
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -25,6 +26,30 @@ func Sanitize(s string) string {
 		return parts[1] + sep + "***"
 	})
 	return MaskTC(s)
+}
+
+// reportRedactor hides network names, user folders and addresses in a report:
+// `logs inspect --json` is what people are asked to send. Equal names keep the
+// same token within one report.
+func reportRedactor() *Redactor {
+	redactor, err := NewRedactor(RedactStandard, nil)
+	if err != nil {
+		return &Redactor{level: RedactStrict}
+	}
+	return redactor
+}
+
+func (r *Redactor) redactRecord(rec *LogRecord) {
+	rec.Line = r.Redact(rec.Line)
+	attrs := make(map[string]string, len(rec.Attrs))
+	for key, value := range rec.Attrs {
+		if strings.HasSuffix(key, "_ssid") && value != "" {
+			// As a field, so it gets the same token as in Line.
+			value = strings.Trim(strings.TrimPrefix(r.Redact("current_ssid="+strconv.Quote(value)), "current_ssid="), `"`)
+		}
+		attrs[key] = r.Redact(value)
+	}
+	rec.Attrs = attrs
 }
 
 func clean(s string) string { return strings.TrimSpace(Sanitize(s)) }
