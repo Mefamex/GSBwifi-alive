@@ -102,6 +102,7 @@ type Daemon struct {
 	// history is nil outside Run.
 	history     *plugin.History
 	wasOffline  bool
+	outage      outage
 	lastCycleAt time.Time
 
 	mu     sync.Mutex

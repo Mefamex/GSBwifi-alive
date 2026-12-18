@@ -1,6 +1,7 @@
 package daemon
 
 import (
+	"context"
 	"log/slog"
 	"strconv"
 	"time"
@@ -21,9 +22,12 @@ type cycle struct {
 	probeMS int64
 	// loggedIn is true when this cycle logged in and verified the internet.
 	loggedIn bool
+	// previous is the status before this cycle, kept when a shutdown interrupts it.
+	previous    plugin.Status
+	interrupted func() bool
 }
 
-func (d *Daemon) newCycle() *cycle {
+func (d *Daemon) newCycle(ctx context.Context) *cycle {
 	d.cycleSeq++
 	now := d.now()
 	c := &cycle{
@@ -32,6 +36,9 @@ func (d *Daemon) newCycle() *cycle {
 		started: time.Now(),
 		now:     now,
 		log:     d.log,
+
+		previous:    d.Status(),
+		interrupted: func() bool { return ctx.Err() != nil },
 	}
 	c.status = plugin.NewStatus(d.version)
 	c.status.Running = d.running
@@ -61,6 +68,8 @@ func (c *cycle) debug(msg, phase string, attrs ...any) {
 func (c *cycle) finish(d *Daemon) plugin.Status {
 	if c.status.State == plugin.StateConnected {
 		c.status.LastError = ""
+	} else if d.running && c.interrupted() {
+		return d.discardCycle(c)
 	}
 	d.recordCycle(c)
 	d.syncQuotaStatus(&c.status, c.now)

@@ -1,7 +1,7 @@
 # TODO - gsbwifi-alive
 
 > **Context Anchor:**
-> `gsbwifi-alive` provides a secure cross-platform GSBWIFI captive-portal keep-alive CLI. Live GSBWIFI checks (`logout`, `quota`, `once`, `run --replace`, multi-URL) are verified on Linux; remaining work covers long-run quota cookie reuse and Windows/macOS real-device verification.
+> `gsbwifi-alive` provides a secure cross-platform GSBWIFI captive-portal keep-alive CLI. Live GSBWIFI checks (`logout`, `quota`, `once`, `run --replace`, multi-URL) and the long-run quota refresh are verified on Linux; remaining work covers Windows/macOS real-device verification and external integrations.
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
@@ -36,7 +36,7 @@
 
 ## 2. Active Sprint
 
-- [ ] **Long-run quota observation (`run` open 15-30 min):** verify random 15-30 minute quota refresh while `run` stays open and check whether the web-session cookie can be reused instead of a new login each time.
+*Empty.*
 
 ---
 
@@ -49,6 +49,8 @@
 
 ## 4. Backlog (Medium & Low Priority)
 
+- [ ] **Observe on a real network (Linux):** a resume after sleep (`phase=resume`), the end of an outage (`phase=outage`) and a finished day (`phase=daily_summary`) in the log; all three are covered by tests only.
+- [ ] **Quota web-session reuse:** check whether the portal cookie stays valid between two refreshes, so a refresh would not need a new login. Not urgent: a login at each refresh works.
 - [ ] **Signed releases:** Add code signing/notarization when certificates are available.
 
 ---
@@ -63,13 +65,3 @@
 
 - ~~**CAPTCHA automation:**~~ Never auto-solve CAPTCHA/OTP; report `captcha_required`.
 - ~~**Wi-Fi control:**~~ No adapter toggles, network priority, SSID switching, or failover; `wifiSentinel` owns those.
-
----
-
-## 7. Remaining Orta / Düşük maddeler - geri bildirim raporu (2026-12-09)
-
-Bitmiş maddeler `docs/TODO.DONE.md`'ye taşındı. Burada yalnız bu repo dışındaki açık madde kaldı.
-
-### Düşük
-
-- [ ] **W-5** (Bu repoda değil) wifiSentinel `ParseHelperStatus` alt dize yerine JSON `state` okuma; `docs/NOTES.md` not + `docs/TODO` backlog; ayrı wifiSentinel işi. **partial note/todo**
