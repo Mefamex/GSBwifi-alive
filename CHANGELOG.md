@@ -11,7 +11,7 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
-## Unreleased
+## 2026-12-19 | v0.1.8 | Outages in the log, private log reports
 
 ### Added
 
