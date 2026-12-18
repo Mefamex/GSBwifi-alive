@@ -17,6 +17,13 @@ type QuotaProvider interface {
 	Quota(ctx context.Context, tcKimlik, sifre string) (plugin.QuotaReport, error)
 }
 
+// QuotaSessionProvider is implemented by portal clients that keep the quota
+// web session between reads; the extra result names the web session outcome
+// (portal.WebSession*) for the log.
+type QuotaSessionProvider interface {
+	QuotaSession(ctx context.Context, tcKimlik, sifre string) (plugin.QuotaReport, string, error)
+}
+
 // randomQuotaGap picks the wait before the next quota refresh, uniformly in
 // [QuotaRefreshMin, QuotaRefreshMax], so refreshes do not form a fixed pattern.
 func randomQuotaGap() time.Duration {
@@ -86,7 +93,7 @@ func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
 	}
 
 	started := time.Now()
-	report, err := provider.Quota(ctx, d.cfg.Credentials.TCKimlik.Reveal(), d.cfg.Credentials.Sifre.Reveal())
+	report, webSession, err := readQuota(ctx, provider, d.cfg.Credentials.TCKimlik.Reveal(), d.cfg.Credentials.Sifre.Reveal())
 	if err != nil && ctx.Err() != nil {
 		return // the program is stopping; the portal did not fail
 	}
@@ -116,9 +123,20 @@ func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
 	c.info("quota refresh completed", "quota",
 		"package_count", len(d.quotaPackages),
 		"remaining_mb", quotaLogValue(d.quotaPackages),
+		"web_session", webSession,
 		"duration_ms", durationMS(started),
 	)
 	d.recordQuota(c)
+}
+
+// readQuota prefers QuotaSessionProvider so the log shows whether the portal
+// web session was reused; plain providers report "unknown".
+func readQuota(ctx context.Context, provider QuotaProvider, tcKimlik, sifre string) (plugin.QuotaReport, string, error) {
+	if sp, ok := provider.(QuotaSessionProvider); ok {
+		return sp.QuotaSession(ctx, tcKimlik, sifre)
+	}
+	report, err := provider.Quota(ctx, tcKimlik, sifre)
+	return report, "unknown", err
 }
 
 func validQuotaReport(report plugin.QuotaReport) bool {

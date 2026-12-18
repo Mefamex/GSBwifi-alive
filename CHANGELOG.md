@@ -11,6 +11,12 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
+## Unreleased
+
+### Added
+
+- **Fewer portal logins for quota :** while `run` is open, a quota refresh reuses the portal web session (cookie) of the previous one and logs in again only when it has expired. The cookie stays in memory only. The log shows which happened (`web_session`).
+
 ## 2026-12-19 | v0.1.8 | Outages in the log, private log reports
 
 ### Added

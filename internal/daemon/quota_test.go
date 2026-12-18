@@ -1,10 +1,13 @@
 package daemon
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"math"
+	"strings"
 	"testing"
 	"time"
 
@@ -302,5 +305,37 @@ func TestQuotaRefreshUsesChosenGap(t *testing.T) {
 	runner.Cycle(ctx)
 	if fake.calls != 2 {
 		t.Fatalf("calls after 22m=%d, want 2", fake.calls)
+	}
+}
+
+type fakeQuotaSessionPortal struct {
+	*fakeQuotaPortal
+	outcome string
+}
+
+func (f *fakeQuotaSessionPortal) QuotaSession(ctx context.Context, tcKimlik, sifre string) (plugin.QuotaReport, string, error) {
+	report, err := f.Quota(ctx, tcKimlik, sifre)
+	return report, f.outcome, err
+}
+
+func TestQuotaRefreshLogsWebSessionOutcome(t *testing.T) {
+	connected := portal.CheckResult{Status: portal.StatusConnected}
+	current := time.Date(2026, 12, 18, 12, 0, 0, 0, time.UTC)
+	fake := &fakeQuotaSessionPortal{
+		fakeQuotaPortal: &fakeQuotaPortal{
+			fakePortal: &fakePortal{constant: &connected},
+			report:     plugin.QuotaReport{Packages: []plugin.QuotaPackage{{PackageType: "Toplam", TotalQuotaMB: 10, RemainingQuotaMB: 5}}},
+		},
+		outcome: portal.WebSessionReused,
+	}
+	var buf bytes.Buffer
+	runner := newQuotaTestDaemon(t, fake, &current)
+	runner.log = slog.New(slog.NewJSONHandler(&buf, nil))
+	runner.Cycle(context.Background())
+	if fake.calls != 1 {
+		t.Fatalf("calls = %d, want 1", fake.calls)
+	}
+	if !strings.Contains(buf.String(), `"web_session":"reused"`) {
+		t.Fatalf("log lacks web_session outcome: %s", buf.String())
 	}
 }

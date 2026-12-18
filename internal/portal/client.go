@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -77,6 +78,11 @@ type Portal struct {
 	client *http.Client
 
 	probeTimeout time.Duration
+
+	// webMu guards webClient: the quota web session (cookie jar) kept between
+	// quota reads, in memory only.
+	webMu     sync.Mutex
+	webClient *http.Client
 }
 
 // New builds a portal client with the hardened HTTP transport.

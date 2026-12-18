@@ -50,7 +50,7 @@
 ## 4. Backlog (Medium & Low Priority)
 
 - [ ] **Observe on a real network (Linux):** a resume after sleep (`phase=resume`), the end of an outage (`phase=outage`) and a finished day (`phase=daily_summary`) in the log; all three are covered by tests only.
-- [ ] **Quota web-session reuse:** check whether the portal cookie stays valid between two refreshes, so a refresh would not need a new login. Not urgent: a login at each refresh works.
+- [ ] **Quota web-session reuse, live:** the code now keeps the portal cookie between refreshes and logs in again only when it expired. Leave `run` open for a few hours on GSBWIFI and count `web_session=reused` vs `relogin` in `phase=quota` lines (`docs/features/quota-logout.md`).
 - [ ] **Signed releases:** Add code signing/notarization when certificates are available.
 
 ---

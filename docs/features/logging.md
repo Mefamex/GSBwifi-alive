@@ -59,6 +59,7 @@ Cycle fields:
 | `backoff_multiplier`, `failures`, `delay_ms`, `next_check_at` | Retry/backoff scheduling. |
 | `last_error`, `reason`, `verify_status`, `check_status`, `error_code` | Final problem localization. |
 | `probe_ms` | Connectivity probe time on the cycle summary line. |
+| `web_session` | `phase=quota`: `reused` (kept portal cookie still valid, no login), `relogin` (kept cookie expired, new login), `login` (first read of this `run`), `none` (no login needed), `unknown` (provider cannot tell). |
 | `remaining_mb` | `phase=quota`: remaining/total MB per package, e.g. `Total 9980.81/32768.00`. |
 | `previous_ssid`, `current_ssid` | `msg="network changed"`: the Wi-Fi network changed since the last known one. |
 | `day`, `checks`, `outages`, `offline_seconds`, `logins`, `quota_used_mb` | `phase=daily_summary`: totals of a finished day, written at the first check of the next recorded day. Outages shorter than `check_interval` can be missed; sleep is not counted. |
