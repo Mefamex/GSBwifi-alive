@@ -8,14 +8,14 @@
 | **Web**      | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **Lisans**   | MIT                                                                             |
 | **Oluşturma** | 2026-12-08                                                                     |
-| **Güncelleme** | 2026-12-13                                                                    |
+| **Güncelleme** | 2026-12-19                                                                    |
 | **Teknoloji** | Go 1.25, `gopkg.in/yaml.v3`, `golang.org/x/term`, `CGO_ENABLED=0`            |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Durum**    | Aktif Geliştirme                                                                |
 
 GSBWIFI captive portal otomatik giriş ve oturum canlı tutma. Bağlantı kontrol edilir, portala HTTPS ile giriş yapılır, oturum doğrulanır ve yerel JSON durum üretilir. Tek statik binary terminal, `wifiSentinel` ve `NerveDispatch` kullanıcılarına hizmet eder; ek çalışma zamanı ya da `sudo` gerekmez.
 
-> **Oturum başlangıcı (geliştirici veya AI ajan):** Çalışma belgeleri [`docs/`](./docs/) altındadır. Önce [`docs/TODO.md`](./docs/TODO.md), [`docs/NOTES.md`](./docs/NOTES.md), [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) okunur. Zorunlu özel not yoktur.
+> **Oturum başlangıcı (geliştirici veya AI ajan):** Çalışma belgeleri [`docs/`](./docs/) altındadır. Önce [`docs/TODO.md`](./docs/TODO.md), [`docs/NOTES.md`](./docs/NOTES.md), [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) okunur. Özel notlar (`docs/NOTES.local.md`) isteğe bağlıdır ve depoya girmez.
 
 ## 1. Mimari ve Akış
 
@@ -23,7 +23,7 @@ GSBWIFI captive portal otomatik giriş ve oturum canlı tutma. Bağlantı kontro
 [connectivity probe] -> 204 ok / 302 to portal host -> [HTTPS login] -> [verify] -> state.json -> status --json -> wifiSentinel / NerveDispatch
 ```
 
-Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una uyan yönlendirme girişi başlatır (kontrol zaman aşımına uğrar ama portal HTTPS üzerinden yanıt verirse de giriş yapılır), kısa tekrar kontrolü oturumu doğrular, sonuç atomik yazılır. İsteğe bağlı `target_ssid` filtresi portal işlemini daraltır; temel tespit için gerekmez. Bağlantı yokken kontrol 10 sn'de bir yapılır. Kimlik reddedilirse otomatik giriş durur; kimlik değişince ya da süreç yeniden başlayınca tekrar dener. CAPTCHA ve OTP bildirilir, çözülmez.
+Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una uyan yönlendirme girişi başlatır (kontrol 10 saniye içinde yanıt alamaz ama portal HTTPS üzerinden yanıt verirse de giriş yapılır), kısa tekrar kontrolü oturumu doğrular, sonuç atomik yazılır. İsteğe bağlı `target_ssid` filtresi portal işlemini daraltır; temel tespit için gerekmez. Bağlantı yokken kontrol 10 sn'de bir yapılır. Kimlik reddedilirse otomatik giriş durur; kimlik değişince ya da süreç yeniden başlayınca tekrar dener. CAPTCHA ve OTP bildirilir, çözülmez.
 
 **Entegrasyon.** [`plugin.yaml`](./plugin.yaml); NerveDispatch için `status_cmd`, `paths_cmd`, `login-now`, `logout`, `export-logs` sağlar. `wifiSentinel`, `WIFISENTINEL_PORTAL_HELPER_STATUS_CMD` ile `gsbwifi-alive status --json` çağırabilir. `login_in_progress`, `portal_login_needed` portal girişi bekliyor; `captcha_required`, `login_failed`, `invalid_credentials`, `stale` dikkat ister. `invalid_credentials`, `gsbwifi-alive settings set` komutunu gösterir.
 
@@ -34,15 +34,17 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 - **Güvenli hata yönetimi:** Kimlik reddinde otomatik deneme durur (çift tıklamayla açılan pencere TC ve şifreyi orada yeniden sorar); CAPTCHA geri çekilir; hata kodları sınıflandırılır; portal gövdesi basılmaz; tek süreç kilidi durumu korur.
 - **Güncel durum:** `status`, `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, PID kontrolü. Çalışmayan sürecin eski durumu `disconnected`, `stale` olur; portal hatası gibi okunmaz.
 - **Portal kota:** `quota`, `quota --json`; varsa iki paket; `details.quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`; `run` açıkken 15-30 dakikada bir (rastgele) yenilenir. Paket alanları `package_type`, `total_quota_mb`, `remaining_quota_mb`, `start_date`, `end_date`, `remaining_time`.
-- **Taşınabilir çıktı:** Türkçe kullanıcı mesajları, sakin konsol, `-v`, `--verbose`, `--log-level debug`, dönen dosya logu, `logs inspect`, anonim `logs --export`.
+- **Taşınabilir çıktı:** Türkçe kullanıcı mesajları, sakin konsol, `-v`, `--verbose`, `--log-level debug`, dönen dosya logu, `logs inspect` (kesinti listesi, bulgu, öneri), anonim `logs --export`.
 - **Çift tıklama:** Windows `.cmd`, macOS `.command`, Linux `.desktop`, shell başlatıcıları; eksik kimlik sorulur, ön plan koruması başlar, ilerleme basılır, gerekirse Enter beklenir.
+
+- **Kota tahmini ve günlük özet:** `run` en az 12 saatlik veri toplayınca `status`, `quota` ve `run` penceresi günlük ortalama kullanımı gösterir, kota yenilenmeden bitecekse uyarır (JSON'da `daily_usage_mb`, `estimated_empty_at`); biten kota "kota bitti" olarak yazılır. `status` ayrıca bugünü ve dünü gösterir: kesinti, çevrimdışı süre, giriş, kullanılan kota.
 
 ## 3. Teknoloji Yığını ve Gereksinimler
 
 - Release binary kullanıcıya Go, ek çalışma zamanı, yönetici hakkı veya ek paket istemez. `CGO_ENABLED=0`; Linux, macOS, Windows; AMD64, ARM64.
 - Kaynaktan derleme Go 1.25+. `make build` bu işletim sistemi için derler; `make snapshot` (GoReleaser) yayınla aynı arşivleri üretir. Release arşivinde ikisi de gerekmez.
 - Etkileşimli kurulum için terminal. Etkileşimsiz çalıştırma için `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE` ya da önceden kayıtlı kimlik; şifre `--password-stdin` ile verilebilir.
-- SSID okuma için Windows 11 (24H2+), macOS 14+, macOS 15+ konum izni istenebilir. Temel portal tespiti SSID istemez. Portal Wi-Fi rastgele MAC özelliğini kapatın. `sudo` kullanılmaz.
+- SSID okuma için Windows 11 (24H2+) ve macOS 14+ konum izni isteyebilir. Temel portal tespiti SSID istemez. Portal Wi-Fi ağı için rastgele MAC özelliğini kapatın. `sudo` kullanmayın; hiçbir zaman gerekmez.
 - `target_ssid` Türkçe karakter içeriyorsa Windows'ta eşleşmeyebilir (`netsh` OEM kod sayfası, CP857); bu durumda boş bırakın.
 
 ## 4. Kurulum ve Hızlı Başlangıç
@@ -118,17 +120,17 @@ gsbwifi-alive settings set            # gizli şifre, iki kez
 gsbwifi-alive settings keys           # düzenlenebilir config.yaml anahtarları (--json)
 gsbwifi-alive settings set log_level=debug
 gsbwifi-alive logs --tail 100         # son loglar
-gsbwifi-alive logs inspect            # bulgu ve öneri
+gsbwifi-alive logs inspect            # kesinti, bulgu ve öneri
 gsbwifi-alive logs export --level strict --yes
 gsbwifi-alive logout                  # internet oturumunu kapat (portal `End Session`, web `/logout` değil)
 gsbwifi-alive version --json --check
 ```
 
-Global `-v`, `--verbose`; komut `--log-level`, `-c`, `--config`, `--help`. `login-now`, `once`; `doctor`, `check`. `logs export` (ve `logs --export`): `--out`, `--level` / `--redact-level standard|strict`, `--yes`; etkileşimsiz `--yes`. Alan haritası [`docs/features/logging.md`](./docs/features/logging.md).
+Genel seçenekler `-v`, `--verbose`; komut seçenekleri `--log-level`, `-c`, `--config`, `--help`. `settings set` kimliği kaydeder; `login-now` `once` komutunu, `doctor` `check` komutunu çalıştırır. `logs export` (ve `logs --export`) `--out`, `--level` / `--redact-level standard|strict`, `--yes` alır; etkileşimsiz dışa aktarmada `--yes` zorunludur. Alan haritası [`docs/features/logging.md`](./docs/features/logging.md).
 
-**Çıkış kodları.** `0`; `1`; `2` `login_failed`, `captcha_required`; `3`. `once` kimlik reddi ve CAPTCHA `2`, bağlı değil `3`. `settings show` eksik kimlikte başarısız değildir.
+**Çıkış kodları.** `0` başarılı / bağlı; `1` yapılandırma, G/Ç, bilinmeyen komut veya genel hata; `2` `login_failed` / `captcha_required`; `3` bağlı değil ya da `check` oturum bulamadı. `once`, kimlik reddi ve CAPTCHA için `2`, bağlı değilse `3` döndürür. `settings show` yalnızca kimlik eksik diye hata vermez.
 
-**`status --json`.** `state`: `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. `last_error`: `""`, `tls_error`, `timeout`, `cross_host_redirect`, `invalid_credentials`, `captcha_required`, `http_error`, `network_error`. `details.stale`, `internet_online`, `current_ssid`, `target_ssid`, `last_login_at`, `pid`, `os`, `arch`, `on_target_network`, `untrusted_fields`. Bayat çıktıda alanlar kalır; silme/yeniden adlandırma yok. Bayat insan çıktısı `gsbwifi-alive run`. Ayrıntı [`docs/STRUCTURE.md`](./docs/STRUCTURE.md), `plugin.yaml`.
+**`status --json`.** `state`: `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. `last_error`: `""`, `tls_error`, `timeout`, `cross_host_redirect`, `invalid_credentials`, `login_failed`, `captcha_required`, `http_error`, `network_error`. `details.stale`, `internet_online`, `current_ssid`, `target_ssid`, `last_login_at`, `pid`, `os`, `arch`, `on_target_network`, `untrusted_fields` ve kota alanları `quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`. Bayat çıktıda da tüm alanlar kalır. Bayat insan çıktısı `gsbwifi-alive run` başlatmayı söyler. Ayrıntı [`docs/STRUCTURE.md`](./docs/STRUCTURE.md), `plugin.yaml`.
 
 ### Çalışırken
 
@@ -137,23 +139,23 @@ Program yalnızca terminal penceresi açıkken çalışır. Pencereyi kapatmak v
 ## 7. Güvenlik ve Kırmızı Çizgiler
 
 1. `login_url` **yalnızca HTTPS**; HTTP kimlik reddedilir.
-2. **TLS doğrulaması daima açık.** `InsecureSkipVerify`; öz-imzalı veya yanlış host sertifikasına kimlik gitmez.
-3. **Yalnızca portal host.** Kimlik `login_url` host'una; cross-host redirect reddi; iletim yok.
-4. **Yönlendirme takip edilmez.** Same-host login yönlendirmesi hata belirteci aranır; diğerleri sınıflandırılır.
-5. **Proxy alınmaz.** Ortam/sistem proxy kimliği başka yere yönlendiremez. CAPTCHA / OTP otomasyonu; insan doğrulama atlatma yok.
-6. **Şifre sızıntısı yok.** Kimlik maskelenir; log export düzeltilir; `.env` `0600`. `--password` argv/geçmiş; gizli giriş ya da `--password-stdin`.
-7. **KVKK dostu log.** T.C. Kimlik No checksum maskesi; hassas alan scrub; portal gövdesi yok. `logs --export`, hostname, kullanıcı, SSID/BSSID/MAC, IP, e-posta, sır anonimler; `strict` `***`; `--yes`. `.env`, log, `state.json`, kimlik yalnızca yerel.
-8. **Wi-Fi karışmaz.** Adaptör, öncelik, SSID geçiş, failover yok. Depoya gizli bilgi konmaz. `sudo`. Hatalar gizlenmez.
+2. **TLS doğrulaması daima açık.** `InsecureSkipVerify` ayarı sunulmaz; öz-imzalı veya yanlış host sertifikasına kimlik gitmez.
+3. **Yalnızca portal host.** Kimlik yalnızca `login_url` host'una gider; başka host'a yönlendirme reddedilir; kimlik iletilmez.
+4. **Yönlendirme takip edilmez.** Aynı host içindeki giriş yönlendirmesinde hata belirtisi aranır; diğerleri sınıflandırılır.
+5. **Proxy alınmaz.** Ortam/sistem proxy kimliği başka yere yönlendiremez. CAPTCHA / OTP otomasyonu ve insan doğrulamasını atlatma yok.
+6. **Şifre sızıntısı yok.** Kimlik, ayar ve log çıktısında maskelenir; `.env` izni `0600`. `--password` komut geçmişine ve süreç listesine düşer; gizli giriş ya da `--password-stdin` kullanın.
+7. **KVKK dostu log.** T.C. Kimlik No checksum maskesi; hassas alan scrub; portal gövdesi yok. `logs --export`, hostname, kullanıcı, SSID/BSSID/MAC, IP, e-posta, sır anonimler; `strict` hepsini `***` yapar; `--yes` onaylar. `logs inspect` de Wi-Fi adlarını, kullanıcı klasörlerini ve adresleri gizler. `.env`, loglar, `state.json` ve `history.json` (kota okumaları ve 31 günlük toplamlar) bilgisayarda kalır.
+8. **Wi-Fi karışmaz.** Adaptör, öncelik, SSID geçiş, failover yok. Depoya gizli bilgi konmaz. `sudo` kullanılmaz. Hatalar gizlenmez.
 
 ## 8. Proje Yapısı (Ana Dizin)
 
 [`docs/STRUCTURE.md`](./docs/STRUCTURE.md). Kök:
 
-- [`cmd/`](./cmd/); [`cmd/gsbwifi-alive/`](./cmd/gsbwifi-alive/) `internal/cli`.
+- [`cmd/`](./cmd/); [`cmd/gsbwifi-alive/`](./cmd/gsbwifi-alive/) ince giriş noktası, `internal/cli` paketini çağırır.
 - [`internal/`](./internal/): `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `open`, `plugin`, `portal`, `update`.
-- [`launchers/`](./launchers/).
+- [`launchers/`](./launchers/) Windows, macOS, Linux çift tıklama dosyaları.
 - [`docs/`](./docs/): `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `ASK` + `ASKED/`, [`docs/features/`](./docs/features/) (`keep-alive`, `settings`, `diagnostics`, `logging`, `quota-logout`, `update-check`).
-- `dist/`; [`config.example.yaml`](./config.example.yaml); [`.env.example`](./.env.example).
+- `dist/` üretilen çıktılar, izlenmez; [`config.example.yaml`](./config.example.yaml); [`.env.example`](./.env.example).
 - [`plugin.yaml`](./plugin.yaml); [`Makefile`](./Makefile); [`CHANGELOG.md`](./CHANGELOG.md); [`LICENSE`](./LICENSE); [`docs/archive/plan-2026-12-08.md`](./docs/archive/plan-2026-12-08.md).
 - [`README.md`](./README.md); [`README.tr.md`](./README.tr.md); [`.gitignore`](./.gitignore); [`.gitattributes`](./.gitattributes); [`.githooks/`](./.githooks/); [`.github/`](./.github/); [`.goreleaser.yaml`](./.goreleaser.yaml).
 - [`go.mod`](./go.mod); [`go.sum`](./go.sum); `.gitignore`; binary commit edilmez.

@@ -18,15 +18,17 @@ type LogRecord struct {
 
 // Finding localizes one problem in a log file.
 type Finding struct {
-	Time           string `json:"time,omitempty"`
-	Level          string `json:"level,omitempty"`
-	Component      string `json:"component,omitempty"`
-	Phase          string `json:"phase,omitempty"`
-	CycleID        string `json:"cycle_id,omitempty"`
-	ErrorCode      string `json:"error_code,omitempty"`
-	Reason         string `json:"reason,omitempty"`
-	State          string `json:"state,omitempty"`
-	Message        string `json:"msg,omitempty"`
+	Time      string `json:"time,omitempty"`
+	Level     string `json:"level,omitempty"`
+	Component string `json:"component,omitempty"`
+	Phase     string `json:"phase,omitempty"`
+	CycleID   string `json:"cycle_id,omitempty"`
+	ErrorCode string `json:"error_code,omitempty"`
+	Reason    string `json:"reason,omitempty"`
+	State     string `json:"state,omitempty"`
+	Message   string `json:"msg,omitempty"`
+	// Lines is how many log lines of the same check describe this problem.
+	Lines          int    `json:"lines"`
 	Recommendation string `json:"recommendation,omitempty"`
 }
 
@@ -50,6 +52,7 @@ type Analysis struct {
 	Reasons         map[string]int `json:"reasons"`
 	States          map[string]int `json:"states"`
 	Messages        map[string]int `json:"messages"`
+	Outages         []Outage       `json:"outages"`
 	RecentErrors    []LogRecord    `json:"recent_errors"`
 	Findings        []Finding      `json:"findings"`
 	Frequent        []Frequency    `json:"frequent"`

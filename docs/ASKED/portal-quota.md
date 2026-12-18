@@ -12,7 +12,7 @@
 ### 2026-12-11 - Random refresh gap
 - **Question:** After moving to 15 minutes, Mefamex asked for a random gap.
 - **Options:** Open-ended question
-- **Decision:** Each refresh waits a random 15-30 minutes; quota older than 30 minutes is stale. Cookie reuse is still checked in the live test.
+- **Decision:** Each refresh waits a random 15-30 minutes; quota older than 30 minutes is stale. Cookie reuse is still checked in the live test (2026-12-19: not checked yet, moved to the backlog in `docs/TODO.md`).
 - **Rationale:** No fixed login pattern on the portal; fewer logins (about 64 a day on average).
 - **Raw Answer:** "15-30dk arası rasgele baksak nasıl olur. yine testte daha detaylı görürüz" (source: WhatsApp chat)
 - **Decided By:** Developer

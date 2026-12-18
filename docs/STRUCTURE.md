@@ -28,16 +28,16 @@
 - internal/              # Private application packages
     - cli/               # CLI dispatch, run/once/check(doctor)/quota/status/logout/logs/paths/open/update/version, settings, usage
     - config/            # Config loading, config.yaml, atomic key editing, validation, env, .env parser, platform paths
-    - daemon/            # Keep-alive loop, verify retries, backoff, quota refresh, runtime state
+    - daemon/            # Keep-alive loop, verify retries, backoff, quota refresh, outage + daily history, runtime state
     - fsutil/            # Atomic file write/replace (POSIX rename, Windows MoveFileExW)
     - logx/              # Structured slog, masking, rotation, KVKK export, inspect analyzer
     - netinfo/           # Optional SSID adapters (Linux nmcli --rescan no, iwgetid, Windows, macOS)
     - open/              # Cross-platform file manager launcher (explorer.exe, open, xdg-open)
-    - plugin/            # NerveDispatch/wifiSentinel JSON schemas + status + run.lock (OS file lock)
+    - plugin/            # NerveDispatch/wifiSentinel JSON schemas + status + history + run.lock (OS file lock)
     - portal/            # Hardened captive-portal HTTP client (multi-URL check, login, quota, End Session)
     - update/            # GitHub Releases check + SHA-256 verified self-update (`update --apply`), semver + git-describe compare
 - launchers/             # Double-click launcher templates (`gsbwifi-alive.cmd`, `.command`, `.desktop`, `-launcher.sh`)
-- docs/                  # TODO, NOTES, STRUCTURE, ASK + ASKED/ decisions, features/, completion log
+- docs/                  # TODO, NOTES, STRUCTURE, ASK + ASKED/ decisions, features/, completion log, archive/ (older completion log, first plan)
 - dist/                  # (generated) Builds + release artifacts
 - .env.example           # Credential template; real `.env` is local/private
 - config.example.yaml    # Config template; real `config.yaml` is local
@@ -48,9 +48,11 @@
 - `cmd/gsbwifi-alive/main.go` # thin CLI entrypoint and release version.
 - `internal/cli/app.go` # root dispatch + legacy aliases + `Main`.
 - `internal/cli/cmd_run.go` # `run` (`--replace`), interactive setup fallback, log-level, daemon startup.
+- `internal/cli/shutdown_signals.go` # Ctrl+C, `SIGTERM`, `SIGHUP`; respects `nohup`.
 - `internal/cli/cmd_once.go` # single check, status output, log-level.
 - `internal/cli/cmd_check.go` # diagnostic check + report; optional login/logout tests + saved quota.
 - `internal/cli/cmd_quota.go` # read-only portal quota; human + `quota --json`.
+- `internal/cli/quota_forecast.go` # forecast and "kota bitti" text for `status`, `quota`, `run`.
 - `internal/cli/cmd_status.go` # `status`, `status --json`, printable status + quota.
 - `internal/cli/cmd_logout.go` # `EndSession`, status update + log-level.
 - `internal/cli/cmd_paths.go` # `paths`, `paths --json`.
@@ -81,13 +83,14 @@
 - `internal/logx/secret.go` # `Secret`, T.C. Kimlik masking, sensitive attr redaction.
 - `internal/logx/rotate.go` # `5 MB × 5` rotation.
 - `internal/logx/export.go` # `logs --export` flow; `redact.go` # strict/standard anonymization; `export_zip.go` # zip writer.
-- `internal/logx/analyze.go` # `logs inspect` entry (`Analyze`, `AnalyzeFile`); `analyze_{types,parse,findings,recommend,render,sanitize}.go` # parsing, problem localization, recommendations, output, safe scrub.
+- `internal/logx/analyze.go` # `logs inspect` entry (`Analyze`, `AnalyzeFile`); `analyze_{types,parse,findings,outages,recommend,render,sanitize}.go` # parsing, problem localization, recommendations, output, safe scrub.
 - `docs/features/logging.md` # log schema, phases, error/reason map, diagnostic + safe sharing guide.
 - `internal/plugin/status.go` # canonical status JSON.
 - `internal/plugin/lock.go` # single-run lock; `replace.go`, `replace_acquire.go` # cooperative `run --replace`; `flock_unix.go`, `flock_windows.go`, `flock_other.go`.
 - `internal/portal/{client,check,reachable,login,logout,errors,reason,textmatch}.go` # HTTP client, connectivity check, portal reachability, login, web logout, error codes, safe reasons, Turkish text matching.
 - `cmd/gsbwifi-alive/modular_test.go` # 250-line limit for production Go files.
 - `internal/plugin/history.go` # `history.json`: quota samples, daily totals, forecast; `internal/daemon/history.go` # written only by `run`.
+- `internal/daemon/cycle.go`, `portal_steps.go`, `cyclelog.go` # one check: probe, login, verify, log line; `events.go`, `outage.go` # network change, resume, end of an outage.
 - `internal/plugin/quota.go` # quota contract + refresh gap (`QuotaRefreshMin`/`QuotaRefreshMax`); `internal/daemon/quota.go` # refresh in `run`.
 - `internal/plugin/paths.go` # canonical paths JSON.
 - `plugin.yaml` # NerveDispatch plugin manifest.

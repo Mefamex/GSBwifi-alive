@@ -11,6 +11,27 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
+## Unreleased
+
+### Added
+
+- **Outage end in the log :** when the internet is back, `run` writes one line (`connection restored`) with the start, the duration and the number of failed checks.
+- **Outage list in `logs inspect` :** start, end, duration and first error of every outage, also for logs written by older versions (`outages` in `--json`).
+
+### Fixed
+
+- **False outage on exit :** stopping `run` in the middle of a check was recorded as a lost connection in `status` and in the daily summary. The last real result is kept now.
+
+### Changed
+
+- **Shorter `logs inspect` :** the lines of one failed check are shown as one problem instead of three or four, stopping the program is no longer listed as a problem, and quota warnings have their own advice.
+- **Help text :** `help settings` works, and `help` describes `logout` and `update --apply` correctly.
+- **Docs :** both READMEs cover the quota forecast, the daily summary, `history.json`, every `last_error` value and (Turkish) the exit codes.
+
+### Security
+
+- **Wi-Fi names in `logs inspect --json` :** the report people are asked to send contained the names of their networks. Names, user folders and addresses are replaced with codes now.
+
 ## 2026-12-19 | v0.1.7 | Faster login, quota forecast, and a quieter log
 
 ### Added

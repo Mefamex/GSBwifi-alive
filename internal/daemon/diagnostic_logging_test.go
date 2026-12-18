@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"strings"
 	"testing"
-	"time"
 
+	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 	"github.com/Mefamex/GSBwifi-alive/internal/portal"
 )
 
@@ -111,11 +111,12 @@ func TestRunLogsBackoffAndNextCycle(t *testing.T) {
 	runner.cfg.CheckInterval = 60_000_000_000 // 60s in ns
 
 	ctx, cancel := context.WithCancel(context.Background())
-	done := make(chan error, 1)
-	go func() { done <- runner.Run(ctx) }()
-	time.Sleep(50 * time.Millisecond)
-	cancel()
-	<-done
+	defer cancel()
+	// Stop after the first finished check; a stop during it logs no next cycle.
+	runner.onCycle = func(plugin.Status) { cancel() }
+	if err := runner.Run(ctx); err != nil {
+		t.Fatal(err)
+	}
 
 	out := buf.String()
 	for _, want := range []string{"phase=next_cycle", "next_check_at=", "delay_ms=", "failures=", "backoff_multiplier=", "cycle_id=", "daemon stopped", "reason="} {

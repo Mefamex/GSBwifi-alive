@@ -29,6 +29,8 @@ func RenderAnalysis(report Analysis) string {
 		fmt.Fprintf(&b, "reason: %s\n", joinCounts(report.Reasons))
 	}
 
+	renderOutages(&b, report.Outages)
+
 	b.WriteString("\n=== Problem lokalizasyonu ===\n")
 	if len(report.Findings) == 0 {
 		b.WriteString("Sorun satırı bulunamadı.\n")
@@ -38,8 +40,8 @@ func RenderAnalysis(report Analysis) string {
 		max = len(report.Findings)
 	}
 	for _, finding := range report.Findings[len(report.Findings)-max:] {
-		fmt.Fprintf(&b, "- time=%s level=%s component=%s phase=%s cycle_id=%s state=%s error_code=%s reason=%s msg=%q\n",
-			orDash(finding.Time), orDash(finding.Level), orDash(finding.Component), orDash(finding.Phase), orDash(finding.CycleID), orDash(finding.State), orDash(finding.ErrorCode), orDash(finding.Reason), finding.Message)
+		fmt.Fprintf(&b, "- time=%s level=%s component=%s phase=%s cycle_id=%s state=%s error_code=%s reason=%s satır=%d msg=%q\n",
+			orDash(finding.Time), orDash(finding.Level), orDash(finding.Component), orDash(finding.Phase), orDash(finding.CycleID), orDash(finding.State), orDash(finding.ErrorCode), orDash(finding.Reason), finding.Lines, finding.Message)
 		if finding.Recommendation != "" {
 			fmt.Fprintf(&b, "  → %s\n", finding.Recommendation)
 		}

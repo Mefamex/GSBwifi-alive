@@ -3,7 +3,7 @@
 > **What It Does:** Defines the local structured log format, rotation, phase/error/reason schema, `logs inspect` diagnosis workflow, and safe anonymized sharing (`logs export` / `logs --export`).  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-12, commit `5254e6f`  
+> **Last verified:** 2026-12-19, commit `cb8524a`  
 > **Verification command:** `go test -count=1 ./internal/logx/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -46,7 +46,7 @@ Cycle fields:
 | Field | Meaning |
 | :--- | :--- |
 | `cycle_id`, `cycle_seq` | Correlate all lines from one daemon check; `cycle-N`. |
-| `phase` | `cycle_started`, `ssid`, `portal_check`, `portal_check_skipped`, `login`, `verify`, `quota`, `status_write`, `cycle_finished`, `next_cycle`, `resume`, `daily_summary`, `history`, `check_started`, `check_finished`, `test_login`, `test_logout`, `logout`. |
+| `phase` | `cycle_started`, `ssid`, `portal_check`, `portal_check_skipped`, `login`, `verify`, `quota`, `status_write`, `cycle_finished`, `next_cycle`, `resume`, `outage`, `daily_summary`, `history`, `check_started`, `check_finished`, `test_login`, `test_logout`, `logout`. |
 | `state` | `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. |
 | `check_status`, `verify_status`, `verify_attempts` | What `CheckInternet` saw before/after login and how many verification probes ran. |
 | `duration_ms` (every phase), `login_duration_ms` (verify) | Timing in milliseconds. |
@@ -62,9 +62,10 @@ Cycle fields:
 | `remaining_mb` | `phase=quota`: remaining/total MB per package, e.g. `Total 9980.81/32768.00`. |
 | `previous_ssid`, `current_ssid` | `msg="network changed"`: the Wi-Fi network changed since the last known one. |
 | `day`, `checks`, `outages`, `offline_seconds`, `logins`, `quota_used_mb` | `phase=daily_summary`: totals of a finished day, written at the first check of the next recorded day. Outages shorter than `check_interval` can be missed; sleep is not counted. |
+| `started_at`, `offline_seconds`, `failed_checks`, `first_error_code`, `logged_in` | `phase=outage`, `msg="connection restored"`: one line when the internet is back (`run` only). Sleep is not counted in `offline_seconds`. |
 | `late_seconds`, `due_at` | `phase=resume`: the check ran at least 30 s late (sleep or clock change), which explains a gap in the log. |
 
-A healthy check writes one INFO line (`connectivity cycle`). `cycle started`, `connectivity check completed` and `next cycle scheduled` are DEBUG for healthy checks; the last two stay INFO when something is wrong.
+A healthy check writes one INFO line (`connectivity cycle`). `cycle started`, `connectivity check completed` and `next cycle scheduled` are DEBUG for healthy checks; the last two stay INFO when something is wrong. A check cut off because the program is stopping is neither logged as a problem nor counted as an outage; `state.json` keeps the last real result.
 
 ## What happens on common problems
 
@@ -108,9 +109,10 @@ gsbwifi-alive logs inspect --max-bytes 10000000
 `logs inspect` prints:
 
 - time range
-- levels, components, phases, states, error codes, reasons
-- **problem localization** (`component`, `phase`, `cycle_id`, `error_code`, `reason`, `state`, `msg`)
-- recent problems
+- levels, components, states, error codes, reasons (`--json` also has phases and messages)
+- **outages** of `run`: start, end, duration, failed checks, first error code (`outages` in `--json`); not affected by the filters
+- **problem localization** (`component`, `phase`, `cycle_id`, `error_code`, `reason`, `state`, `msg`); the lines of one check are one entry and `satır` (`lines`) says how many they were
+- recent problems (`recent_errors`, `--json` only)
 - top repeated values
 - recommendations
 
@@ -134,7 +136,7 @@ gsbwifi-alive logs export --level strict --yes --out destek.zip
 gsbwifi-alive logs --export --redact-level standard
 ```
 
-`logs inspect` removes obvious passwords/tokens/cookies/authorization values and checksum-valid T.C. Kimlik No values. `logs --export` additionally applies strict/standard anonymization for SSID/BSSID/MAC/IP/email/hostname/user/local literals + known secrets. **Do not send `.env`, `config.yaml` secrets, screenshots of credentials, raw portal responses, or raw logs if leakage is suspected.**
+`logs inspect` removes obvious passwords/tokens/cookies/authorization values and checksum-valid T.C. Kimlik No values, and replaces Wi-Fi names, user folder names, IP/MAC and e-mail addresses with per-report codes. `logs --export` additionally applies strict/standard anonymization for SSID/BSSID/MAC/IP/email/hostname/user/local literals + known secrets. **Do not send `.env`, `config.yaml` secrets, screenshots of credentials, raw portal responses, or raw logs if leakage is suspected.**
 
 ## What is never logged
 
@@ -146,7 +148,7 @@ gsbwifi-alive logs --export --redact-level standard
 ## Source pointers
 
 - `internal/logx/logger.go`, `secret.go`, `rotate.go`, `export.go`, `export_zip.go`, `redact.go`
-- `internal/logx/analyze.go`, `internal/cli/cmd_logs.go`, `internal/cli/cmd_logs_inspect.go`
-- `internal/daemon/daemon.go`, `portal_steps.go`
+- `internal/logx/analyze*.go` (`analyze_outages.go`), `internal/cli/cmd_logs.go`, `internal/cli/cmd_logs_inspect.go`
+- `internal/daemon/cyclelog.go`, `portal_steps.go`, `events.go`, `outage.go`, `history.go`
 - `internal/portal/check.go`, `login.go`, `reason.go`
 - `internal/cli/cmd_check.go`, `cmd_once.go`, `cmd_run.go`, `cmd_logout.go`, `settings*.go`

@@ -23,6 +23,10 @@ func timeLess(a, b string) bool {
 }
 
 func isProblemRecord(rec LogRecord) bool {
+	// Stopping the program is not a problem; its line repeats the last state.
+	if rec.Message == "daemon stopped" {
+		return false
+	}
 	if rec.Level == "ERROR" || rec.Level == "WARN" || rec.Level == "WARNING" {
 		return true
 	}
@@ -41,6 +45,13 @@ func findings(records []LogRecord) []Finding {
 		if !isProblemRecord(rec) {
 			continue
 		}
+		if len(out) > 0 && sameProblem(out[len(out)-1], rec) {
+			last := &out[len(out)-1]
+			last.Lines++
+			last.State = valueOr(last.State, rec.State)
+			last.Reason = valueOr(last.Reason, rec.Reason)
+			continue
+		}
 		out = append(out, Finding{
 			Time:           rec.Time,
 			Level:          rec.Level,
@@ -51,10 +62,23 @@ func findings(records []LogRecord) []Finding {
 			Reason:         rec.Reason,
 			State:          rec.State,
 			Message:        rec.Message,
+			Lines:          1,
 			Recommendation: recommendationFor(rec.ErrorCode, rec.Reason, inferPhase(rec), rec.Message),
 		})
 	}
 	return out
+}
+
+// sameProblem reports whether rec repeats last: the detail line of a check is
+// followed by its summary, the next schedule and the command result.
+func sameProblem(last Finding, rec LogRecord) bool {
+	if last.Component != valueOr(rec.Component, "unknown") || last.ErrorCode != rec.ErrorCode {
+		return false
+	}
+	if rec.CycleID != "" {
+		return rec.CycleID == last.CycleID && rec.ErrorCode != ""
+	}
+	return rec.ErrorCode != "" && strings.HasSuffix(rec.Message, "command completed")
 }
 
 func inferPhase(rec LogRecord) string {

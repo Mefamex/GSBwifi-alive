@@ -8,14 +8,14 @@
 | **Website**  | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **License**  | MIT                                                                             |
 | **Created**  | 2026-12-08                                                                      |
-| **Updated**  | 2026-12-13                                                                      |
+| **Updated**  | 2026-12-19                                                                      |
 | **Stack**    | Go 1.25, `gopkg.in/yaml.v3`, `golang.org/x/term`, `CGO_ENABLED=0`             |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Status**   | Active Development                                                              |
 
 GSBWIFI captive portal automatic login and keep-alive. It probes connectivity, signs in over HTTPS, verifies the session, and exposes local JSON state. One static binary serves terminal users and `wifiSentinel` / `NerveDispatch`; no runtime dependency or `sudo` is required.
 
-> **Starting a session (developer or AI agent):** All working documents live under [`docs/`](./docs/). Read [`docs/TODO.md`](./docs/TODO.md), [`docs/NOTES.md`](./docs/NOTES.md), and [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) in order. No private local notes are required.
+> **Starting a session (developer or AI agent):** All working documents live under [`docs/`](./docs/). Read [`docs/TODO.md`](./docs/TODO.md), [`docs/NOTES.md`](./docs/NOTES.md), and [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) in order. Private notes (`docs/NOTES.local.md`) are optional and never in the repository.
 
 ## 1. Architecture and Preview
 
@@ -23,7 +23,7 @@ GSBWIFI captive portal automatic login and keep-alive. It probes connectivity, s
 [connectivity probe] -> 204 ok / 302 to portal host -> [HTTPS login] -> [verify] -> state.json -> status --json -> wifiSentinel / NerveDispatch
 ```
 
-Each cycle checks the configured connectivity endpoint. A matching redirect to the portal host triggers login (so does a probe that times out while the portal itself answers over HTTPS), a short recheck verifies it, and the result is written atomically. An optional `target_ssid` filter narrows portal handling; it is not required for detection. Disconnected checks poll every 10 seconds instead of the normal interval. Rejected credentials stop automatic login until credentials change or the process restarts. CAPTCHA and OTP are reported, never solved.
+Each cycle checks the configured connectivity endpoint. A matching redirect to the portal host triggers login (so does a probe that gets no answer within 10 seconds while the portal itself answers over HTTPS), a short recheck verifies it, and the result is written atomically. An optional `target_ssid` filter narrows portal handling; it is not required for detection. Disconnected checks poll every 10 seconds instead of the normal interval. Rejected credentials stop automatic login until credentials change or the process restarts. CAPTCHA and OTP are reported, never solved.
 
 **Integration.** [`plugin.yaml`](./plugin.yaml) exposes `status_cmd`, `paths_cmd`, `login-now`, `logout`, and `export-logs` for NerveDispatch. `wifiSentinel` can run `gsbwifi-alive status --json`, for example through `WIFISENTINEL_PORTAL_HELPER_STATUS_CMD`. `login_in_progress` and `portal_login_needed` mean waiting for portal login; `captcha_required`, `login_failed`, `invalid_credentials`, and `stale` status details require attention. `invalid_credentials` prints `gsbwifi-alive settings set`.
 
@@ -34,15 +34,17 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 - **Safe failure handling:** rejected credentials stop retries (a double-click window asks for them again in place); CAPTCHA backs off; errors are classified without response bodies; a single-run lock protects state.
 - **Fresh status:** `status` / `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, and PID checks. Old snapshots from a stopped process become `disconnected`, not stale portal failures.
 - **Portal quota:** `quota` / `quota --json`; two-package output where present; `details.quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`; refresh every 15-30 minutes (random) while `run` is open. Per package: `package_type`, `total_quota_mb`, `remaining_quota_mb`, `start_date`, `end_date`, `remaining_time`.
-- **Portable output:** human-readable Turkish CLI, quiet console logs, `-v` / `--verbose`, `--log-level debug`, rotated file logs, `logs inspect`, anonymized `logs --export`.
+- **Portable output:** human-readable Turkish CLI, quiet console logs, `-v` / `--verbose`, `--log-level debug`, rotated file logs, `logs inspect` (outage list, findings, advice), anonymized `logs --export`.
 - **Double click:** Windows `.cmd`, macOS `.command`, Linux `.desktop`, and shell launchers ask for missing credentials, start foreground protection, print progress, and pause where needed.
+
+- **Quota forecast and daily summary:** once `run` has at least 12 hours of data, `status`, `quota` and the `run` window show the average daily use and warn when the quota would run out before its renewal (`daily_usage_mb`, `estimated_empty_at` in JSON); a used-up quota is shown as "kota bitti". `status` also shows today and yesterday: outages, offline time, logins, quota used.
 
 ## 3. Tech Stack and Requirements
 
 - Released binaries need no Go, account, administrator rights, or extra runtime. Builds use `CGO_ENABLED=0` for Linux, macOS, and Windows on AMD64 and ARM64.
 - Source builds require Go 1.25+. `make build` builds for this OS; `make snapshot` (GoReleaser) builds the same archives as a release. Release archives need neither.
 - A terminal is required for interactive setup. Non-interactive runs need `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`, or pre-saved credentials; passwords can also be piped with `--password-stdin`.
-- Optional location permission can improve SSID reading on Windows 11 (24H2+), macOS 14+, or macOS 15+. SSID reading is not needed for basic portal detection. Disable randomized MAC on portal Wi-Fi. Disable `sudo`; none is used.
+- Optional location permission can improve SSID reading on Windows 11 (24H2+) or macOS 14+. SSID reading is not needed for basic portal detection. Turn off the randomized MAC address for the portal Wi-Fi. Do not use `sudo`; it is never needed.
 - `target_ssid` with Turkish characters may not match on Windows (`netsh` prints the OEM code page, CP857); leave it empty in that case.
 
 ## 4. Installation and Quick Start
@@ -118,7 +120,7 @@ gsbwifi-alive settings set            # hidden password, asked twice
 gsbwifi-alive settings keys           # list editable config.yaml keys (--json)
 gsbwifi-alive settings set log_level=debug
 gsbwifi-alive logs --tail 100         # recent logs
-gsbwifi-alive logs inspect            # findings and recommendations
+gsbwifi-alive logs inspect            # outages, findings and recommendations
 gsbwifi-alive logs export --level strict --yes
 gsbwifi-alive logout                  # end internet session (portal `End Session`, not web `/logout`)
 gsbwifi-alive version --json --check
@@ -128,7 +130,7 @@ Global `-v`, `--verbose`; per-command `--log-level`, `-c`, `--config`, `--help`.
 
 **Exit codes.** `0` success / connected; `1` configuration, I/O, unknown command, or general error; `2` `login_failed` / `captcha_required`; `3` disconnected or `check` found no session. `once` returns `2` for rejected credentials and CAPTCHA, `3` when not connected. `settings show` does not fail merely because credentials are missing.
 
-**`status --json`.** `state` is `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, or `disconnected`. `last_error` is `""`, `tls_error`, `timeout`, `cross_host_redirect`, `invalid_credentials`, `captcha_required`, `http_error`, or `network_error`. `details.stale`, `details.internet_online`, `details.current_ssid`, `details.target_ssid`, `details.last_login_at`, `details.pid`, `details.os`, `details.arch`, `details.on_target_network`, `details.untrusted_fields`. Stale output keeps schema fields; no fields are removed. Human stale output says to start `gsbwifi-alive run`. Source fields are otherwise documented in [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) and `plugin.yaml`.
+**`status --json`.** `state` is `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, or `disconnected`. `last_error` is `""`, `tls_error`, `timeout`, `cross_host_redirect`, `invalid_credentials`, `login_failed`, `captcha_required`, `http_error`, or `network_error`. `details.stale`, `details.internet_online`, `details.current_ssid`, `details.target_ssid`, `details.last_login_at`, `details.pid`, `details.os`, `details.arch`, `details.on_target_network`, `details.untrusted_fields`, and the quota fields `details.quota_packages`, `details.last_quota_check_at`, `details.quota_stale`, `details.quota_error`. Stale output keeps schema fields; no fields are removed. Human stale output says to start `gsbwifi-alive run`. Source fields are otherwise documented in [`docs/STRUCTURE.md`](./docs/STRUCTURE.md) and `plugin.yaml`.
 
 ### While it runs
 
@@ -142,7 +144,7 @@ The program works only while its terminal window is open. Closing the window or 
 4. **No redirect following.** Same-host login redirects are inspected for failure markers; other redirects are classified, not followed.
 5. **No proxy inheritance.** Environment or system proxies cannot reroute portal traffic. No CAPTCHA / OTP automation; no human verification bypass.
 6. **No password leaks.** Credentials are masked in settings/log output, not printed by `logs`; `.env` uses `0600`; `--password` exposes argv/history, prefer hidden input or `--password-stdin`.
-7. **KVKK-friendly logs.** T.C. Kimlik No checksum masking, sensitive attributes scrubbed, no portal bodies; `logs --export` anonymizes hostname, username, SSID/BSSID/MAC, IP, email, secrets; `--yes` confirms, `strict` gives `***`. `.env`, logs, and `state.json` are local.
+7. **KVKK-friendly logs.** T.C. Kimlik No checksum masking, sensitive attributes scrubbed, no portal bodies; `logs --export` anonymizes hostname, username, SSID/BSSID/MAC, IP, email, secrets; `--yes` confirms, `strict` gives `***`. `logs inspect` hides Wi-Fi names, user folders and addresses too. `.env`, logs, `state.json`, and `history.json` (quota reads and 31 days of totals) stay on the computer.
 8. **No Wi-Fi takeover.** No adapter toggles, network priority changes, SSID switching, or failover. No secrets in repo. No `sudo`. Own errors are reported; nothing is silently hidden.
 
 ## 8. Project Structure (Root)
