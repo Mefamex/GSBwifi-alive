@@ -64,6 +64,10 @@ func cmdHelp(args []string, stdout, stderr io.Writer) int {
 	if topic == "doctor" {
 		topic = "check"
 	}
+	if topic == "settings" || topic == "config" {
+		printConfigUsage(stdout)
+		return exitOK
+	}
 	if !printCommandHelp(stdout, topic) {
 		fmt.Fprintf(stderr, "bilinmeyen komut: %s\nTüm komutlar için: gsbwifi-alive help\n", args[0])
 		return exitError
@@ -135,7 +139,7 @@ Komutlar:
   run        Pencere açık kaldığı sürece oturumu koru (ön planda çalışır)
   once       Tek kontrol yap ve çık
   status     Son durumu göster (--json: wifiSentinel/NerveDispatch sözleşmesi)
-  logout     Portaldan çıkış yap (test)
+  logout     İnternet oturumunu portaldan sonlandır
   check      Canlı teşhis (--test-login, --test-logout, --json)
   quota      Portal kota bilgilerini göster (--json)
   paths      Platform standardı yolları göster (--json)
@@ -144,7 +148,7 @@ Komutlar:
   config     Kimlik bilgisi ve ayarları yönet (set, show, init, path)
   settings   config için kısa kullanıcı komutu; argümansız show
   version    Sürümü yazdır (--json, --check)
-  update     Yeni sürüm var mı kontrol et (yalnızca bildirir)
+  update     Yeni sürüm var mı kontrol et (--apply: SHA-256 doğrulayarak kur)
   help       Bu metni göster; help <komut> ile komut yardımı
 
 Seçenekler (ilgili komutlarda):

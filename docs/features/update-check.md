@@ -3,7 +3,7 @@
 > **What It Does:** Checks for newer GitHub releases (`update` notifies only; `update --apply` downloads and installs with SHA-256 verification).  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-13, commit `4b0738a`  
+> **Last verified:** 2026-12-19, commit `cb8524a`  
 > **Verification command:** `go test -race -count=1 ./internal/update/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -52,4 +52,4 @@ Version comes from `-ldflags`, else `debug.ReadBuildInfo`, else `dev` (`docs/NOT
 
 - **Decisions:** `docs/ASK.md` D-15
 - **Open tasks:** None
-- **History:** `docs/TODO.DONE.md` (2026-12-09)
+- **History:** `docs/archive/todo.done/2026-12.md` (2026-12-09)

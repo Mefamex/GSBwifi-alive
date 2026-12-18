@@ -25,6 +25,8 @@
 ### Changed
 
 - **Shorter `logs inspect` :** the lines of one failed check are shown as one problem instead of three or four, stopping the program is no longer listed as a problem, and quota warnings have their own advice.
+- **Help text :** `help settings` works, and `help` describes `logout` and `update --apply` correctly.
+- **Docs :** both READMEs cover the quota forecast, the daily summary, `history.json`, every `last_error` value and (Turkish) the exit codes.
 
 ### Security
 
