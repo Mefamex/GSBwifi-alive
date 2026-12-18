@@ -74,29 +74,34 @@ jobs:
             fi
           fi
 
-  vulncheck:
-    name: govulncheck + staticcheck
+  # Analyzer versions are pinned in the Makefile; CI runs the same targets as
+  # a developer does locally (make staticcheck / make vuln), for linux,
+  # windows and darwin. The pinned tools need Go >= 1.26, and release binaries
+  # are built with the latest stable Go, so both jobs use stable Go: govulncheck
+  # then scans the standard library that ships in the binaries.
+  staticcheck:
+    name: staticcheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Release binaries are built with the latest stable Go, so scan the
-      # standard library of that toolchain rather than the go.mod minimum.
       - uses: actions/setup-go@v5
         with:
           go-version: stable
           cache: true
-      - name: govulncheck
-        run: |
-          go install golang.org/x/vuln/cmd/govulncheck@latest
-          govulncheck ./...
-          GOOS=windows govulncheck ./...
-          GOOS=darwin govulncheck ./...
-      - name: staticcheck
-        run: |
-          go install honnef.co/go/tools/cmd/staticcheck@latest
-          staticcheck ./...
-          GOOS=windows staticcheck ./...
-          GOOS=darwin staticcheck ./...
+      - name: make staticcheck
+        run: make staticcheck
+
+  vulncheck:
+    name: govulncheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: true
+      - name: make vuln
+        run: make vuln
 
   secrets:
     name: gitleaks
