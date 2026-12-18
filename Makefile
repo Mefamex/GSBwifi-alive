@@ -5,9 +5,15 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 BUILD_DATE ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
+# Pinned analyzer versions; CI runs the same targets. staticcheck 2026.2.2 = module v0.8.2.
+STATICCHECK_VERSION ?= v0.8.2
+GOVULNCHECK_VERSION ?= v1.11.0
+LINT_GOOS := linux windows darwin
+TOOLS := $(CURDIR)/.tools
+
 .DEFAULT_GOAL := help
 
-.PHONY: help all install reinstall update run build test test-race vet fmt lint verify hooks snapshot clean remove dist
+.PHONY: help all install reinstall update run build test test-race vet fmt lint staticcheck vuln verify hooks snapshot clean remove dist
 
 help: ## Show the targets
 	@LC_ALL=C grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -45,11 +51,19 @@ vet: ## go vet
 fmt: ## gofmt -w (rewrites files)
 	gofmt -w .
 
-lint: ## Check only: gofmt -l, vet, staticcheck if installed
+lint: ## Check only: gofmt -l, vet, staticcheck (3 OS)
 	@test -z "$$(gofmt -l .)" || { echo "gofmt kontrolü başarısız"; gofmt -l .; exit 1; }
 	$(GO) vet ./...
-	@if command -v staticcheck >/dev/null 2>&1; then staticcheck ./...; else echo "staticcheck yok; CI çalıştırır"; fi
+	$(MAKE) staticcheck
 	@if command -v golangci-lint >/dev/null 2>&1; then golangci-lint run; else echo "golangci-lint yok; go vet kullanıldı"; fi
+
+staticcheck: ## staticcheck for linux/windows/darwin (pinned version, installed into .tools/)
+	GOBIN=$(TOOLS) $(GO) install honnef.co/go/tools/cmd/staticcheck@$(STATICCHECK_VERSION)
+	@for os in $(LINT_GOOS); do echo "staticcheck GOOS=$$os"; GOOS=$$os $(TOOLS)/staticcheck ./... || exit 1; done
+
+vuln: ## govulncheck for linux/windows/darwin (pinned version, installed into .tools/, needs network)
+	GOBIN=$(TOOLS) $(GO) install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION)
+	@for os in $(LINT_GOOS); do echo "govulncheck GOOS=$$os"; GOOS=$$os $(TOOLS)/govulncheck ./... || exit 1; done
 
 verify: ## Full check: gofmt, vet, test, race, build
 	@test -z "$$(gofmt -l .)" || { echo "gofmt kontrolü başarısız"; gofmt -l .; exit 1; }
@@ -68,7 +82,7 @@ snapshot: ## Release archives in dist/ with GoReleaser, no publish
 # Cleanup
 clean: ## Remove build outputs
 	rm -f $(BINARY) $(BINARY).exe
-	rm -rf dist
+	rm -rf dist .tools
 
 remove: clean ## clean + disable git hooks (keeps docs/NOTES.local.md)
 	-git config --unset core.hooksPath
