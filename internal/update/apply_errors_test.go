@@ -236,8 +236,9 @@ func TestApplyErrorPaths(t *testing.T) {
 }
 
 func TestApplyDevBuildRefuses(t *testing.T) {
+	var nilCtx context.Context // Apply must also accept a nil context.
 	for _, current := range []string{"", "dev"} {
-		res := Apply(nil, ApplyOptions{Current: current}) //nolint:staticcheck // nil ctx is handled on purpose
+		res := Apply(nilCtx, ApplyOptions{Current: current})
 		if res.Error == "" || res.Updated {
 			t.Fatalf("current=%q: expected dev refusal, got %+v", current, res)
 		}
