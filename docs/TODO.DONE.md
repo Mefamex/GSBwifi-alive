@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-19 01:30 +03:00 - Quota refresh reuses the portal web session
+- **Changes:** `Portal.QuotaSession` keeps the quota cookie jar in memory, falls back to a single fresh login when it no longer shows the quota page, drops it on any error; `web_session` field in `phase=quota` log lines (`internal/portal/quota_session.go`, `internal/daemon/quota.go`).
+- **Verification:** `go test -count=1 ./...` → ok; `internal/portal/quota_session_test.go` (reuse, expiry by redirect and by login form, error, forget). Live observation still open in `docs/TODO.md`.
+
 ### 2026-12-19 01:02 +03:00 - Documentation review
 - **Changes:** READMEs, NOTES (revisions, nothing erased), ASK (A-4, D-20, revisions), STRUCTURE, all feature docs, TODO (quota observation done, W-5 already done in wifiSentinel); entries up to 2026-12-11 moved to `docs/archive/todo.done/2026-12.md`.
 - **Verification:** every identifier in backticks checked against the code; `go test ./cmd/...` (links, index, dashes) ok; history scan of all refs and of all PR, issue and release texts: no private data (`docs/NOTES.md` section 7).
@@ -78,13 +82,3 @@
   - Added `internal/fsutil/acl{,_windows,_other}.go` (`ICACLSArgs`, `HardenPrivateFileACL`) and `settings set --harden-acl` to optionally apply `icacls <env> /inheritance:r /grant:r "%USERNAME%:R,W"` on Windows (and `0600` on POSIX) without invoking a shell.
   - Updated `docs/TODO.md`, `docs/features/settings.md`, `docs/STRUCTURE.md`, `CHANGELOG.md`, `README.md`, and `README.tr.md`.
 - **Verification:** `make verify` (`gofmt`, `go vet`, `go test ./...`, `go test -race ./...`, `make build`) + `GOOS=windows GOARCH=amd64 go build ./...` → exit 0.
-
-### 2026-12-12 20:50 +03:00 - PRs #10/#11/#12/#15/#16 merged + log-driven fixes
-- **Changes:**
-  - Merged contributor PRs #16 (EndSession web-session fallback), #12 (`portal.test_urls` multi-URL connectivity check), #10 (`settings set <key> <val>`, `settings keys`, `settings show --json/--defaults`), #11 (`open`, `version --json/--check`, edit-distance suggestions), and #15 (`logs export --level`, `doctor` alias).
-  - Fixed 3 bugs observed in live Linux logs (`~/.local/state/gsbwifi-alive/logs/gsbwifi-alive.log`):
-    1. `internal/netinfo/ssid_linux.go`: added `--rescan no` to `nmcli dev wifi list` (cuts SSID lookup from ~4s active scan to ~10ms).
-    2. `internal/daemon/portal_steps.go`: added bounded post-login `verify()` retries (3 attempts, 4s per-attempt timeout, 1s delay) so brief GSBWIFI NAT activation latency no longer causes false `login_failed` + 2m backoff + empty `last_login_at`.
-    3. `internal/update/semver.go`: recognized `git describe` post-release suffixes (`-N-gHASH[-dirty]`, `-dirty`) so dev builds ahead of a tag do not falsely log `update available` for the older tag.
-  - Split `internal/config/edit.go` into `edit.go` + `edit_keys.go` and wired `portal.test_urls` preservation/editing into `SetConfigKey`, `EditableKeys`, and `settings show --json`.
-- **Verification:** `make verify` (`gofmt`, `go vet`, `go test ./...`, `go test -race ./...`, `make build`) → exit 0.

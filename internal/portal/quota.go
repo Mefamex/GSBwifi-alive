@@ -3,6 +3,7 @@ package portal
 import (
 	"context"
 	"errors"
+	"net/http"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 )
@@ -13,47 +14,52 @@ const (
 )
 
 // Quota reads portal quota information without changing the current internet
-// session. It creates a separate web session only when /index.html asks for
-// login, using the supplied portal credentials.
+// session. It reuses the web session kept from the previous read when it still
+// works (see QuotaSession) and otherwise creates a separate web session, logging
+// in only when /index.html asks for it.
 func (p *Portal) Quota(ctx context.Context, tcKimlik, sifre string) (plugin.QuotaReport, error) {
-	if p.login.Scheme != "https" {
-		return plugin.QuotaReport{}, &Error{Code: CodeHTTPError, Err: errors.New("login url must use https")}
-	}
+	report, _, err := p.QuotaSession(ctx, tcKimlik, sifre)
+	return report, err
+}
 
-	client, err := p.newWebSessionClient()
-	if err != nil {
-		return plugin.QuotaReport{}, err
+// quotaWithClient reads the quota with a fresh web session client. loggedIn
+// reports whether a portal login was sent (and the session is worth keeping).
+func (p *Portal) quotaWithClient(ctx context.Context, client *http.Client, tcKimlik, sifre string) (plugin.QuotaReport, bool, error) {
+	if p.login.Scheme != "https" {
+		return plugin.QuotaReport{}, false, &Error{Code: CodeHTTPError, Err: errors.New("login url must use https")}
 	}
 	indexURL := p.portalURL("/index.html")
 
 	body, needsLogin, err := p.fetchWebPage(ctx, client, indexURL)
 	if err != nil {
-		return plugin.QuotaReport{}, err
+		return plugin.QuotaReport{}, false, err
 	}
 	if !needsLogin {
 		if report, parseErr := parseQuotaReport(body); parseErr == nil {
-			return report, nil
+			return report, false, nil
 		}
 	}
 
+	loggedIn := false
 	if needsLogin || p.pageHasLoginForm(body) {
 		if err := p.webSessionLogin(ctx, client, tcKimlik, sifre); err != nil {
-			return plugin.QuotaReport{}, err
+			return plugin.QuotaReport{}, false, err
 		}
+		loggedIn = true
 		body, needsLogin, err = p.fetchWebPage(ctx, client, indexURL)
 		if err != nil {
-			return plugin.QuotaReport{}, err
+			return plugin.QuotaReport{}, false, err
 		}
 		if needsLogin {
-			return plugin.QuotaReport{}, &Error{Code: CodeInvalidCredentials, Err: errors.New("portal web session login rejected")}
+			return plugin.QuotaReport{}, false, &Error{Code: CodeInvalidCredentials, Err: errors.New("portal web session login rejected")}
 		}
 	}
 
 	report, err := parseQuotaReport(body)
 	if err != nil {
-		return plugin.QuotaReport{}, &Error{Code: CodeHTTPError, Err: err}
+		return plugin.QuotaReport{}, false, &Error{Code: CodeHTTPError, Err: err}
 	}
-	return report, nil
+	return report, loggedIn, nil
 }
 
 func (p *Portal) pageHasLoginForm(page string) bool {

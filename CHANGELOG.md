@@ -15,6 +15,7 @@
 
 ### Added
 
+- **Fewer portal logins for quota :** while `run` is open, a quota refresh reuses the portal web session (cookie) of the previous one and logs in again only when it has expired. The cookie stays in memory only. The log shows which happened (`web_session`).
 - **Outage end in the log :** when the internet is back, `run` writes one line (`connection restored`) with the start, the duration and the number of failed checks.
 - **Outage list in `logs inspect` :** start, end, duration and first error of every outage, also for logs written by older versions (`outages` in `--json`).
 
