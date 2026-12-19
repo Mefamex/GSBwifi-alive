@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-19 03:25 +03:00 - Release v0.1.9 prepared
+- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #31-#33, #39).
+- **Verification:** `make verify` → exit 0. Live on GSBWIFI (Linux, Go 1.27.5 build): `once` exit 0; `run` 150 s, 3 of 3 checks connected; a second build with a 75-90 s quota gap ran 300 s: silent probe, login verified at the first attempt, 4 of 4 quota reads, clean stop.
+
 ### 2026-12-19 02:50 +03:00 - All dependencies raised by hand, releases built with stable Go
 - **Root cause (release toolchain):** `release.yml` took the Go version from `go.mod`, so v0.1.8 was built with Go 1.25.0; `govulncheck -mode=binary` listed 65 standard library findings in it.
 - **Changes:** Go 1.26.0 minimum, `x/term` v0.49.0, `x/sys` v0.51.0, `gopkg.in/yaml.v3` → `go.yaml.in/yaml/v3` v3.0.6, `goversioninfo` v1.7.0, `checkout` v7, `setup-go` v7, `gitleaks-action` v3, `goreleaser-action` v7; release and build jobs use stable Go. `staticcheck` v0.8.2 and `govulncheck` v1.11.0 were already the newest.
@@ -70,10 +74,3 @@
 - **Verification:**
   - `make verify` (`go vet`, `go test ./...`, `go test -race ./...`, `make build`) → exit 0.
   - Live on GSBWIFI (Linux): `nmcli --rescan no` 11 ms; `quota --json` + `check --json` confirmed web-session login does not disrupt active internet; multi-URL (`generate_204`, `success.txt`, `connecttest.txt`) verified logged in (`connected`) and logged out (`portal_login_needed`); `logout` → 302 probe / 200 portal root → `once --json` restored (`connected`, `quota_stale: false`); `check --test-login --test-logout` ok → `once --json` restored; `status --json` retained last-known quota after exit.
-
-### 2026-12-13 02:35 +03:00 - wifiSentinel parity & hardening sprint
-- **Changes:**
-  - `netinfo`: forced `LC_ALL=C`/`LANG=C`, added Linux `iw dev <iface> link` fallback, dynamic macOS `networksetup -listallhardwareports` detection, and `PATH`-injected fake-tool tests.
-  - `logx`, `daemon`, `plugin`: added `SafeSSID` + `StripANSI`, path-username regex redaction, `urlHost` `<0x20`/`0x7f`/`ReplacementChar`/64-char hardening, `untrusted_fields` in `status --json`, and additive metadata in `paths --json`.
-  - `portal`, `cli`, `CI`: added `portalMarkers` fallback on custom `200 OK` probes, healthy-only `notifyUpdates` gating, `--replace` on interactive launch, `windows/arm64` build, 3-OS `-race -count=1`, CI `-trimpath` binary leak check, and 2h simulated-clock daemon test (`long_horizon_test.go`).
-- **Verification:** `make verify` (`go vet`, `go test ./...`, `go test -race ./...`, `make build`) → exit 0.

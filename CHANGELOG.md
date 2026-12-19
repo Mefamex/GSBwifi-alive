@@ -11,11 +11,11 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
-## Unreleased
+## 2026-12-19 | v0.1.9 | Built with current Go, updated dependencies
 
 ### Added
 
-- **Fewer portal logins for quota :** while `run` is open, a quota refresh reuses the portal web session (cookie) of the previous one and logs in again only when it has expired. The cookie stays in memory only. The log shows which happened (`web_session`).
+- **Fewer portal logins for quota :** when a quota refresh had to log in to the portal, the next ones in the same `run` reuse that web session (cookie) and log in again only when it has expired. The cookie stays in memory only. The log shows which happened (`web_session`).
 
 ### Security
 
