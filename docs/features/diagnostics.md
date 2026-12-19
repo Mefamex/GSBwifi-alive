@@ -1,6 +1,6 @@
 # Diagnostics
 
-> **What It Does:** Produces logs a friend can send and Claude/Mefamex can read to find where a problem is, without leaking credentials or personal data.  
+> **What It Does:** Produces logs a friend can send and the maintainer can read to find where a problem is, without leaking credentials or personal data.  
 > **Status:** Active  
 > **Private notes:** No  
 > **Last verified:** 2026-12-19, commit `cb8524a`  
