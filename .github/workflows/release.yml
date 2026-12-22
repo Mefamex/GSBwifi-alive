@@ -10,6 +10,11 @@ on:
 
 permissions:
   contents: write
+  # Build provenance attestation (actions/attest): OIDC token for the Sigstore
+  # certificate, the attestation record, and the artifact storage record.
+  id-token: write
+  attestations: write
+  artifact-metadata: write
 
 jobs:
   goreleaser:
@@ -35,3 +40,12 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Signed provenance for the archives and checksums.txt (names from
+      # .goreleaser.yaml archives/checksum). A failure fails the job; the release
+      # is only a draft, so it can be re-run before anyone publishes.
+      - uses: actions/attest@v4
+        with:
+          subject-path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/checksums.txt

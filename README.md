@@ -56,6 +56,8 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 3. Stop with Ctrl+C or close the window; an Explorer launch may pause for Enter before closing. Nothing is installed as a service or autostart entry.
 4. Unsigned binaries can trigger SmartScreen; choose "More info" then "Run anyway", or use organizational signing.
 
+**Verify a download (releases after v0.1.9):** each archive and `checksums.txt` carries GitHub build provenance, so you can check it came from this repository's release workflow: `gh attestation verify <file> --repo Mefamex/GSBwifi-alive`. Older releases have none. This does not remove SmartScreen or Gatekeeper warnings; it is not code signing.
+
 ### macOS
 
 1. Download the macOS `.tar.gz`, extract it, `chmod +x gsbwifi-alive`, then double-click `gsbwifi-alive.command`. Enter your T.C. Kimlik No; the password is hidden and requested twice. Keep the Terminal window open.
