@@ -8,7 +8,7 @@
 | **Web**      | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **Lisans**   | MIT                                                                             |
 | **Oluşturma** | 2026-12-08                                                                     |
-| **Güncelleme** | 2026-12-19                                                                    |
+| **Güncelleme** | 2026-12-22                                                                    |
 | **Teknoloji** | Go 1.26, `go.yaml.in/yaml/v3`, `golang.org/x/term`, `CGO_ENABLED=0`            |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Durum**    | Aktif Geliştirme                                                                |
