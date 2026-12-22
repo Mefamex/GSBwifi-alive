@@ -12,7 +12,11 @@ import (
 const templateLink = "<!-- Template: https://github.com/Mefamex/mfmx-project-conventions"
 
 // repoMarkdown returns every Markdown file in the repository, relative to
-// root, except the archive (historical copies are not kept in step).
+// root, except the archive (historical copies are not kept in step) and
+// nested checkouts (.claude/worktrees and any sub-directory with its own
+// .git), whose old copies of the docs are not this repository's docs. Paths
+// are judged relative to root, so a checkout that itself lives under
+// .claude/worktrees is still walked.
 func repoMarkdown(t *testing.T, root string) []string {
 	t.Helper()
 	var files []string
@@ -24,8 +28,13 @@ func repoMarkdown(t *testing.T, root string) []string {
 		rel = filepath.ToSlash(rel)
 		if d.IsDir() {
 			switch rel {
-			case ".git", "dist", "docs/archive":
+			case ".git", "dist", "docs/archive", ".claude/worktrees":
 				return filepath.SkipDir
+			}
+			if rel != "." {
+				if _, statErr := os.Lstat(filepath.Join(path, ".git")); statErr == nil {
+					return filepath.SkipDir
+				}
 			}
 			return nil
 		}

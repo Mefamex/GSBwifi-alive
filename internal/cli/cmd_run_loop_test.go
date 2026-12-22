@@ -56,7 +56,7 @@ func setupRunEnvironment(t *testing.T, extraConfig string) (configPath, stateDir
 		t.Fatal(err)
 	}
 	configPath = filepath.Join(configDir, "config.yaml")
-	cfgText := "update_check: false\nportal:\n  test_url: " + server.URL + "\n" + extraConfig
+	cfgText := "update_check: false\nportal:\n  login_url: https://127.0.0.1:1/j_spring_security_check\n  logout_url: https://127.0.0.1:1/logout\n  test_url: " + server.URL + "\n" + extraConfig
 	if err := os.WriteFile(configPath, []byte(cfgText), 0o600); err != nil {
 		t.Fatal(err)
 	}

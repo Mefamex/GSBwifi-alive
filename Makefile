@@ -49,10 +49,10 @@ vet: ## go vet
 	$(GO) vet ./...
 
 fmt: ## gofmt -w (rewrites files)
-	gofmt -w .
+	gofmt -w cmd internal
 
 lint: ## Check only: gofmt -l, vet, staticcheck (3 OS)
-	@test -z "$$(gofmt -l .)" || { echo "gofmt kontrolü başarısız"; gofmt -l .; exit 1; }
+	@test -z "$$(gofmt -l cmd internal)" || { echo "gofmt kontrolü başarısız"; gofmt -l cmd internal; exit 1; }
 	$(GO) vet ./...
 	$(MAKE) staticcheck
 	@if command -v golangci-lint >/dev/null 2>&1; then golangci-lint run; else echo "golangci-lint yok; go vet kullanıldı"; fi
@@ -66,7 +66,7 @@ vuln: ## govulncheck for linux/windows/darwin (pinned version, installed into .t
 	@for os in $(LINT_GOOS); do echo "govulncheck GOOS=$$os"; GOOS=$$os $(TOOLS)/govulncheck ./... || exit 1; done
 
 verify: ## Full check: gofmt, vet, test, race, build
-	@test -z "$$(gofmt -l .)" || { echo "gofmt kontrolü başarısız"; gofmt -l .; exit 1; }
+	@test -z "$$(gofmt -l cmd internal)" || { echo "gofmt kontrolü başarısız"; gofmt -l cmd internal; exit 1; }
 	$(GO) vet ./...
 	$(GO) test ./...
 	$(GO) test -race ./...
