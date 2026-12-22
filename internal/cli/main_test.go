@@ -43,6 +43,8 @@ func isLoopbackHost(host string) bool {
 func loopbackOnlyTransport() *http.Transport {
 	var dialer net.Dialer
 	transport := http.DefaultTransport.(*http.Transport).Clone()
+	// A proxy on loopback would hide a leak: the dial target is the proxy.
+	transport.Proxy = nil
 	transport.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
 		if !isLoopbackHost(addr) {
 			recordLeak("dial " + addr)
