@@ -23,38 +23,34 @@ func parseQuotaReport(page string) (plugin.QuotaReport, error) {
 	return report, nil
 }
 
-// usedUpMarkers are folded sentences the portal shows instead of a number
-// when a package is used up. "expired" was seen live ("Your quota is
-// expired."); the Turkish wording has not been seen, so these are plausible
-// guesses, matched narrowly on purpose.
-var usedUpMarkers = []string{
-	"quota is expired", "quota has expired", "quota expired",
-	"quota is used up", "quota has been used up", "quota used up",
-	"quota is exhausted", "quota exhausted", "quota is depleted",
-	"no quota left", "no remaining quota",
-	"kotaniz bitti", "kota bitti", "kotaniz doldu", "kota doldu",
-	"kotaniz tukendi", "kota tukendi", "kotaniz sona erdi", "kota sona erdi",
-	"kotanizin suresi doldu", "kota suresi doldu", "kalan kota yok",
+// usedUpSentences are the whole folded cell texts (without a leading "your",
+// whitespace collapsed, end punctuation trimmed) the portal shows instead of a
+// number when a package is used up. "quota is expired" was seen live; the
+// rest are plausible guesses. Whole-cell comparison on purpose: a sentence that
+// merely contains these words ("Kota bittiğinde yenilenir") is not a used-up
+// notice.
+var usedUpSentences = map[string]bool{
+	"quota is expired": true, "quota has expired": true, "quota expired": true,
+	"quota is used up": true, "quota has been used up": true, "quota used up": true,
+	"quota is exhausted": true, "quota exhausted": true, "quota is depleted": true,
+	"no quota left": true, "no remaining quota": true,
+	"kotaniz bitti": true, "kota bitti": true, "kotaniz doldu": true, "kota doldu": true,
+	"kotaniz tukendi": true, "kota tukendi": true, "kotaniz sona erdi": true, "kota sona erdi": true,
+	"kotanizin suresi doldu": true, "kota suresi doldu": true, "kalan kota yok": true,
 }
 
-// unlimitedMarkers are folded words for an unlimited package. Such text is
-// never a number, so it is refused instead of read as 0 MB.
-var unlimitedMarkers = []string{"unlimited", "sinirsiz", "limitsiz"}
+func isUsedUpSentence(raw string) bool {
+	s := strings.Join(strings.Fields(fold(raw)), " ")
+	s = strings.Trim(s, " .!")
+	s = strings.TrimPrefix(s, "your ")
+	return usedUpSentences[s]
+}
 
 // parseRemainingQuota reads a remaining-quota cell: a number, or one of the
 // known "used up" sentences (0 MB). Any other text is an error.
 func parseRemainingQuota(raw string) (float64, error) {
-	if !strings.ContainsAny(raw, "0123456789") && !hasMarker(raw, unlimitedMarkers) && hasMarker(raw, usedUpMarkers) {
+	if isUsedUpSentence(raw) {
 		return 0, nil
 	}
 	return parseQuotaNumber(raw)
-}
-
-func hasMarker(text string, markers []string) bool {
-	for _, marker := range markers {
-		if containsFolded(text, marker) {
-			return true
-		}
-	}
-	return false
 }

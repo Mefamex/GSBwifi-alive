@@ -39,7 +39,13 @@ func TestUnlimitedQuotaWordingIsNotZero(t *testing.T) {
 }
 
 func TestOtherQuotaSentencesAreNotZero(t *testing.T) {
-	for _, value := range []string{"Quota information", "Kota bilgisi", "Quota unavailable", "Kota yenilendi"} {
+	for _, value := range []string{
+		"Quota information", "Kota bilgisi", "Quota unavailable", "Kota yenilendi",
+		"Kotanız dolduruldu", "Kota bittiğinde yenilenir", "Kotanız dolduğunda haber verilir",
+		"Kota sona erdiğinde yenilenir", "Kota bitti değil", "No quota expired",
+		"No remaining quota limit", "Once your quota is used up, speed drops",
+		"If quota is exhausted, buy more",
+	} {
 		if _, err := parseQuotaReport(quotaPage(value)); !errors.Is(err, ErrQuotaPageUnrecognized) {
 			t.Fatalf("%q: want ErrQuotaPageUnrecognized, got %v", value, err)
 		}
