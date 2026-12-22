@@ -375,7 +375,7 @@ func TestOnceConsoleLoggingRequiresVerbose(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(configDir, ".env"), []byte(env), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	config := "portal:\n  test_url: " + server.URL + "\n"
+	config := "portal:\n  login_url: https://127.0.0.1:1/j_spring_security_check\n  logout_url: https://127.0.0.1:1/logout\n  test_url: " + server.URL + "\n"
 	if err := os.WriteFile(filepath.Join(configDir, "config.yaml"), []byte(config), 0o600); err != nil {
 		t.Fatal(err)
 	}

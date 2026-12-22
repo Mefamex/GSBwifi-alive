@@ -57,7 +57,7 @@ func prepare(o prepareOpts) (*runtimeEnv, int) {
 	}
 	logger, closeLog := openComponentLogger(cfg, o.stderr, o.component)
 	warnPermissions(cfg, logger)
-	client, err := portal.New(portalConfig(cfg))
+	client, err := newPortalClient(portalConfig(cfg))
 	if err != nil {
 		logger.Error("portal client could not be created",
 			"phase", "portal_client_init",
