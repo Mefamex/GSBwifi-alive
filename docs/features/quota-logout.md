@@ -43,7 +43,7 @@ Uses the keep-alive credentials and `portal.login_url` host. `GSBWIFI_LOGOUT_URL
 - `quota --json` followed by `check --json` confirmed the extra web-session login does not disrupt the active internet session.
 - Long run: 143 refresh gaps in the logs of 2026-12-13 to 12-18 have a median of 22 min (shortest 15); the only one over 31 min contains a 129 min break in all checks.
 - With a used-up quota the portal still accepts logins and the probe still answers 204, so the state stays `connected`.
-- The Turkish text of the used-up quota sentence has not been seen live; any digit-free text with "quota" or "kota" in that cell counts as 0 MB.
+- The Turkish text of the used-up quota sentence has not been seen live; only a whole cell equal to a known used-up sentence (`usedUpSentences` in `quota_remaining.go`, optional "your", case/diacritics/end punctuation ignored) counts as 0 MB. Unlimited wording and any other text is an error with reason `quota_page_unrecognized`; add the real wording to the list when it is seen.
 - Number parsing accepts `1,5`, `1.234,56`, `1,234.56`; `1.234` is ambiguous; NaN, Inf and negatives are rejected.
 
 ---

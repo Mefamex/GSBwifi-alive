@@ -92,3 +92,58 @@ func TestPrintQuotaHuman(t *testing.T) {
 		}
 	}
 }
+
+func TestQuotaCommandShowsSafeReasonOnUnrecognizedPage(t *testing.T) {
+	isolateEnvironment(t)
+	hits := 0
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		w.Write([]byte(`<html><body>page-secret-marker</body></html>`))
+	}))
+	defer server.Close()
+
+	configPath := filepath.Join(t.TempDir(), "config.yaml")
+	if err := os.WriteFile(configPath, []byte(""), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GSBWIFI_CONFIG", configPath)
+	t.Setenv("GSBWIFI_TC_KIMLIK", validTestTC())
+	t.Setenv("GSBWIFI_SIFRE", "secret")
+	host := server.Listener.Addr().String()
+	if !strings.HasPrefix(host, "127.0.0.1:") {
+		t.Fatalf("stub must be on loopback, got %s", host)
+	}
+	t.Setenv("GSBWIFI_LOGIN_URL", "https://"+host+"/j_spring_security_check")
+	t.Setenv("GSBWIFI_LOGOUT_URL", "https://"+host+"/logout")
+	t.Setenv("GSBWIFI_TEST_URL", "https://"+host+"/test")
+
+	original := newPortalClient
+	used := false
+	newPortalClient = func(portal.Config) (*portal.Portal, error) {
+		used = true
+		return portal.NewWithClient(portal.Config{
+			LoginURL:      "https://" + host + "/j_spring_security_check",
+			LogoutURL:     "https://" + host + "/logout",
+			TestURL:       "https://" + host + "/test",
+			UsernameField: "j_username",
+			PasswordField: "j_password",
+			SuccessText:   "giriş başarılı",
+		}, server.Client())
+	}
+	t.Cleanup(func() { newPortalClient = original })
+
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"quota", "--config", configPath}, &stdout, &stderr); code == exitOK {
+		t.Fatal("unrecognized page must fail")
+	}
+	if !used || hits == 0 {
+		t.Fatalf("stub not used: used=%v hits=%d", used, hits)
+	}
+	out := stderr.String()
+	if !strings.Contains(out, "http_error") || !strings.Contains(out, "quota_page_unrecognized") {
+		t.Fatalf("stderr = %q", out)
+	}
+	if strings.Contains(out, "page-secret-marker") {
+		t.Fatal("page content leaked")
+	}
+}

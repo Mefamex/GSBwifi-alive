@@ -40,7 +40,11 @@ func cmdQuota(args []string, stdout, stderr io.Writer) int {
 	defer cancel()
 	report, err := client.Quota(ctx, cfg.Credentials.TCKimlik.Reveal(), cfg.Credentials.Sifre.Reveal())
 	if err != nil {
-		fmt.Fprintf(stderr, "kota okunamadı: %s\n", portal.CodeOf(err))
+		if reason := portal.ReasonOf(err); reason != "" && reason != string(portal.CodeOf(err)) {
+			fmt.Fprintf(stderr, "kota okunamadı: %s (%s)\n", portal.CodeOf(err), reason)
+		} else {
+			fmt.Fprintf(stderr, "kota okunamadı: %s\n", portal.CodeOf(err))
+		}
 		return exitError
 	}
 
