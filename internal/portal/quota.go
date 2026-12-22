@@ -23,7 +23,8 @@ func (p *Portal) Quota(ctx context.Context, tcKimlik, sifre string) (plugin.Quot
 }
 
 // quotaWithClient reads the quota with a fresh web session client. loggedIn
-// reports whether a portal login was sent (and the session is worth keeping).
+// reports whether a portal login was accepted, so the session is worth keeping
+// even when the page after it could not be read.
 // With mayLogin false no credentials are sent and a page that asks for a login
 // gives ErrLoginRequired.
 func (p *Portal) quotaWithClient(ctx context.Context, client *http.Client, tcKimlik, sifre string, mayLogin bool) (plugin.QuotaReport, bool, error) {
@@ -53,16 +54,16 @@ func (p *Portal) quotaWithClient(ctx context.Context, client *http.Client, tcKim
 		loggedIn = true
 		body, needsLogin, err = p.fetchWebPage(ctx, client, indexURL)
 		if err != nil {
-			return plugin.QuotaReport{}, false, err
+			return plugin.QuotaReport{}, true, err
 		}
-		if needsLogin {
+		if needsLogin || p.pageHasLoginForm(body) {
 			return plugin.QuotaReport{}, false, &Error{Code: CodeInvalidCredentials, Err: errors.New("portal web session login rejected")}
 		}
 	}
 
 	report, err := parseQuotaReport(body)
 	if err != nil {
-		return plugin.QuotaReport{}, false, &Error{Code: CodeHTTPError, Err: err}
+		return plugin.QuotaReport{}, loggedIn, &Error{Code: CodeHTTPError, Err: err}
 	}
 	return report, loggedIn, nil
 }

@@ -3,7 +3,9 @@ package daemon
 import (
 	"bytes"
 	"context"
+	"errors"
 	"log/slog"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -178,6 +180,8 @@ func TestQuotaCaptchaStopsAfterThreeInARow(t *testing.T) {
 	now := time.Date(2026, 12, 22, 12, 0, 0, 0, time.UTC)
 	p := newLoginQuotaPortal(portal.CodeCaptchaRequired)
 	d := newQuotaTestDaemon(t, p, &now)
+	var buf bytes.Buffer
+	d.log = slog.New(slog.NewJSONHandler(&buf, nil))
 	setReload(d, "secret")
 
 	quotaCycles(t, d, &now, 2)
@@ -190,6 +194,9 @@ func TestQuotaCaptchaStopsAfterThreeInARow(t *testing.T) {
 	}
 	if status.Details.QuotaError != string(portal.CodeCaptchaRequired) {
 		t.Fatalf("quota error = %q", status.Details.QuotaError)
+	}
+	if strings.Count(buf.String(), "tarayıcıda") != 1 || strings.Contains(buf.String(), "settings set") {
+		t.Fatalf("the CAPTCHA notice must point to the browser: %s", buf.String())
 	}
 	if got := d.nextDelay(status.State); got != d.cfg.CheckInterval {
 		t.Fatalf("next delay = %v, want the normal interval", got)
@@ -241,6 +248,49 @@ func TestQuotaRejectionLeavesOnePortalLogin(t *testing.T) {
 		quotaCycles(t, d, &now, 3)
 		if p.calls != 1 {
 			t.Fatalf("quota sends = %d, want none after the portal rejection", p.calls)
+		}
+	}
+}
+
+// An edited .env must not clear the suspension while the new credentials
+// cannot be loaded: the old, rejected password would be sent again.
+func TestFailedReloadKeepsLoginSuspended(t *testing.T) {
+	for name, reload := range map[string]func() (*config.Config, error){
+		"broken config":  func() (*config.Config, error) { return nil, errors.New("invalid yaml") },
+		"no credentials": func() (*config.Config, error) { return config.Defaults(), nil },
+	} {
+		for _, online := range []bool{true, false} {
+			now := time.Date(2026, 12, 22, 12, 0, 0, 0, time.UTC)
+			p := newLoginQuotaPortal(portal.CodeInvalidCredentials)
+			p.loginErr = p.err
+			if !online {
+				p.constant = &portal.CheckResult{Status: portal.StatusPortalLoginNeeded}
+			}
+			d := newQuotaTestDaemon(t, p, &now)
+			sends := func() int { return p.calls + int(p.loginCall.Load()) }
+			cycles := func(n int) {
+				for range n {
+					now = now.Add(plugin.QuotaRefreshMin)
+					d.Cycle(context.Background())
+				}
+			}
+			cycles(1)
+			d.reload = reload
+			if err := os.MkdirAll(d.cfg.Paths.ConfigDir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(d.cfg.Paths.EnvFile, []byte("GSBWIFI_SIFRE=corrected\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			cycles(3)
+			if sends() != 1 {
+				t.Fatalf("%s, online=%v: sends = %d, want 1", name, online, sends())
+			}
+			setReload(d, "corrected")
+			cycles(1)
+			if sends() != 2 {
+				t.Fatalf("%s, online=%v: sends = %d, want 2 once loaded", name, online, sends())
+			}
 		}
 	}
 }

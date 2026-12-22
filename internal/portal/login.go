@@ -24,11 +24,23 @@ func (p *Portal) Login(ctx context.Context, tcKimlik, sifre string) error {
 	return err
 }
 
+// requireCredentials refuses a login that would post an empty username or
+// password. It is not a rejection by the portal, so the code is login_failed.
+func requireCredentials(tcKimlik, sifre string) error {
+	if strings.TrimSpace(tcKimlik) == "" || strings.TrimSpace(sifre) == "" {
+		return &Error{Code: CodeLoginFailed, Err: errors.New("credentials are not set")}
+	}
+	return nil
+}
+
 func (p *Portal) postLogin(ctx context.Context, tcKimlik, sifre string) error {
 	if p.login.Scheme != "https" {
 		return &Error{Code: CodeHTTPError, Err: errors.New("login url must use https")}
 	}
 
+	if err := requireCredentials(tcKimlik, sifre); err != nil {
+		return err
+	}
 	form := url.Values{}
 	form.Set(p.cfg.UsernameField, tcKimlik)
 	form.Set(p.cfg.PasswordField, sifre)

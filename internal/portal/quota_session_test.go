@@ -19,6 +19,8 @@ type sessionPortal struct {
 	// loginFormOnExpiry renders a 200 login form instead of redirecting.
 	loginFormOnExpiry bool
 	failIndex         bool
+	// unreadable renders an authenticated page without the quota table.
+	unreadable bool
 }
 
 func (s *sessionPortal) expireAll() {
@@ -58,6 +60,10 @@ func (s *sessionPortal) handler(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			http.Redirect(w, r, "/login.html", http.StatusFound)
+			return
+		}
+		if s.unreadable {
+			w.Write([]byte(`<form id="servisUpdateForm"></form>`))
 			return
 		}
 		w.Write([]byte(quotaPageFixture()))
@@ -125,27 +131,6 @@ func TestQuotaSessionLogsInAgainWhenCookieExpired(t *testing.T) {
 				t.Fatalf("logins = %d, want 2", fake.logins)
 			}
 		})
-	}
-}
-
-func TestQuotaSessionDropsCookieOnError(t *testing.T) {
-	fake := &sessionPortal{}
-	p := newSessionTestPortal(t, fake)
-	quotaOutcome(t, p)
-
-	fake.mu.Lock()
-	fake.failIndex = true
-	fake.mu.Unlock()
-	if _, _, err := p.QuotaSession(context.Background(), "test-tc", "test-password"); CodeOf(err) != CodeHTTPError {
-		t.Fatalf("err = %v, want http_error", err)
-	}
-	fake.mu.Lock()
-	fake.failIndex = false
-	fake.mu.Unlock()
-
-	// The failed read dropped the session, so the next one is a plain login.
-	if got := quotaOutcome(t, p); got != WebSessionLogin {
-		t.Fatalf("after error = %q, want %q", got, WebSessionLogin)
 	}
 }
 

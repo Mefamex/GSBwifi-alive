@@ -12,7 +12,7 @@ import (
 const (
 	// WebSessionReused: the kept JSESSIONID still worked; no login was sent.
 	WebSessionReused = "reused"
-	// WebSessionRelogin: a kept session had expired, so a fresh login was sent.
+	// WebSessionRelogin: a kept session had expired or was given up, so a fresh login was sent.
 	WebSessionRelogin = "relogin"
 	// WebSessionLogin: no session was kept yet, so a login was sent.
 	WebSessionLogin = "login"
@@ -25,9 +25,9 @@ const (
 var ErrLoginRequired = errors.New("web session needs a login")
 
 // QuotaSession reads the quota like Quota, but first tries the web session
-// (cookie jar) kept from the previous successful read, so a long-running `run`
-// does not send a new portal login every 15-30 minutes. When the kept session
-// no longer shows the quota page, it falls back to a fresh login once. The
+// (cookie jar) kept from the previous login, so a long-running `run`
+// does not send a new portal login every 15-30 minutes. When the portal
+// asks for a login again, it falls back to a fresh login once. The
 // cookie stays in memory only; it is never written to disk or logged.
 //
 // The second result says which of the WebSession* outcomes happened.
@@ -42,34 +42,54 @@ func (p *Portal) QuotaWithoutLogin(ctx context.Context) (plugin.QuotaReport, str
 	return p.readQuotaSession(ctx, "", "", false)
 }
 
+// webFailureLimit is how many reads in a row may fail with a kept session
+// before it is given up for a new login: 3, then 6, 12 and 24 while no read
+// succeeds. A broken session is replaced soon, but a page that stays unreadable
+// does not cost a login at every refresh.
+func (p *Portal) webFailureLimit() int {
+	return 3 << min(p.webGiveUps, 3)
+}
+
+// readQuotaSession keeps the web session until the portal asks for a login or
+// it is given up. Without mayLogin it is never given up: it could not be replaced.
 func (p *Portal) readQuotaSession(ctx context.Context, tcKimlik, sifre string, mayLogin bool) (plugin.QuotaReport, string, error) {
 	p.webMu.Lock()
 	defer p.webMu.Unlock()
 
 	kept := p.webClient
-	p.webClient = nil // re-kept below only after a successful read
-	if kept != nil {
+	if kept != nil && mayLogin && p.webFailures >= p.webFailureLimit() {
+		p.webGiveUps++
+	} else if kept != nil {
 		report, ok, err := p.quotaFromKeptSession(ctx, kept)
 		if err != nil {
+			p.webFailures++
+			kept.CloseIdleConnections() // the next read must not reuse a dead connection
 			return plugin.QuotaReport{}, "", err
 		}
 		if ok {
-			p.webClient = kept
+			p.webFailures, p.webGiveUps = 0, 0
 			return report, WebSessionReused, nil
 		}
 	}
+	p.webClient, p.webFailures = nil, 0
 
 	client, err := p.newWebSessionClient()
 	if err != nil {
 		return plugin.QuotaReport{}, "", err
 	}
 	report, loggedIn, err := p.quotaWithClient(ctx, client, tcKimlik, sifre, mayLogin)
-	if err != nil {
-		return plugin.QuotaReport{}, "", err
-	}
-	outcome := WebSessionNone
 	if loggedIn {
 		p.webClient = client
+	}
+	if err != nil {
+		if loggedIn {
+			p.webFailures = 1
+		}
+		return plugin.QuotaReport{}, "", err
+	}
+	p.webGiveUps = 0
+	outcome := WebSessionNone
+	if loggedIn {
 		outcome = WebSessionLogin
 		if kept != nil {
 			outcome = WebSessionRelogin
@@ -78,10 +98,10 @@ func (p *Portal) readQuotaSession(ctx context.Context, tcKimlik, sifre string, m
 	return report, outcome, nil
 }
 
-// quotaFromKeptSession reads /index.html with a kept session. ok is false when
-// the session no longer gives the quota page (login redirect, login form, or a
-// page without the quota table), so the caller logs in again. Transport and
-// protocol errors are returned as they are; the caller drops the session.
+// quotaFromKeptSession reads /index.html with a kept session. ok is false only
+// when the portal asks for a login (redirect or login form), so the caller logs
+// in again. Any other failure, also a page that is not understood, is returned
+// as it is: it does not show that the session ended.
 func (p *Portal) quotaFromKeptSession(ctx context.Context, client *http.Client) (plugin.QuotaReport, bool, error) {
 	body, needsLogin, err := p.fetchWebPage(ctx, client, p.portalURL("/index.html"))
 	if err != nil {
@@ -92,7 +112,7 @@ func (p *Portal) quotaFromKeptSession(ctx context.Context, client *http.Client) 
 	}
 	report, err := parseQuotaReport(body)
 	if err != nil {
-		return plugin.QuotaReport{}, false, nil
+		return plugin.QuotaReport{}, false, &Error{Code: CodeHTTPError, Err: err}
 	}
 	return report, true, nil
 }

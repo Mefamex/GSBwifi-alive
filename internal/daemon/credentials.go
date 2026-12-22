@@ -25,15 +25,24 @@ func (d *Daemon) currentCredentialKey() string {
 }
 
 // refreshCredentialState re-reads the configuration while automatic or
-// quota login is suspended and resumes once the credentials change.
+// quota login is suspended and resumes once the credentials change. A
+// configuration that cannot be read, or has no credentials, changes nothing.
 func (d *Daemon) refreshCredentialState() {
 	if d.cfg == nil {
 		return
 	}
 	if d.reload != nil {
-		if cfg, err := d.reload(); err == nil && cfg != nil {
-			d.cfg.Credentials = cfg.Credentials
+		cfg, err := d.reload()
+		if err != nil || cfg == nil || cfg.Credentials.TCKimlik.Reveal() == "" || cfg.Credentials.Sifre.Reveal() == "" {
+			// The old credentials are still in use, so an edited .env alone
+			// must not send them again.
+			d.log.Debug("changed credentials not loaded; login stays suspended",
+				"phase", "login",
+				"reason", "config_reload_failed",
+			)
+			return
 		}
+		d.cfg.Credentials = cfg.Credentials
 	}
 	key := d.currentCredentialKey()
 	if key == d.credentialKey {

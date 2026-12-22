@@ -83,6 +83,9 @@ func isLoginRedirect(target *url.URL) bool {
 }
 
 func (p *Portal) webSessionLogin(ctx context.Context, client *http.Client, tcKimlik, sifre string) error {
+	if err := requireCredentials(tcKimlik, sifre); err != nil {
+		return err
+	}
 	loginPageURL := p.portalURL("/login.html")
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, loginPageURL.String(), nil)
 	if err != nil {

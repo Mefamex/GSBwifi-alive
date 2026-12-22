@@ -57,7 +57,11 @@ func (d *Daemon) noteQuotaLoginFailure(c *cycle, code portal.ErrorCode) {
 		return
 	}
 	errorCode, reason := d.quotaSuspension()
-	c.warn("kota girişi durduruldu; internet bağlantısı etkilenmez. Bilgileri düzeltmek için: gsbwifi-alive settings set", "quota",
+	message := "kota girişi durduruldu; internet bağlantısı etkilenmez. Bilgileri düzeltmek için: gsbwifi-alive settings set"
+	if reason == "captcha_repeated" {
+		message = "kota girişi durduruldu: portal insan doğrulaması istiyor; internet bağlantısı etkilenmez. Portalı tarayıcıda açıp doğrulamayı tamamlayın, sonra programı yeniden başlatın"
+	}
+	c.warn(message, "quota",
 		"error_code", errorCode,
 		"reason", reason,
 	)
@@ -70,7 +74,6 @@ func (d *Daemon) skipQuotaLogin(c *cycle) {
 	c.debug("quota refresh skipped: login is suspended", "quota",
 		"error_code", errorCode,
 		"reason", reason,
-		"hint", "gsbwifi-alive settings set",
 	)
 }
 
