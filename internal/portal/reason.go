@@ -17,6 +17,9 @@ func ReasonOf(err error) string {
 	if err == nil {
 		return ""
 	}
+	if errors.Is(err, ErrQuotaPageUnrecognized) {
+		return "quota_page_unrecognized"
+	}
 
 	var portalErr *Error
 	if !errors.As(err, &portalErr) {

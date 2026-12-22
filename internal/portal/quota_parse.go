@@ -11,7 +11,7 @@ import (
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 )
 
-func parseQuotaReport(page string) (plugin.QuotaReport, error) {
+func parseQuotaPackages(page string) (plugin.QuotaReport, error) {
 	cells := extractCells(page)
 	var packages []plugin.QuotaPackage
 	var current *plugin.QuotaPackage
@@ -119,17 +119,6 @@ func nextCell(cells []string, i int) string {
 		return ""
 	}
 	return cells[i+1]
-}
-
-// parseRemainingQuota also accepts the sentence the portal shows instead of a
-// number when a package is used up ("Your quota is expired."). The Turkish text
-// has not been seen yet, so any digit-free text naming the quota counts.
-func parseRemainingQuota(raw string) (float64, error) {
-	lower := strings.ToLower(raw)
-	if !strings.ContainsAny(raw, "0123456789") && (strings.Contains(lower, "quota") || strings.Contains(lower, "kota")) {
-		return 0, nil
-	}
-	return parseQuotaNumber(raw)
 }
 
 func parseQuotaNumber(raw string) (float64, error) {

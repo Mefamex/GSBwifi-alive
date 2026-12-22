@@ -38,6 +38,9 @@ func recommendationFor(code, reason, phase, message string) string {
 	reason = strings.ToLower(strings.TrimSpace(reason))
 	phase = strings.ToLower(strings.TrimSpace(phase))
 	msg := strings.ToLower(message)
+	if phase == "quota" && reason == "quota_page_unrecognized" {
+		return "kota sayfası tanınmadı: giriş ve internet etkilenmez, son bilinen kota korunur. Portal kota sayfasının yazısı/biçimi değişmiş olabilir (ör. bitti/sınırsız metni); `gsbwifi-alive quota` ile canlı dene, tekrar ederse sayfa metnini kişisel veri olmadan issue'ya bildir."
+	}
 	if phase == "quota" && code != "" {
 		return "kota okunamadı, internet oturumunu etkilemez: `reason`, `http_status`; canlı deneme `gsbwifi-alive quota`."
 	}
