@@ -42,15 +42,34 @@
 
 ## 3. High Priority
 
-- [ ] **External integration:** Run NerveDispatch plugin load/action and wifiSentinel `portal_helper_status_cmd="gsbwifi-alive status --json"` checks when installed.
-- [ ] **OS verification:** Run double-click launchers on Windows, macOS, and Linux desktop; verify unsigned-app guidance.
+Live tests need the real GSBWIFI network and the developer's own credentials, so an agent only prepares them and Mefamex runs them. Shared setup for every item below: a build of the current `main` (`make build`), `gsbwifi-alive paths --json` for `log_dir`, and `gsbwifi-alive logs inspect` for a readable summary of the log. A test passes only when every listed condition holds; record the result in `TODO.DONE.md` with the date and the build version.
+
+- [ ] **External integration (NerveDispatch, wifiSentinel):** belongs to the `status --json` / `paths --json` contract and `plugin.yaml` (`docs/ASK.md` D-13).
+  - Steps: install the NerveDispatch plugin from `plugin.yaml`, load it, and run its `status_cmd` and `paths_cmd` actions. In wifiSentinel set `portal_helper_status_cmd="gsbwifi-alive status --json"` (or `WIFISENTINEL_PORTAL_HELPER_STATUS_CMD`) and watch one login cycle.
+  - Pass: the plugin loads without a schema error; `status --json` parses with `schema_version` 1 while `run` is open (`running: true`, `state` `connected`) and after `run` stops (`running: false`; `stale: true` and `state` `disconnected` once the last check is older than `max(3 * check_interval, 180s)`, `docs/ASK.md` V-8); wifiSentinel reads `portal_login_needed` or `login_in_progress` during a logged-out phase and `connected` after the login.
+- [ ] **OS verification (Windows, macOS, Linux desktop launchers):** belongs to `launchers/` and the unsigned-app guidance in both READMEs.
+  - Steps, once per OS, on a machine without a config: download the release archive for that OS, extract it, double-click the launcher (`gsbwifi-alive.cmd`, `gsbwifi-alive.command`, `gsbwifi-alive.desktop` or `gsbwifi-alive-launcher.sh`). Follow the README text for SmartScreen or Gatekeeper and for `chmod +x` / desktop trust. Enter the credentials, let two checks run, close the window with Ctrl+C or its close button. Then run it again with the saved credentials.
+  - Pass: the first start asks for the T.C. Kimlik No and the password twice, then prints one line per check; the window stays open while `run` works (`.desktop` and shell launchers pause for Enter at the end); the second start asks nothing; `gsbwifi-alive status --json` from a normal terminal shows `running: false` after the close; the README guidance matches what the OS showed (note any difference).
 
 ---
 
 ## 4. Backlog (Medium & Low Priority)
 
-- [ ] **Observe on a real network (Linux):** a resume after sleep (`phase=resume`), the end of an outage (`phase=outage`) and a finished day (`phase=daily_summary`) in the log; all three are covered by tests only.
-- [ ] **Quota web-session reuse, live:** the code now keeps the portal cookie between refreshes and logs in again only when it expired. Leave `run` open for a few hours on GSBWIFI and count `web_session=reused` vs `relogin` in `phase=quota` lines. On 2026-12-19 all 6 reads were `none`: the portal showed the quota page without a login, so the reuse path itself is still unseen live (`docs/features/quota-logout.md`).
+All Linux, on the real GSBWIFI network with a current `main` build; see the shared setup under High Priority.
+
+- [ ] **Resume after sleep (`phase=resume`):** belongs to v0.1.7 (`internal/daemon/events.go`, logged when a check runs at least 30 s late).
+  - Steps: start `gsbwifi-alive run`, wait for one `phase=cycle_started` check, suspend the computer for at least 2 minutes (`systemctl suspend`), wake it and wait for the next check.
+  - Pass: the log has one `phase=resume` line with `late_seconds` at or above 30 and roughly the sleep length, followed by a normal check; no outage is counted for the sleep (`offline_seconds` of the next `daily_summary` does not include it).
+- [ ] **End of an outage (`phase=outage`, `connection restored`):** belongs to v0.1.8 (`internal/daemon/outage.go`).
+  - Steps: with `run` open, make the internet unreachable for 2-3 checks without leaving GSBWIFI (turn the Wi-Fi radio off and on, or disconnect and reconnect to GSBWIFI), then wait for the next healthy check. Do not use `logout` for this, it is a different case.
+  - Pass: one INFO line `connection restored` with `phase=outage`, `started_at`, `offline_seconds` close to the real gap, `failed_checks` at or above 1 and `first_error_code`; `gsbwifi-alive logs inspect --json` lists the same outage in `outages`; `status` shows the outage under `bugün`.
+- [ ] **Daily summary (`phase=daily_summary`), released build:** belongs to v0.1.7 (`internal/daemon/history.go`, `history.json`).
+  - Seen so far: once, in a live log on 2026-12-19, written by a development build after v0.1.6, for day 2026-12-17. Not yet seen from a released build (v0.1.7 or newer), and the values were not compared with the `status` rows.
+  - Steps: keep `run` open across midnight, or start it again on the next day; the line appears at the first quota read or check of the next recorded day. Before that, note the `bugün` row of `gsbwifi-alive status` late in the day.
+  - Pass: exactly one `phase=daily_summary` line for the finished day with `day`, `checks`, `outages`, `offline_seconds`, `logins`, `quota_used_mb`; the numbers equal the earlier `bugün` row (and the next day's `dün` row); no second line for the same day after a restart.
+- [ ] **Quota web-session reuse, live:** belongs to v0.1.9 (`internal/portal/quota_session.go`, `docs/features/quota-logout.md`).
+  - Steps: leave `run` open for 3-4 hours on GSBWIFI, then count the values: `grep 'phase=quota' <log_dir>/gsbwifi-alive.log | grep -o 'web_session=[a-z]*' | sort | uniq -c`.
+  - Pass: at least one `web_session=reused` or `relogin` shows that the kept cookie is used, with no credential problem logged. On 2026-12-19 all 6 reads were `none` (the portal showed the quota page without a login), so this stays open until a read that needed a login is seen; if every read stays `none`, record that the reuse path cannot be triggered live and rely on `internal/portal/quota_session_test.go`.
 - [ ] **Signed releases:** Add code signing/notarization when certificates are available.
 
 ---
