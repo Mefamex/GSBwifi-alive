@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-22 20:29 +03:00 - Release v0.1.10 prepared
+- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #42-#48).
+- **Verification:** `make verify` → exit 0. Not tried on the real GSBWIFI network; the live tests stay open in `docs/TODO.md`.
+
 ### 2026-12-22 20:13 +03:00 - Quota refresh no longer resends rejected credentials (#46)
 - **Root cause:** decision V-3 stops automatic login after `invalid_credentials`, but the quota refresh did not know about it: while the internet was up, `run` posted the same rejected credentials every 15-30 minutes, also when automatic login was already stopped. A broken `config.yaml` also counted as a credential change and sent the old password once more.
 - **Changes:** `Portal.QuotaWithoutLogin` (kept session or a page that opens without login) while quota login is suspended; first quota `invalid_credentials` or 3 `captcha_required` in a row suspends it (`internal/daemon/quota_login.go`, `credentials.go`); the kept web session survives HTTP 5xx and timeouts and is given up after 12 failed reads (`internal/portal/quota_session.go`); empty credentials are never posted. `status --json` keeps its fields.
@@ -70,7 +74,3 @@
 ### 2026-12-19 00:30 +03:00 - Live check of the login fix, shorter probe, used-up quota
 - **Changes:** connectivity probe limit 10 s (`defaultProbeTimeout`), `Your quota is expired.` parsed as 0 MB, "kota bitti" text.
 - **Verification:** `make verify` → exit 0. Live on GSBWIFI: 8 logout/login rounds alternating v0.1.6 and main; redirected logins 4/4 at the first attempt, silent network detected in 10 s instead of 20 s.
-
-### 2026-12-17 00:12 +03:00 - Quota forecast and daily summary
-- **Changes:** `history.json` (quota samples, 31 days of totals), forecast fields on quota packages, warning once a day, `bugün` / `dün` rows in `status`, `daily summary` log line.
-- **Verification:** `make verify` → exit 0; `status` output checked with sample data. Not yet observed over a real day.

@@ -11,11 +11,11 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
-## Unreleased
+## 2026-12-22 | v0.1.10 | Rejected credentials are not resent, verifiable downloads
 
 ### Added
 
-- **Verifiable downloads :** release archives and `checksums.txt` carry GitHub build provenance from the first release after v0.1.9. Check one with `gh attestation verify <file> --repo Mefamex/GSBwifi-alive`. This is not code signing and does not remove SmartScreen or Gatekeeper warnings.
+- **Verifiable downloads :** release archives and `checksums.txt` carry GitHub build provenance from this release on. Check one with `gh attestation verify <file> --repo Mefamex/GSBwifi-alive`. This is not code signing and does not remove SmartScreen or Gatekeeper warnings.
 - **Quota page problems in the log :** a quota page the program cannot read now logs `reason=quota_page_unrecognized`, and `logs inspect` gives advice for it.
 
 ### Fixed
