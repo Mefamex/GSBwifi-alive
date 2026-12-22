@@ -92,7 +92,7 @@
 - `cmd/gsbwifi-alive/modular_test.go` # 250-line limit for production Go files.
 - `internal/plugin/history.go` # `history.json`: quota samples, daily totals, forecast; `internal/daemon/history.go` # written only by `run`.
 - `internal/daemon/cycle.go`, `portal_steps.go`, `cyclelog.go` # one check: probe, login, verify, log line; `events.go`, `outage.go` # network change, resume, end of an outage.
-- `internal/plugin/quota.go` # quota contract + refresh gap (`QuotaRefreshMin`/`QuotaRefreshMax`); `internal/daemon/quota.go` # refresh in `run`.
+- `internal/plugin/quota.go` # quota contract + refresh gap (`QuotaRefreshMin`/`QuotaRefreshMax`); `internal/daemon/quota.go` # refresh in `run`; `quota_login.go` # when quota login is suspended.
 - `internal/portal/quota.go`, `quota_parse.go` # quota page read + parse; `quota_session.go` # quota web session (cookie) kept in memory between refreshes.
 - `internal/plugin/paths.go` # canonical paths JSON.
 - `plugin.yaml` # NerveDispatch plugin manifest.

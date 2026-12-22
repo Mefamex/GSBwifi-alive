@@ -170,9 +170,7 @@ func (d *Daemon) verify(ctx context.Context, c *cycle) {
 		c.status.Details.LastLoginAt = c.now.Format(time.RFC3339)
 		d.lastLoginAt = c.status.Details.LastLoginAt
 		c.loggedIn = true
-		d.rejected = false
-		d.rejectedLogged = false
-		d.captchaStreak = 0
+		d.clearLoginSuspension()
 		c.info("portal login succeeded", "verify", attrs...)
 		return
 	}

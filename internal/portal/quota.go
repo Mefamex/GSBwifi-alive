@@ -23,8 +23,11 @@ func (p *Portal) Quota(ctx context.Context, tcKimlik, sifre string) (plugin.Quot
 }
 
 // quotaWithClient reads the quota with a fresh web session client. loggedIn
-// reports whether a portal login was sent (and the session is worth keeping).
-func (p *Portal) quotaWithClient(ctx context.Context, client *http.Client, tcKimlik, sifre string) (plugin.QuotaReport, bool, error) {
+// reports whether a portal login was accepted, so the session is worth keeping
+// even when the page after it could not be read.
+// With mayLogin false no credentials are sent and a page that asks for a login
+// gives ErrLoginRequired.
+func (p *Portal) quotaWithClient(ctx context.Context, client *http.Client, tcKimlik, sifre string, mayLogin bool) (plugin.QuotaReport, bool, error) {
 	if p.login.Scheme != "https" {
 		return plugin.QuotaReport{}, false, &Error{Code: CodeHTTPError, Err: errors.New("login url must use https")}
 	}
@@ -42,24 +45,36 @@ func (p *Portal) quotaWithClient(ctx context.Context, client *http.Client, tcKim
 
 	loggedIn := false
 	if needsLogin || p.pageHasLoginForm(body) {
+		if !mayLogin {
+			return plugin.QuotaReport{}, false, &Error{Code: CodeLoginFailed, Err: ErrLoginRequired}
+		}
 		if err := p.webSessionLogin(ctx, client, tcKimlik, sifre); err != nil {
 			return plugin.QuotaReport{}, false, err
 		}
 		loggedIn = true
 		body, needsLogin, err = p.fetchWebPage(ctx, client, indexURL)
 		if err != nil {
-			return plugin.QuotaReport{}, false, err
+			return plugin.QuotaReport{}, true, err
 		}
 		if needsLogin {
-			return plugin.QuotaReport{}, false, &Error{Code: CodeInvalidCredentials, Err: errors.New("portal web session login rejected")}
+			return plugin.QuotaReport{}, false, errWebLoginRejected()
 		}
 	}
 
 	report, err := parseQuotaReport(body)
 	if err != nil {
-		return plugin.QuotaReport{}, false, &Error{Code: CodeHTTPError, Err: err}
+		if loggedIn && p.pageHasLoginForm(body) {
+			return plugin.QuotaReport{}, false, errWebLoginRejected()
+		}
+		return plugin.QuotaReport{}, loggedIn, &Error{Code: CodeHTTPError, Err: err}
 	}
 	return report, loggedIn, nil
+}
+
+// errWebLoginRejected is for a portal that still asks for a login after it
+// seemed to accept one.
+func errWebLoginRejected() error {
+	return &Error{Code: CodeInvalidCredentials, Err: errors.New("portal web session login rejected")}
 }
 
 func (p *Portal) pageHasLoginForm(page string) bool {

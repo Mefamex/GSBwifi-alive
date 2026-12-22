@@ -83,6 +83,8 @@ type Portal struct {
 	// quota reads, in memory only.
 	webMu     sync.Mutex
 	webClient *http.Client
+	// webFailures counts reads in a row that failed with the kept session.
+	webFailures int
 }
 
 // New builds a portal client with the hardened HTTP transport.
