@@ -11,6 +11,18 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
+## Unreleased
+
+### Added
+
+- **Verifiable downloads :** release archives and `checksums.txt` carry GitHub build provenance from the first release after v0.1.9. Check one with `gh attestation verify <file> --repo Mefamex/GSBwifi-alive`. This is not code signing and does not remove SmartScreen or Gatekeeper warnings.
+- **Quota page problems in the log :** a quota page the program cannot read now logs `reason=quota_page_unrecognized`, and `logs inspect` gives advice for it.
+
+### Fixed
+
+- **Rejected credentials resent by the quota refresh :** `run` no longer sends rejected credentials again with every quota refresh. Quota logins stop after a rejection, after 3 CAPTCHA challenges in a row, or while automatic login is stopped, and resume when the credentials change; the quota is still read when the portal shows it without a login. Empty credentials are never sent, a configuration that cannot be loaded no longer clears a stopped login, and a temporary portal error no longer drops the kept portal session.
+- **"Unlimited" quota read as used up :** only known used-up sentences count as 0 MB now; "Unlimited quota", "Sınırsız kota" and any other unknown text are reported as an unreadable quota page instead.
+
 ## 2026-12-19 | v0.1.9 | Built with current Go, updated dependencies
 
 ### Added
