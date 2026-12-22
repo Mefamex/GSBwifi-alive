@@ -97,6 +97,9 @@ type Daemon struct {
 	pickQuotaGap       func() time.Duration
 	quotaPackages      []plugin.QuotaPackage
 	quotaError         string
+	// quotaRejected and quotaCaptchaStreak suspend only quota logins.
+	quotaRejected      bool
+	quotaCaptchaStreak int
 	lastQuotaWarnAt    time.Time
 
 	// history is nil outside Run.

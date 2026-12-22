@@ -24,8 +24,8 @@ func (d *Daemon) currentCredentialKey() string {
 	return d.cfg.Credentials.TCKimlik.Reveal() + "\x00" + d.cfg.Credentials.Sifre.Reveal() + "\x00" + envMod
 }
 
-// refreshCredentialState re-reads the configuration while automatic login is
-// suspended and resumes once the credentials change.
+// refreshCredentialState re-reads the configuration while automatic or
+// quota login is suspended and resumes once the credentials change.
 func (d *Daemon) refreshCredentialState() {
 	if d.cfg == nil {
 		return
@@ -40,14 +40,23 @@ func (d *Daemon) refreshCredentialState() {
 		return
 	}
 	d.credentialKey = key
-	d.rejected = false
-	d.rejectedLogged = false
-	d.captchaStreak = 0
+	d.clearLoginSuspension()
 	d.silentLogins = 0
+	d.lastQuotaAttemptAt = time.Time{} // try the new credentials without waiting
 	d.log.Info("credentials changed; automatic login re-enabled",
 		"phase", "login",
 		"reason", "credentials_changed",
 	)
+}
+
+// clearLoginSuspension forgets earlier rejections and CAPTCHA challenges, for
+// new credentials or after a login proved the current ones.
+func (d *Daemon) clearLoginSuspension() {
+	d.rejected = false
+	d.rejectedLogged = false
+	d.captchaStreak = 0
+	d.quotaRejected = false
+	d.quotaCaptchaStreak = 0
 }
 
 func (d *Daemon) loginSuspended() bool {

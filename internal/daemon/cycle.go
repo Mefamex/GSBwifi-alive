@@ -12,7 +12,7 @@ import (
 func (d *Daemon) Cycle(ctx context.Context) plugin.Status {
 	c := d.newCycle(ctx)
 
-	if d.loginSuspended() {
+	if d.quotaLoginSuspended() { // includes loginSuspended
 		d.refreshCredentialState()
 	} else {
 		d.credentialKey = d.currentCredentialKey()

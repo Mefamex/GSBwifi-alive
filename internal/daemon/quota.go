@@ -2,6 +2,7 @@ package daemon
 
 import (
 	"context"
+	"errors"
 	"math"
 	"math/rand/v2"
 	"time"
@@ -93,9 +94,13 @@ func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
 	}
 
 	started := time.Now()
-	report, webSession, err := readQuota(ctx, provider, d.cfg.Credentials.TCKimlik.Reveal(), d.cfg.Credentials.Sifre.Reveal())
+	report, webSession, err := d.readQuota(ctx, provider)
 	if err != nil && ctx.Err() != nil {
 		return // the program is stopping; the portal did not fail
+	}
+	if errors.Is(err, portal.ErrLoginRequired) {
+		d.skipQuotaLogin(c)
+		return
 	}
 	if err != nil {
 		d.quotaError = string(portal.CodeOf(err))
@@ -106,7 +111,11 @@ func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
 			"duration_ms", durationMS(started),
 			"current_ssid", logx.SafeSSID(c.status.Details.CurrentSSID),
 		)
+		d.noteQuotaLoginFailure(c, portal.CodeOf(err))
 		return
+	}
+	if webSession != portal.WebSessionNone && webSession != portal.WebSessionReused {
+		d.quotaCaptchaStreak = 0 // a login was accepted
 	}
 	if !validQuotaReport(report) {
 		d.quotaError = string(portal.CodeHTTPError)
@@ -127,16 +136,6 @@ func (d *Daemon) refreshQuota(ctx context.Context, c *cycle) {
 		"duration_ms", durationMS(started),
 	)
 	d.recordQuota(c)
-}
-
-// readQuota prefers QuotaSessionProvider so the log shows whether the portal
-// web session was reused; plain providers report "unknown".
-func readQuota(ctx context.Context, provider QuotaProvider, tcKimlik, sifre string) (plugin.QuotaReport, string, error) {
-	if sp, ok := provider.(QuotaSessionProvider); ok {
-		return sp.QuotaSession(ctx, tcKimlik, sifre)
-	}
-	report, err := provider.Quota(ctx, tcKimlik, sifre)
-	return report, "unknown", err
 }
 
 func validQuotaReport(report plugin.QuotaReport) bool {

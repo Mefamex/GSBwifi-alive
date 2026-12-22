@@ -24,7 +24,9 @@ func (p *Portal) Quota(ctx context.Context, tcKimlik, sifre string) (plugin.Quot
 
 // quotaWithClient reads the quota with a fresh web session client. loggedIn
 // reports whether a portal login was sent (and the session is worth keeping).
-func (p *Portal) quotaWithClient(ctx context.Context, client *http.Client, tcKimlik, sifre string) (plugin.QuotaReport, bool, error) {
+// With mayLogin false no credentials are sent and a page that asks for a login
+// gives ErrLoginRequired.
+func (p *Portal) quotaWithClient(ctx context.Context, client *http.Client, tcKimlik, sifre string, mayLogin bool) (plugin.QuotaReport, bool, error) {
 	if p.login.Scheme != "https" {
 		return plugin.QuotaReport{}, false, &Error{Code: CodeHTTPError, Err: errors.New("login url must use https")}
 	}
@@ -42,6 +44,9 @@ func (p *Portal) quotaWithClient(ctx context.Context, client *http.Client, tcKim
 
 	loggedIn := false
 	if needsLogin || p.pageHasLoginForm(body) {
+		if !mayLogin {
+			return plugin.QuotaReport{}, false, &Error{Code: CodeLoginFailed, Err: ErrLoginRequired}
+		}
 		if err := p.webSessionLogin(ctx, client, tcKimlik, sifre); err != nil {
 			return plugin.QuotaReport{}, false, err
 		}

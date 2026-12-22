@@ -2,6 +2,7 @@ package portal
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
@@ -19,6 +20,10 @@ const (
 	WebSessionNone = "none"
 )
 
+// ErrLoginRequired is wrapped by QuotaWithoutLogin errors when the quota page
+// is only shown after a login.
+var ErrLoginRequired = errors.New("web session needs a login")
+
 // QuotaSession reads the quota like Quota, but first tries the web session
 // (cookie jar) kept from the previous successful read, so a long-running `run`
 // does not send a new portal login every 15-30 minutes. When the kept session
@@ -27,6 +32,17 @@ const (
 //
 // The second result says which of the WebSession* outcomes happened.
 func (p *Portal) QuotaSession(ctx context.Context, tcKimlik, sifre string) (plugin.QuotaReport, string, error) {
+	return p.readQuotaSession(ctx, tcKimlik, sifre, true)
+}
+
+// QuotaWithoutLogin reads the quota without ever sending credentials: from the
+// kept web session, or from a page that is readable without a login. Otherwise
+// the error wraps ErrLoginRequired.
+func (p *Portal) QuotaWithoutLogin(ctx context.Context) (plugin.QuotaReport, string, error) {
+	return p.readQuotaSession(ctx, "", "", false)
+}
+
+func (p *Portal) readQuotaSession(ctx context.Context, tcKimlik, sifre string, mayLogin bool) (plugin.QuotaReport, string, error) {
 	p.webMu.Lock()
 	defer p.webMu.Unlock()
 
@@ -47,7 +63,7 @@ func (p *Portal) QuotaSession(ctx context.Context, tcKimlik, sifre string) (plug
 	if err != nil {
 		return plugin.QuotaReport{}, "", err
 	}
-	report, loggedIn, err := p.quotaWithClient(ctx, client, tcKimlik, sifre)
+	report, loggedIn, err := p.quotaWithClient(ctx, client, tcKimlik, sifre, mayLogin)
 	if err != nil {
 		return plugin.QuotaReport{}, "", err
 	}
