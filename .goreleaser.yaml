@@ -91,3 +91,5 @@ changelog:
 
 release:
   draft: true
+  # A re-run after a failed step replaces the old draft instead of adding a second one.
+  replace_existing_draft: true
