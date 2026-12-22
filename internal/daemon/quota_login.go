@@ -57,7 +57,7 @@ func (d *Daemon) noteQuotaLoginFailure(c *cycle, code portal.ErrorCode) {
 		return
 	}
 	errorCode, reason := d.quotaSuspension()
-	message := "kota girişi durduruldu; internet bağlantısı etkilenmez. Bilgileri düzeltmek için: gsbwifi-alive settings set"
+	message := "kota girişi durduruldu; internet bağlantısı etkilenmez. Bilgileri düzeltmek için: gsbwifi-alive settings set. Bilgiler doğruysa programı yeniden başlatmak girişi tekrar dener"
 	if reason == "captcha_repeated" {
 		message = "kota girişi durduruldu: portal insan doğrulaması istiyor; internet bağlantısı etkilenmez. Portalı tarayıcıda açıp doğrulamayı tamamlayın, sonra programı yeniden başlatın"
 	}

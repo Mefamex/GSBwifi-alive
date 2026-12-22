@@ -36,10 +36,13 @@ func (d *Daemon) refreshCredentialState() {
 		if err != nil || cfg == nil || cfg.Credentials.TCKimlik.Reveal() == "" || cfg.Credentials.Sifre.Reveal() == "" {
 			// The old credentials are still in use, so an edited .env alone
 			// must not send them again.
-			d.log.Debug("changed credentials not loaded; login stays suspended",
-				"phase", "login",
-				"reason", "config_reload_failed",
-			)
+			if key := d.currentCredentialKey(); key != d.credentialKey && key != d.unloadedKey {
+				d.unloadedKey = key
+				d.log.Debug("changed credentials not loaded; login stays suspended",
+					"phase", "login",
+					"reason", "config_reload_failed",
+				)
+			}
 			return
 		}
 		d.cfg.Credentials = cfg.Credentials

@@ -43,12 +43,9 @@ func (p *Portal) QuotaWithoutLogin(ctx context.Context) (plugin.QuotaReport, str
 }
 
 // webFailureLimit is how many reads in a row may fail with a kept session
-// before it is given up for a new login: 3, then 6, 12 and 24 while no read
-// succeeds. A broken session is replaced soon, but a page that stays unreadable
-// does not cost a login at every refresh.
-func (p *Portal) webFailureLimit() int {
-	return 3 << min(p.webGiveUps, 3)
-}
+// before it is given up for a new login. It is high because a page that stays
+// unreadable would otherwise cost a login at every refresh.
+const webFailureLimit = 12
 
 // readQuotaSession keeps the web session until the portal asks for a login or
 // it is given up. Without mayLogin it is never given up: it could not be replaced.
@@ -57,17 +54,14 @@ func (p *Portal) readQuotaSession(ctx context.Context, tcKimlik, sifre string, m
 	defer p.webMu.Unlock()
 
 	kept := p.webClient
-	if kept != nil && mayLogin && p.webFailures >= p.webFailureLimit() {
-		p.webGiveUps++
-	} else if kept != nil {
+	if kept != nil && (!mayLogin || p.webFailures < webFailureLimit) {
 		report, ok, err := p.quotaFromKeptSession(ctx, kept)
 		if err != nil {
 			p.webFailures++
-			kept.CloseIdleConnections() // the next read must not reuse a dead connection
 			return plugin.QuotaReport{}, "", err
 		}
 		if ok {
-			p.webFailures, p.webGiveUps = 0, 0
+			p.webFailures = 0
 			return report, WebSessionReused, nil
 		}
 	}
@@ -87,7 +81,6 @@ func (p *Portal) readQuotaSession(ctx context.Context, tcKimlik, sifre string, m
 		}
 		return plugin.QuotaReport{}, "", err
 	}
-	p.webGiveUps = 0
 	outcome := WebSessionNone
 	if loggedIn {
 		outcome = WebSessionLogin
@@ -107,11 +100,14 @@ func (p *Portal) quotaFromKeptSession(ctx context.Context, client *http.Client) 
 	if err != nil {
 		return plugin.QuotaReport{}, false, err
 	}
-	if needsLogin || p.pageHasLoginForm(body) {
+	if needsLogin {
 		return plugin.QuotaReport{}, false, nil
 	}
 	report, err := parseQuotaReport(body)
 	if err != nil {
+		if p.pageHasLoginForm(body) {
+			return plugin.QuotaReport{}, false, nil
+		}
 		return plugin.QuotaReport{}, false, &Error{Code: CodeHTTPError, Err: err}
 	}
 	return report, true, nil

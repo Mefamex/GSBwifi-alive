@@ -78,6 +78,7 @@ type Daemon struct {
 
 	reload               func() (*config.Config, error)
 	credentialKey        string
+	unloadedKey          string // last change logged as not loadable
 	rejected             bool
 	rejectedLogged       bool
 	captchaStreak        int

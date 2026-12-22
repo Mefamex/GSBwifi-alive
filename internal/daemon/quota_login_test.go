@@ -95,7 +95,7 @@ func TestQuotaRejectionStopsQuotaLogins(t *testing.T) {
 	// A network failure while suspended is reported, not taken for a new stop.
 	p.readErr = &portal.Error{Code: portal.CodeTimeout}
 	status = quotaCycles(t, d, &now, 1)
-	if status.Details.QuotaError != string(portal.CodeTimeout) || strings.Count(buf.String(), "durduruldu") != 1 {
+	if status.Details.QuotaError != string(portal.CodeTimeout) || strings.Count(buf.String(), "durduruldu") != 1 || !strings.Contains(buf.String(), "yeniden başlatmak") {
 		t.Fatalf("quota error = %q, log = %s", status.Details.QuotaError, buf.String())
 	}
 
@@ -276,6 +276,13 @@ func TestFailedReloadKeepsLoginSuspended(t *testing.T) {
 			}
 			cycles(1)
 			d.reload = reload
+			var buf bytes.Buffer
+			d.log = slog.New(slog.NewJSONHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug}))
+			notes := func() int { return strings.Count(buf.String(), "config_reload_failed") }
+			cycles(2)
+			if notes() != 0 {
+				t.Fatalf("%s: %d notes without a change", name, notes())
+			}
 			if err := os.MkdirAll(d.cfg.Paths.ConfigDir, 0o700); err != nil {
 				t.Fatal(err)
 			}
@@ -285,6 +292,17 @@ func TestFailedReloadKeepsLoginSuspended(t *testing.T) {
 			cycles(3)
 			if sends() != 1 {
 				t.Fatalf("%s, online=%v: sends = %d, want 1", name, online, sends())
+			}
+			if notes() != 1 {
+				t.Fatalf("%s: %d notes for one change, want 1", name, notes())
+			}
+			later := time.Now().Add(time.Hour)
+			if err := os.Chtimes(d.cfg.Paths.EnvFile, later, later); err != nil {
+				t.Fatal(err)
+			}
+			cycles(2)
+			if notes() != 2 || sends() != 1 {
+				t.Fatalf("%s: notes = %d, sends = %d after a second change", name, notes(), sends())
 			}
 			setReload(d, "corrected")
 			cycles(1)

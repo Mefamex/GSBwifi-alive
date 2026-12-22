@@ -56,16 +56,25 @@ func (p *Portal) quotaWithClient(ctx context.Context, client *http.Client, tcKim
 		if err != nil {
 			return plugin.QuotaReport{}, true, err
 		}
-		if needsLogin || p.pageHasLoginForm(body) {
-			return plugin.QuotaReport{}, false, &Error{Code: CodeInvalidCredentials, Err: errors.New("portal web session login rejected")}
+		if needsLogin {
+			return plugin.QuotaReport{}, false, errWebLoginRejected()
 		}
 	}
 
 	report, err := parseQuotaReport(body)
 	if err != nil {
+		if loggedIn && p.pageHasLoginForm(body) {
+			return plugin.QuotaReport{}, false, errWebLoginRejected()
+		}
 		return plugin.QuotaReport{}, loggedIn, &Error{Code: CodeHTTPError, Err: err}
 	}
 	return report, loggedIn, nil
+}
+
+// errWebLoginRejected is for a portal that still asks for a login after it
+// seemed to accept one.
+func errWebLoginRejected() error {
+	return &Error{Code: CodeInvalidCredentials, Err: errors.New("portal web session login rejected")}
 }
 
 func (p *Portal) pageHasLoginForm(page string) bool {
