@@ -56,8 +56,6 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 3. Ctrl+C veya pencereyi kapatarak durdurun; Explorer başlatması kapanmadan önce Enter bekleyebilir. Servis veya otomatik başlatma kurulmaz.
 4. İmzasız binary SmartScreen açabilir; "Daha fazla bilgi" -> "Yine de çalıştır"; kurumsal kullanımda kod imzalama.
 
-**İndirmeyi doğrulama (v0.1.9 sonrası sürümler):** her arşiv ve `checksums.txt` GitHub derleme kaynağı kanıtı (build provenance) taşır; bu repodaki release iş akışından çıktığını `gh attestation verify <dosya> --repo Mefamex/GSBwifi-alive` ile kontrol edebilirsiniz. Eski sürümlerde yoktur. SmartScreen veya Gatekeeper uyarılarını kaldırmaz; kod imzalama değildir.
-
 ### macOS
 
 1. macOS `.tar.gz` indirin, açın, `chmod +x gsbwifi-alive`, `gsbwifi-alive.command` dosyasına çift tıklayın. T.C. Kimlik No girin; şifre gizli sorulur ve tekrar istenir. Terminal penceresini açık tutun.
@@ -73,6 +71,8 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 4. `.desktop` ve shell sonunda Enter bekler; `run` koruması etkilenmez.
 
 **Kaynaktan derleme:** `git clone https://github.com/Mefamex/GSBwifi-alive.git`, `cd GSBwifi-alive`, `make build`, `make test`. Windows `make` olmadan `go build ./cmd/gsbwifi-alive`. `make snapshot`, GoReleaser kuruluysa yerel paket üretir.
+
+**İndirmeyi doğrulama (v0.1.9 sonrası sürümler):** her arşiv ve `checksums.txt` GitHub derleme kaynağı kanıtı (build provenance) taşır; bu repodaki release iş akışından çıktığını `gh attestation verify <dosya> --repo Mefamex/GSBwifi-alive` ile kontrol edebilirsiniz. Eski sürümlerde yoktur. SmartScreen veya Gatekeeper uyarılarını kaldırmaz; kod imzalama değildir.
 
 ## 5. Yapılandırma
 

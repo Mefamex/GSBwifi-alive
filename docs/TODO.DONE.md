@@ -12,6 +12,25 @@
 
 ---
 
+### 2026-12-22 20:13 +03:00 - Quota refresh no longer resends rejected credentials (#46)
+- **Root cause:** decision V-3 stops automatic login after `invalid_credentials`, but the quota refresh did not know about it: while the internet was up, `run` posted the same rejected credentials every 15-30 minutes, also when automatic login was already stopped. A broken `config.yaml` also counted as a credential change and sent the old password once more.
+- **Changes:** `Portal.QuotaWithoutLogin` (kept session or a page that opens without login) while quota login is suspended; first quota `invalid_credentials` or 3 `captcha_required` in a row suspends it (`internal/daemon/quota_login.go`, `credentials.go`); the kept web session survives HTTP 5xx and timeouts and is given up after 12 failed reads (`internal/portal/quota_session.go`); empty credentials are never posted. `status --json` keeps its fields.
+- **Verification:** `make verify` → exit 0; new daemon tests (fake clock, 1 credential send instead of 6 in 6 refreshes before the fix) and portal tests (`QuotaWithoutLogin` never posts a login). Not tested on the real network (`docs/TODO.md`).
+
+### 2026-12-22 20:04 +03:00 - Unlimited quota no longer reads as used up, unrecognized quota page has its own reason (#44)
+- **Root cause:** `parseRemainingQuota` turned any digit-free cell text containing "quota" or "kota" into 0 MB, so "Unlimited quota" would have shown "kota bitti"; a page that was not understood at all had no distinct log reason.
+- **Changes:** only whole known used-up sentences count as 0 MB, unlimited wording and anything else is an error wrapping `portal.ErrQuotaPageUnrecognized`; `ReasonOf` returns `quota_page_unrecognized`; `logs inspect` gives its own advice (`internal/portal/quota_remaining.go`, `reason.go`, `internal/logx/analyze_recommend.go`). `error_code` stays `http_error`.
+- **Verification:** `make verify` → exit 0; `internal/portal/quota_page_reason_test.go`, `internal/logx/analyze_quota_reason_test.go`, `quota_expired_test.go` unchanged and green. Live check open in `docs/TODO.md`.
+
+### 2026-12-22 20:03 +03:00 - Tests no longer reach the real portal, more coverage (#45, #47)
+- **Root cause:** until now `make test`, `make verify` and the pre-push hook could contact the real GSBWIFI portal with fake credentials, because production `internal/cli/runtime.go` called `portal.New` and bypassed the `newPortalClient` seam, and some tests stubbed only `test_url`, so the default `login_url` stayed real. The docs test also walked into `.claude/worktrees` checkouts.
+- **Changes:** `internal/cli` tests use the `newPortalClient` seam with a loopback-only transport that fails the whole run on any other dial (`internal/cli/main_test.go`); #47 adds a test against direct `portal.New` calls in non-test `internal/cli` files and sets `Proxy=nil` on the guard transport; repository walks skip nested checkouts; `gofmt` in the Makefile covers `cmd` and `internal` only; new tests for `internal/fsutil`, `internal/open` and `internal/cli`. Coverage: `fsutil` 61.8 → 70.6 %, `open` 0 → 100 %, `cli` 64.0 → 70.6 %.
+- **Verification:** `make verify` → exit 0; `go test -count=1 ./...` runs without any non-loopback dial.
+
+### 2026-12-22 19:52 +03:00 - Release archives carry build provenance (#43)
+- **Changes:** `release.yml` attests `dist/*.tar.gz`, `dist/*.zip` and `dist/checksums.txt` with `actions/attest@v4` (permissions `id-token`, `attestations`); `.goreleaser.yaml` `release.replace_existing_draft: true` so a re-run leaves one draft; short "verify a download" note in both READMEs; `docs/NOTES.md` section 7.
+- **Verification:** `actionlint` and `goreleaser check` clean, `go test ./cmd/...` ok. The workflow runs only on a tag, so the attest step is not yet seen; check on the next release in `docs/TODO.md`.
+
 ### 2026-12-19 03:25 +03:00 - Release v0.1.9 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #31-#33, #39).
 - **Verification:** `make verify` → exit 0. Live on GSBWIFI (Linux, Go 1.27.5 build): `once` exit 0; `run` 150 s, 3 of 3 checks connected; a second build with a 75-90 s quota gap ran 300 s: silent probe, login verified at the first attempt, 4 of 4 quota reads, clean stop.
@@ -55,22 +74,3 @@
 ### 2026-12-17 00:12 +03:00 - Quota forecast and daily summary
 - **Changes:** `history.json` (quota samples, 31 days of totals), forecast fields on quota packages, warning once a day, `bugün` / `dün` rows in `status`, `daily summary` log line.
 - **Verification:** `make verify` → exit 0; `status` output checked with sample data. Not yet observed over a real day.
-
-### 2026-12-17 00:10 +03:00 - Quieter and more useful log
-- **Changes:** Healthy checks write one INFO line instead of four; quota values, safe quota failure reason, `network changed` and `phase=resume` lines added (`internal/daemon/events.go`, `docs/features/logging.md`).
-- **Verification:** `make verify` → exit 0; `internal/daemon/log_signal_test.go`.
-
-### 2026-12-16 23:58 +03:00 - Four bugs found in the v0.1.6 live logs
-- **Root causes:** (1) the first probe after a login reused the pre-login TCP connection, which GSBWIFI leaves unanswered; (2) `SIGHUP` was not handled; (3) `internal/cli/runtime_portal.go` still set 15 s; (4) quota refresh did not check whether the portal exists on the current network.
-- **Changes:** `portal.Login` closes idle connections, `cli.shutdownSignals`, portal package default timeout, `Reachable` before each quota refresh. One test per bug, all failing before the change.
-- **Verification:** `make verify` → exit 0; built binary stopped with `SIGHUP` → exit 0, `running: false`. The faster login is not yet measured on the live portal.
-
-### 2026-12-13 03:12 +03:00 - Release v0.1.6 prepared & Windows/security hardening
-- **Changes:** Added SHA-256 verified `update --apply` (with redirect HTTPS enforcement, bounded tar/zip extraction, Windows PID-tagged `.old` rotation), Win11 24H2+ omitted-SSID `ErrLocationPermission`, Windows `MoveFileExW` sharing-violation retries, `SafeSSID` C1/BiDi escaping, UTF-8-safe `urlHost` truncation, `notifyUpdates` shutdown wait, and synced all `.md` docs, `plugin.yaml`, `versioninfo.json`, and `CHANGELOG.md` for `v0.1.6`.
-- **Verification:** `make verify` (`go vet`, `go test ./...`, `go test -race ./...`, `make build`) → exit 0.
-
-### 2026-12-13 03:00 +03:00 - Portal 20s timeout & live GSBWIFI verification
-- **Changes:** Increased `internal/portal/client.go` (`defaultTimeout`, dial, TLS handshake, response header) and `internal/portal/reachable.go` (`reachableTimeout`) to `20s`.
-- **Verification:**
-  - `make verify` (`go vet`, `go test ./...`, `go test -race ./...`, `make build`) → exit 0.
-  - Live on GSBWIFI (Linux): `nmcli --rescan no` 11 ms; `quota --json` + `check --json` confirmed web-session login does not disrupt active internet; multi-URL (`generate_204`, `success.txt`, `connecttest.txt`) verified logged in (`connected`) and logged out (`portal_login_needed`); `logout` → 302 probe / 200 portal root → `once --json` restored (`connected`, `quota_stale: false`); `check --test-login --test-logout` ok → `once --json` restored; `status --json` retained last-known quota after exit.
