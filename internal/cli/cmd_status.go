@@ -104,7 +104,7 @@ func printStatus(w io.Writer, status plugin.Status) {
 	fmt.Fprintf(w, "internet       %s\n", internet)
 	fmt.Fprintf(w, "son giriş      %s\n", orDash(status.Details.LastLoginAt))
 	fmt.Fprintf(w, "son hata       %s\n", lastError)
-	if status.State == plugin.StateLoginFailed && status.LastError == "invalid_credentials" {
+	if mainLoginRejected(status) {
 		fmt.Fprintln(w, "Şifre ya da TC yanlış. Düzeltmek için: gsbwifi-alive settings set")
 	}
 	if len(status.Details.QuotaPackages) > 0 {
@@ -127,6 +127,9 @@ func printStatus(w io.Writer, status plugin.Status) {
 	}
 	if status.Details.QuotaError != "" {
 		fmt.Fprintf(w, "kota hata      %s\n", status.Details.QuotaError)
+		if text := quotaErrorText(status.Details.QuotaError, knownOnline(status)); text != "" && !mainLoginRejected(status) {
+			fmt.Fprintln(w, text)
+		}
 	}
 	if status.Details.Stale {
 		fmt.Fprintln(w, "Son bilgi bayat (gsbwifi-alive çalışmıyor). Başlatmak için: gsbwifi-alive run")

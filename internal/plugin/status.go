@@ -58,7 +58,10 @@ type Details struct {
 	LastQuotaCheckAt string         `json:"last_quota_check_at"`
 	QuotaStale       bool           `json:"quota_stale"`
 	QuotaError       string         `json:"quota_error"`
-	UntrustedFields  []string       `json:"untrusted_fields,omitempty"`
+	// Rejection numbers the credential rejection that currently stops logins,
+	// 0 when there is none. Only for the run window; never written out.
+	Rejection       int      `json:"-"`
+	UntrustedFields []string `json:"untrusted_fields,omitempty"`
 }
 
 // ErrNoState means the daemon has not written a state file yet.

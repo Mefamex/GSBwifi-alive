@@ -12,6 +12,11 @@
 
 ---
 
+### 2026-12-23 00:47 +03:00 - Rejected quota login explained to the user
+- **Root cause:** after a rejection seen only by the quota login, `run` stays `connected`; the user got one warning that scrolls away and `kota hata      invalid_credentials` in `status`, so a changed portal password was noticed only when the internet dropped.
+- **Changes:** one Turkish text for `status`, `check`, `quota` and the `run` window (first rejection, then at most once per 24 h), a short one for `captcha_required` (`internal/cli/quota_rejection.go`); the stop notice in the log no longer repeats it. JSON, `quota_error`, login behavior and exit codes unchanged. V-3 approved by Mefamex (`docs/ASK.md`).
+- **Verification:** `go test -race -count=1 ./...`, `make staticcheck` → exit 0; `internal/cli/quota_rejection_test.go`, `TestRejectionNumber`. Not tried on the real network (`docs/TODO.md`).
+
 ### 2026-12-22 20:29 +03:00 - Release v0.1.10 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #42-#48).
 - **Verification:** `make verify` → exit 0. Not tried on the real GSBWIFI network; the live tests stay open in `docs/TODO.md`.
@@ -70,7 +75,3 @@
 - **Root causes:** the log had no line for the end of an outage; a check cancelled by Ctrl+C was recorded as `disconnected` (seen in the live log of 2026-12-18); `logs inspect --json` kept raw `current_ssid` values although the docs ask people to send it.
 - **Changes:** `internal/daemon/outage.go`, `internal/logx/analyze_outages.go`, one finding per check, `reportRedactor` for the report.
 - **Verification:** `make verify` → exit 0; on the real 15554-line log: 8 outages, 7m48s in total, 0 readable network names (12 before). The new `connection restored` line is not yet seen on a live network.
-
-### 2026-12-19 00:39 +03:00 - Release v0.1.7 prepared
-- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #20-#23).
-- **Verification:** `make verify` → exit 0.

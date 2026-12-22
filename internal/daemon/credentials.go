@@ -69,6 +69,7 @@ func (d *Daemon) clearLoginSuspension() {
 	d.captchaStreak = 0
 	d.quotaRejected = false
 	d.quotaCaptchaStreak = 0
+	d.rejectionSeq++
 }
 
 func (d *Daemon) loginSuspended() bool {

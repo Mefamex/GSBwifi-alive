@@ -101,7 +101,9 @@ type Daemon struct {
 	// quotaRejected and quotaCaptchaStreak suspend only quota logins.
 	quotaRejected      bool
 	quotaCaptchaStreak int
-	lastQuotaWarnAt    time.Time
+	// rejectionSeq counts cleared suspensions, to tell a new rejection apart.
+	rejectionSeq    int
+	lastQuotaWarnAt time.Time
 
 	// history is nil outside Run.
 	history     *plugin.History

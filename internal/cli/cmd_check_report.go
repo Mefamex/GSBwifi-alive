@@ -112,6 +112,11 @@ func printCheck(w io.Writer, report *checkReport) {
 	}
 	if report.QuotaError != "" {
 		fmt.Fprintf(w, "kota hata      %s\n", report.QuotaError)
+		// An accepted test login has just disproved the saved error, and a
+		// test logout may have ended the connection measured before it.
+		if text := quotaErrorText(report.QuotaError, report.InternetOnline && report.TestLogout == ""); text != "" && report.TestLogin != "ok" {
+			fmt.Fprintln(w, text)
+		}
 	}
 }
 

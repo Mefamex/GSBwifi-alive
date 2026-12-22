@@ -45,6 +45,9 @@ func cmdQuota(args []string, stdout, stderr io.Writer) int {
 		} else {
 			fmt.Fprintf(stderr, "kota okunamadı: %s\n", portal.CodeOf(err))
 		}
+		if text := quotaErrorText(string(portal.CodeOf(err)), false); text != "" && !*asJSON {
+			fmt.Fprintln(stderr, text)
+		}
 		return exitError
 	}
 
