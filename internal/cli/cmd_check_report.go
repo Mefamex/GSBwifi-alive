@@ -28,6 +28,9 @@ type checkReport struct {
 	LastQuotaCheckAt string                `json:"last_quota_check_at"`
 	QuotaStale       bool                  `json:"quota_stale"`
 	QuotaError       string                `json:"quota_error"`
+	// quotaErrorOutdated hides the text for an error that may be about older
+	// credentials.
+	quotaErrorOutdated bool
 }
 
 func newCheckReport(cfg *config.Config) *checkReport {
@@ -114,7 +117,7 @@ func printCheck(w io.Writer, report *checkReport) {
 		fmt.Fprintf(w, "kota hata      %s\n", report.QuotaError)
 		// An accepted test login has just disproved the saved error, and a
 		// test logout may have ended the connection measured before it.
-		if text := quotaErrorText(report.QuotaError, report.InternetOnline && report.TestLogout == ""); text != "" && report.TestLogin != "ok" {
+		if text := quotaErrorText(report.QuotaError, report.InternetOnline && report.TestLogout == ""); text != "" && !report.quotaErrorOutdated && report.TestLogin != "ok" {
 			fmt.Fprintln(w, text)
 		}
 	}

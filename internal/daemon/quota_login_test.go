@@ -157,6 +157,44 @@ func TestRejectionNumber(t *testing.T) {
 	}
 }
 
+// A verified portal login disproves a saved quota rejection at once, also when
+// the next quota refresh is not due yet.
+func TestVerifiedLoginClearsQuotaLoginError(t *testing.T) {
+	for _, tc := range []struct {
+		code      portal.ErrorCode
+		wantError string
+		packages  bool
+		wantStale bool
+	}{
+		{portal.CodeInvalidCredentials, "", true, false},
+		{portal.CodeInvalidCredentials, "", false, true}, // never read: still stale
+		{portal.CodeCaptchaRequired, "", true, false},
+		{portal.CodeTimeout, "timeout", true, true},
+	} {
+		now := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
+		p := newLoginQuotaPortal("")
+		d := newQuotaTestDaemon(t, p, &now)
+		setReload(d, "secret")
+		if tc.packages {
+			quotaCycles(t, d, &now, 1)
+		}
+		p.err = &portal.Error{Code: tc.code}
+		if got := quotaCycles(t, d, &now, 1).Details; got.QuotaError != string(tc.code) || !got.QuotaStale {
+			t.Fatalf("%s: before the login: %+v", tc.code, got)
+		}
+		sends := p.calls
+		p.results = append(make([]portal.CheckResult, p.checkCall.Load()), portal.CheckResult{Status: portal.StatusPortalLoginNeeded})
+		now = now.Add(time.Minute)
+		status := d.Cycle(context.Background())
+		if p.loginCall.Load() != 1 || status.State != plugin.StateConnected || p.calls != sends {
+			t.Fatalf("%s: logins = %d, sends = %d, state = %s", tc.code, p.loginCall.Load(), p.calls, status.State)
+		}
+		if got := status.Details; got.QuotaError != tc.wantError || got.Rejection != 0 || got.QuotaStale != tc.wantStale {
+			t.Fatalf("%s: after the login: %+v", tc.code, got)
+		}
+	}
+}
+
 func TestQuotaReadsWithoutLoginWhileSuspended(t *testing.T) {
 	for name, suspend := range map[string]func(*Daemon){
 		"rejected":       func(d *Daemon) { d.rejected = true },

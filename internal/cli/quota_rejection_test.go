@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -40,7 +41,7 @@ func TestStatusExplainsQuotaLoginError(t *testing.T) {
 		"stale": {func(s *plugin.Status) {
 			s.Running = false
 			s.LastCheckAt = time.Now().Add(-time.Hour).Format(time.RFC3339)
-		}, rejectedNeutralText},
+		}, ""},
 		"disconnected": {func(s *plugin.Status) {
 			s.State, s.LastError, s.Details.InternetOnline = plugin.StateDisconnected, "timeout", false
 		}, rejectedNeutralText},
@@ -107,6 +108,63 @@ func TestCheckExplainsQuotaLoginError(t *testing.T) {
 			_, after, found := strings.Cut(out.String(), "kota hata      "+report.QuotaError+"\n")
 			if !found || strings.TrimSuffix(after, "\n") != tc.want {
 				t.Fatalf("text after the error row = %q, want %q", after, tc.want)
+			}
+		})
+	}
+}
+
+// A password saved after the last check was not tried yet, so nothing may say
+// that the portal refused it.
+func TestQuotaErrorTextHiddenForUntriedCredentials(t *testing.T) {
+	now := time.Now()
+	for name, tc := range map[string]struct {
+		running  bool
+		checked  time.Duration
+		envSaved time.Duration
+		want     bool
+	}{
+		"stopped, old password":           {false, -time.Minute, -time.Hour, true},
+		"stopped, new password":           {false, -time.Minute, -10 * time.Second, false},
+		"stopped, stale":                  {false, -time.Hour, -2 * time.Hour, false},
+		"running, old password":           {true, -time.Hour, -2 * time.Hour, true},
+		"running, new password not tried": {true, -time.Minute, -10 * time.Second, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			isolateEnvironment(t)
+			paths, err := resolvePaths("")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.MkdirAll(paths.ConfigDir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(paths.EnvFile, nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Chtimes(paths.EnvFile, now.Add(tc.envSaved), now.Add(tc.envSaved)); err != nil {
+				t.Fatal(err)
+			}
+			status := quotaRejectedStatus()
+			status.Running = tc.running
+			status.LastCheckAt = now.Add(tc.checked).Format(time.RFC3339)
+			if err := plugin.WriteStatus(paths.StateDir, status); err != nil {
+				t.Fatal(err)
+			}
+
+			_, statusOut, _ := runCLI("status")
+			cfg := config.Defaults()
+			cfg.Paths = paths
+			report := newCheckReport(cfg)
+			checkSavedQuota(cfg, report, now)
+			var checkOut bytes.Buffer
+			printCheck(&checkOut, report)
+			for command, out := range map[string]string{"status": statusOut, "check": checkOut.String()} {
+				if !strings.Contains(out, "kota hata      invalid_credentials") {
+					t.Errorf("%s: the error row is missing:\n%s", command, out)
+				}
+				if got := strings.Contains(out, "Portal kayıtlı"); got != tc.want {
+					t.Errorf("%s: text shown = %v, want %v:\n%s", command, got, tc.want, out)
+				}
 			}
 		})
 	}

@@ -15,7 +15,11 @@
 
 ### Added
 
-- **Rejected password explained :** when the portal refuses the saved password during a quota refresh while the internet still works, `status`, `check` and `quota` now say in plain words that a dropped connection may not come back, and how to save a new password. The `run` window shows the same notice at once and then at most once a day while the problem lasts. A CAPTCHA request on the quota login is explained too. JSON output is unchanged.
+- **Rejected password explained :** when the portal refuses the saved password during a quota refresh while the internet still works, `status`, `check` and `quota` now say in plain words that a dropped connection may not come back, and how to save a new password. The `run` window shows the same notice at once and then at most once a day while the problem lasts. A CAPTCHA request on the quota login is explained too. The JSON fields are unchanged.
+
+### Fixed
+
+- **Old quota error after a login :** a verified portal login now clears a saved `invalid_credentials` or `captcha_required` in `quota_error` at once instead of at the next quota refresh.
 
 ## 2026-12-22 | v0.1.10 | Rejected credentials are not resent, verifiable downloads
 

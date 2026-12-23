@@ -14,7 +14,7 @@
 
 ### 2026-12-23 00:47 +03:00 - Rejected quota login explained to the user
 - **Root cause:** after a rejection seen only by the quota login, `run` stays `connected`; the user got one warning that scrolls away and `kota hata      invalid_credentials` in `status`, so a changed portal password was noticed only when the internet dropped.
-- **Changes:** one Turkish text for `status`, `check`, `quota` and the `run` window (first rejection, then at most once per 24 h), a short one for `captcha_required` (`internal/cli/quota_rejection.go`); the stop notice in the log no longer repeats it. JSON, `quota_error`, login behavior and exit codes unchanged. V-3 approved by Mefamex (`docs/ASK.md`).
+- **Changes:** one Turkish text for `status`, `check`, `quota` and the `run` window (first rejection, then at most once per 24 h), a short one for `captcha_required` (`internal/cli/quota_rejection.go`); the stop notice in the log no longer repeats it. A verified main login clears a saved credential or CAPTCHA `quota_error` at once; `status` and `check` print no text for a stale status or credentials saved after the last check. JSON fields, login behavior and exit codes unchanged. V-3 approved by Mefamex (`docs/ASK.md`).
 - **Verification:** `go test -race -count=1 ./...`, `make staticcheck` → exit 0; `internal/cli/quota_rejection_test.go`, `TestRejectionNumber`. Not tried on the real network (`docs/TODO.md`).
 
 ### 2026-12-22 20:29 +03:00 - Release v0.1.10 prepared

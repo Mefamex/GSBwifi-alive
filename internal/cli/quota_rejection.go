@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"io"
+	"os"
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
@@ -26,6 +27,21 @@ func quotaErrorText(code string, online bool) string {
 	default:
 		return ""
 	}
+}
+
+// quotaErrorOutdated reports whether a saved quota error may be about
+// credentials that are no longer in use: the snapshot is stale, or .env was
+// saved after the last check, so the new credentials were not tried yet.
+func quotaErrorOutdated(status plugin.Status, envFile string, now time.Time, interval time.Duration) bool {
+	if status.Stale(now, interval) {
+		return true
+	}
+	lastCheck, err := time.Parse(time.RFC3339, status.LastCheckAt)
+	if err != nil {
+		return false
+	}
+	info, err := os.Stat(envFile)
+	return err == nil && info.ModTime().After(lastCheck)
 }
 
 // knownOnline reports whether the status shows a working connection right now:

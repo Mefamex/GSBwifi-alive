@@ -31,6 +31,7 @@ func checkSavedQuota(cfg *config.Config, report *checkReport, now time.Time) {
 	}
 	report.LastQuotaCheckAt = details.LastQuotaCheckAt
 	report.QuotaError = details.QuotaError
+	report.quotaErrorOutdated = quotaErrorOutdated(status, cfg.Paths.EnvFile, now, cfg.CheckInterval)
 	report.QuotaStale = savedQuotaStale(report.QuotaPackages, report.LastQuotaCheckAt, report.QuotaError, now)
 }
 
