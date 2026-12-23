@@ -54,6 +54,7 @@
 - `internal/cli/cmd_check.go` # diagnostic check + report; optional login/logout tests + saved quota.
 - `internal/cli/cmd_quota.go` # read-only portal quota; human + `quota --json`.
 - `internal/cli/quota_forecast.go` # forecast and "kota bitti" text for `status`, `quota`, `run`.
+- `internal/cli/quota_rejection.go` # explains a rejected quota login in `status`, `check`, `quota`, `run`.
 - `internal/cli/cmd_status.go` # `status`, `status --json`, printable status + quota.
 - `internal/cli/cmd_logout.go` # `EndSession`, status update + log-level.
 - `internal/cli/cmd_paths.go` # `paths`, `paths --json`.

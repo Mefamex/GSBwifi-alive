@@ -15,7 +15,7 @@ func TestPrintStatusIncludesQuota(t *testing.T) {
 	status.Details.QuotaError = "timeout"
 
 	var out bytes.Buffer
-	printStatus(&out, status)
+	printStatus(&out, status, true)
 	text := out.String()
 	for _, want := range []string{"Toplam", "31867.57", "32768.00", "kota kontrol", "kota bayat", "timeout"} {
 		if !bytes.Contains(out.Bytes(), []byte(want)) {

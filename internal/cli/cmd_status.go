@@ -61,6 +61,7 @@ func cmdStatus(args []string, stdout, stderr io.Writer) int {
 	if cfg, cfgErr := config.Load(config.LoadOptions{ConfigFile: *configPath}); cfgErr == nil {
 		interval = cfg.CheckInterval
 	}
+	explainQuota := !quotaErrorOutdated(status, paths.EnvFile, time.Now(), interval)
 	if status.Stale(time.Now(), interval) {
 		status.State = plugin.StateDisconnected
 		status.LastError = ""
@@ -79,14 +80,16 @@ func cmdStatus(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "Henüz hiç çalıştırılmadı. Başlatmak için: gsbwifi-alive run")
 		return exitOK
 	}
-	printStatus(stdout, status)
+	printStatus(stdout, status, explainQuota)
 	if history, err := plugin.ReadHistory(paths.StateDir); err == nil {
 		printDays(stdout, history, time.Now())
 	}
 	return exitOK
 }
 
-func printStatus(w io.Writer, status plugin.Status) {
+// printStatus prints the human status; explainQuota adds a text for a quota
+// error that is still about the credentials in use.
+func printStatus(w io.Writer, status plugin.Status, explainQuota bool) {
 	internet := yesNo(status.Details.InternetOnline)
 	running := yesNo(status.Running)
 	target := status.Details.TargetSSID
@@ -104,7 +107,7 @@ func printStatus(w io.Writer, status plugin.Status) {
 	fmt.Fprintf(w, "internet       %s\n", internet)
 	fmt.Fprintf(w, "son giriş      %s\n", orDash(status.Details.LastLoginAt))
 	fmt.Fprintf(w, "son hata       %s\n", lastError)
-	if status.State == plugin.StateLoginFailed && status.LastError == "invalid_credentials" {
+	if mainLoginRejected(status) {
 		fmt.Fprintln(w, "Şifre ya da TC yanlış. Düzeltmek için: gsbwifi-alive settings set")
 	}
 	if len(status.Details.QuotaPackages) > 0 {
@@ -127,6 +130,9 @@ func printStatus(w io.Writer, status plugin.Status) {
 	}
 	if status.Details.QuotaError != "" {
 		fmt.Fprintf(w, "kota hata      %s\n", status.Details.QuotaError)
+		if text := quotaErrorText(status.Details.QuotaError, knownOnline(status)); text != "" && explainQuota && !mainLoginRejected(status) {
+			fmt.Fprintln(w, text)
+		}
 	}
 	if status.Details.Stale {
 		fmt.Fprintln(w, "Son bilgi bayat (gsbwifi-alive çalışmıyor). Başlatmak için: gsbwifi-alive run")

@@ -171,6 +171,10 @@ func (d *Daemon) verify(ctx context.Context, c *cycle) {
 		d.lastLoginAt = c.status.Details.LastLoginAt
 		c.loggedIn = true
 		d.clearLoginSuspension()
+		switch portal.ErrorCode(d.quotaError) {
+		case portal.CodeInvalidCredentials, portal.CodeCaptchaRequired:
+			d.quotaError = "" // this login has just disproved it
+		}
 		c.info("portal login succeeded", "verify", attrs...)
 		return
 	}

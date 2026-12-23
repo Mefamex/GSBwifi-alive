@@ -16,9 +16,11 @@ func newRunProgress(stdout io.Writer) (onCycle func(plugin.Status), onLoginStart
 		return nil, nil
 	}
 	quotaNotice := newQuotaNotice(stdout)
+	rejectionNotice := newRejectionNotice(stdout)
 	onCycle = func(status plugin.Status) {
 		fmt.Fprintf(stdout, "%s  %s\n", time.Now().Format("15:04:05"), cycleSummary(status))
 		quotaNotice(status, time.Now())
+		rejectionNotice(status, time.Now())
 	}
 	onLoginStart = func() {
 		fmt.Fprintf(stdout, "%s  portal bulundu, giriş yapılıyor...\n", time.Now().Format("15:04:05"))

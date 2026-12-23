@@ -163,7 +163,7 @@ func onceRun(env *runtimeEnv, configPath string, asJSON bool, stdout, stderr io.
 			return exitError
 		}
 	} else {
-		printStatus(stdout, status)
+		printStatus(stdout, status, true)
 	}
 	return exitCode
 }

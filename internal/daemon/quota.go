@@ -162,6 +162,10 @@ func (d *Daemon) syncQuotaStatus(status *plugin.Status, now time.Time) {
 		status.Details.LastQuotaCheckAt = ""
 	}
 	status.Details.QuotaError = d.quotaError
+	status.Details.Rejection = 0
+	if d.rejected || d.quotaRejected {
+		status.Details.Rejection = d.rejectionSeq + 1
+	}
 	status.Details.QuotaStale = len(d.quotaPackages) == 0 ||
 		d.lastQuotaCheckAt.IsZero() ||
 		now.Sub(d.lastQuotaCheckAt) > plugin.QuotaRefreshInterval ||
