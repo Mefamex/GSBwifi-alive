@@ -106,7 +106,7 @@ portal:
   success_text: "giriş başarılı"
 ```
 
-Prefer interactive `settings set` or `--password-stdin`. `--password` can reach command history and `ps`; it is listed last. `--tc`, `--password`, `--password-stdin`, `--config` are command-line forms; see `gsbwifi-alive settings set --help`. For example, `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin` is preferred over `gsbwifi-alive settings set --tc <11-haneli-tc> --password 'sifre'`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, and `GSBWIFI_SIFRE` are supported. Old `config.ini`, `--speed`, and `--full-cycle` are not.
+Prefer interactive `settings set` or `--password-stdin`. `--password` can reach command history and `ps`; it is listed last. `--tc`, `--tc-stdin` (keeps the T.C. number out of `ps`; with `--password-stdin` it is the first line), `--password`, `--password-stdin`, `--config` are command-line forms; see `gsbwifi-alive settings set --help`. For example, `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin` is preferred over `gsbwifi-alive settings set --tc <11-haneli-tc> --password 'sifre'`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, and `GSBWIFI_SIFRE` are supported. Old `config.ini`, `--speed`, and `--full-cycle` are not.
 
 ## 6. Usage and Commands
 

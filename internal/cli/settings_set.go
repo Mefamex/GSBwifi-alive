@@ -30,6 +30,7 @@ func setCredentialsHint(args []string, stdin *os.File, stdout, stderr io.Writer,
 	fs := newFlagSet("settings set", stderr)
 	configPath := addConfigFlag(fs)
 	tc := fs.String("tc", "", "T.C. Kimlik No (11 hane)")
+	tcStdin := fs.Bool("tc-stdin", false, "TC'yi stdin'den oku (süreç listesinde görünmez; --password-stdin ile ilk satır)")
 	passwordStdin := fs.Bool("password-stdin", false, "şifreyi stdin'den tek satır olarak oku")
 	password := fs.String("password", "", "GSBWIFI şifresi (komut geçmişine düşebilir; --password-stdin tercih edin)")
 	hardenACL := fs.Bool("harden-acl", false, ".env dosya izinlerini kullanıcıya kısıtla (Windows'ta icacls, POSIX'te 0600)")
@@ -37,7 +38,12 @@ func setCredentialsHint(args []string, stdin *os.File, stdout, stderr io.Writer,
 		return flagExit(err)
 	}
 
-	if fs.NArg() > 0 && strings.TrimSpace(*tc) == "" && *password == "" && !*passwordStdin {
+	if *tcStdin && strings.TrimSpace(*tc) != "" {
+		fmt.Fprintln(stderr, "--tc ve --tc-stdin birlikte kullanılamaz")
+		return exitError
+	}
+
+	if fs.NArg() > 0 && strings.TrimSpace(*tc) == "" && *password == "" && !*tcStdin && !*passwordStdin {
 		pos := fs.Args()
 		if len(pos) == 1 {
 			k, v, ok := strings.Cut(pos[0], "=")
@@ -73,20 +79,40 @@ func setCredentialsHint(args []string, stdin *os.File, stdout, stderr io.Writer,
 
 	tcValue := strings.TrimSpace(*tc)
 	passValue := *password
-	interactive := tcValue == "" && passValue == "" && !*passwordStdin
+	interactive := tcValue == "" && passValue == "" && !*tcStdin && !*passwordStdin
 
-	if *passwordStdin {
-		line, readErr := bufio.NewReader(stdin).ReadString('\n')
+	// One reader for both lines: a second one would miss what the first buffered.
+	input := bufio.NewReader(stdin)
+	readLine := func() (string, bool) {
+		line, readErr := input.ReadString('\n')
 		if readErr != nil && line == "" {
 			fmt.Fprintf(stderr, "stdin okunamadı: %v\n", readErr)
+			return "", false
+		}
+		// Windows PowerShell can put a UTF-8 BOM in front of piped text.
+		return strings.TrimPrefix(strings.TrimRight(line, "\r\n"), "\uFEFF"), true
+	}
+	if *tcStdin {
+		line, ok := readLine()
+		if !ok {
 			return exitError
 		}
-		passValue = strings.TrimRight(line, "\r\n")
+		if tcValue = strings.TrimSpace(line); tcValue == "" {
+			fmt.Fprintln(stderr, "--tc-stdin: TC satırı boş")
+			return exitError
+		}
+	}
+	if *passwordStdin {
+		line, ok := readLine()
+		if !ok {
+			return exitError
+		}
+		passValue = line
 	}
 
 	if interactive {
 		if !stdinIsTerminal() {
-			fmt.Fprintln(stderr, "kimlik bilgileri eksik: bu komutu bir terminalde çalıştırın ya da --tc ve --password-stdin kullanın")
+			fmt.Fprintln(stderr, "kimlik bilgileri eksik: bu komutu bir terminalde çalıştırın ya da --tc-stdin ve --password-stdin kullanın")
 			return exitError
 		}
 		prompt := newPrompter(stdin, stdout)

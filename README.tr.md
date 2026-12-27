@@ -106,7 +106,7 @@ portal:
   success_text: "giriş başarılı"
 ```
 
-Etkileşimli `settings set` veya `--password-stdin` tercih edin. `--password`, komut geçmişine ve `ps` çıktısına düşer; yardımda son sıradadır. `--password 'sifre'` yerine `--password-stdin` ya da etkileşimli giriş kullanın. Örnek: `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin`. Bayraklar `gsbwifi-alive settings set --help`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`. `config.ini`, `--speed`, `--full-cycle` desteklenmez.
+Etkileşimli `settings set` veya `--password-stdin` tercih edin. `--password`, komut geçmişine ve `ps` çıktısına düşer; yardımda son sıradadır. `--password 'sifre'` yerine `--password-stdin` ya da etkileşimli giriş kullanın. Örnek: `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin`. `--tc-stdin`, TC numarasını süreç listesinden uzak tutar (`--password-stdin` ile ilk satır TC, ikinci satır şifre). Bayraklar `gsbwifi-alive settings set --help`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`. `config.ini`, `--speed`, `--full-cycle` desteklenmez.
 
 ## 6. Kullanım ve Komutlar
 

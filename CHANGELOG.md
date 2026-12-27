@@ -11,6 +11,12 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
+## Unreleased
+
+### Added
+
+- **`settings set --tc-stdin` :** the T.C. number can be given on stdin, so it no longer shows up in the process list. A UTF-8 BOM in front of piped input is skipped. With `--password-stdin` the first line is the number and the second the password. `--tc` still works.
+
 ## 2026-12-27 | v0.1.12 | Signed checksums and login state
 
 ### Added

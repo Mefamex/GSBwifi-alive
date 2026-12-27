@@ -16,6 +16,10 @@
 
 
 
+### 2026-12-27 20:42 +03:00 - `settings set --tc-stdin`
+- **Changes:** the T.C. number can be read from stdin, so it stays out of the process list; a UTF-8 BOM before piped input is skipped (PR #62).
+- **Verification:** `make verify` → exit 0. A second agent reviewed it (test gap and BOM case fixed); not tried on Windows or on GSBWIFI.
+
 ### 2026-12-27 18:25 +03:00 - v0.1.12 published
 - **Changes:** tag `v0.1.12` on `642c517` (PR #60); the draft was signed with `scripts/sign-release.sh` (first real use) and published after the release run finished green.
 - **Verification:** `sha256sum -c checksums.txt` and `gh attestation verify` ok for the six archives (attestation also for `checksums.txt`); `ssh-keygen -Y verify` of the uploaded `checksums.txt.sig` against `release-signers` ok; Linux binary reports v0.1.12; `govulncheck -mode=binary` → no vulnerabilities. Not tried on the real GSBWIFI network.
@@ -76,8 +80,3 @@
 - **Root cause:** `parseRemainingQuota` turned any digit-free cell text containing "quota" or "kota" into 0 MB, so "Unlimited quota" would have shown "kota bitti"; a page that was not understood at all had no distinct log reason.
 - **Changes:** only whole known used-up sentences count as 0 MB, unlimited wording and anything else is an error wrapping `portal.ErrQuotaPageUnrecognized`; `ReasonOf` returns `quota_page_unrecognized`; `logs inspect` gives its own advice (`internal/portal/quota_remaining.go`, `reason.go`, `internal/logx/analyze_recommend.go`). `error_code` stays `http_error`.
 - **Verification:** `make verify` → exit 0; `internal/portal/quota_page_reason_test.go`, `internal/logx/analyze_quota_reason_test.go`, `quota_expired_test.go` unchanged and green. Live check open in `docs/TODO.md`.
-
-### 2026-12-22 20:03 +03:00 - Tests no longer reach the real portal, more coverage (#45, #47)
-- **Root cause:** until now `make test`, `make verify` and the pre-push hook could contact the real GSBWIFI portal with fake credentials, because production `internal/cli/runtime.go` called `portal.New` and bypassed the `newPortalClient` seam, and some tests stubbed only `test_url`, so the default `login_url` stayed real. The docs test also walked into `.claude/worktrees` checkouts.
-- **Changes:** `internal/cli` tests use the `newPortalClient` seam with a loopback-only transport that fails the whole run on any other dial (`internal/cli/main_test.go`); #47 adds a test against direct `portal.New` calls in non-test `internal/cli` files and sets `Proxy=nil` on the guard transport; repository walks skip nested checkouts; `gofmt` in the Makefile covers `cmd` and `internal` only; new tests for `internal/fsutil`, `internal/open` and `internal/cli`. Coverage: `fsutil` 61.8 → 70.6 %, `open` 0 → 100 %, `cli` 64.0 → 70.6 %.
-- **Verification:** `make verify` → exit 0; `go test -count=1 ./...` runs without any non-loopback dial.
