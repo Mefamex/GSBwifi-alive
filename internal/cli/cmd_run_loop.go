@@ -36,9 +36,11 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 			wrappedCycle(st)
 		}
 	}
+	var ctx context.Context
 	if reask && stdinIsTerminal() && stdoutIsTerminal() {
 		onCycle = withCredentialReask(onCycle, func() bool {
-			return reaskCredentials(safeOut, stderr)
+			// ctx is set below, before the first cycle runs.
+			return askUntilDone(ctx, func() bool { return reaskCredentials(safeOut, stderr) })
 		}, safeOut)
 	}
 	runner, err := daemon.New(daemon.Options{
@@ -66,7 +68,8 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 
 	sigCtx, stop := signal.NotifyContext(context.Background(), shutdownSignals()...)
 	defer stop()
-	ctx, cancelDaemon := context.WithCancel(sigCtx)
+	var cancelDaemon context.CancelFunc
+	ctx, cancelDaemon = context.WithCancel(sigCtx)
 	watchDone := make(chan struct{})
 	if instanceID != "" {
 		go func() {

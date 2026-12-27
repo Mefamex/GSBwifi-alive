@@ -63,7 +63,11 @@ func TestStopStopsTheHolder(t *testing.T) {
 	if code != exitOK || !strings.Contains(output, "durduruldu") {
 		t.Fatalf("exit %d: %s", code, output)
 	}
-	<-released
+	select {
+	case <-released:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the holder never got the stop request")
+	}
 	if _, held := plugin.LockHeld(stateDir); held {
 		t.Fatal("lock still held after stop")
 	}

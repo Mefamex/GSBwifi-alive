@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
@@ -29,6 +30,14 @@ func cmdStop(args []string, stdout, stderr io.Writer) int {
 	paths, err := resolvePaths(*configPath)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
+		return exitError
+	}
+	// LockHeld reads an unreadable lock file as free; do not report that as
+	// "nothing running".
+	if f, err := os.OpenFile(plugin.LockPath(paths.StateDir), os.O_RDWR, 0); err == nil {
+		_ = f.Close()
+	} else if !errors.Is(err, os.ErrNotExist) {
+		fmt.Fprintf(stderr, "kilit dosyası okunamadı: %v\n", err)
 		return exitError
 	}
 	if _, held := plugin.LockHeld(paths.StateDir); !held {

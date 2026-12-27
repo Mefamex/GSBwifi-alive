@@ -16,6 +16,7 @@
 ### Added
 
 - **`stop` command :** `gsbwifi-alive stop` ends a running `run` from another terminal or a tool, the same way Ctrl+C does. Exit code 6 means nothing was running.
+- **Double-click window after a rejected password :** Ctrl+C and `stop` now end it while it is asking again.
 - **`settings set --tc-stdin` :** the T.C. number can be given on stdin, so it no longer shows up in the process list. A UTF-8 BOM in front of piped input is skipped. With `--password-stdin` the first line is the number and the second the password. `--tc` still works.
 
 ## 2026-12-27 | v0.1.12 | Signed checksums and login state
