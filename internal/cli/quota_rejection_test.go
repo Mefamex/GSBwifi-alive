@@ -31,6 +31,17 @@ func quotaRejectedStatus() plugin.Status {
 	return status
 }
 
+// holdRunLock makes a saved running=true snapshot believable, as a live run
+// would: status needs the lock to be held.
+func holdRunLock(t *testing.T, stateDir string) {
+	t.Helper()
+	lock, err := plugin.AcquireLock(stateDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = lock.Release() })
+}
+
 func TestStatusExplainsQuotaLoginError(t *testing.T) {
 	for name, tc := range map[string]struct {
 		change func(*plugin.Status)
@@ -60,6 +71,7 @@ func TestStatusExplainsQuotaLoginError(t *testing.T) {
 			}
 			status := quotaRejectedStatus()
 			tc.change(&status)
+			holdRunLock(t, paths.StateDir)
 			if err := plugin.WriteStatus(paths.StateDir, status); err != nil {
 				t.Fatal(err)
 			}
@@ -147,6 +159,7 @@ func TestQuotaErrorTextHiddenForUntriedCredentials(t *testing.T) {
 			status := quotaRejectedStatus()
 			status.Running = tc.running
 			status.LastCheckAt = now.Add(tc.checked).Format(time.RFC3339)
+			holdRunLock(t, paths.StateDir)
 			if err := plugin.WriteStatus(paths.StateDir, status); err != nil {
 				t.Fatal(err)
 			}

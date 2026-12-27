@@ -23,7 +23,7 @@
 ## 2. How It Works
 
 1. `run` writes `state.json` atomically after each check, and `login_in_progress` before a login. `once` writes it only when no `run` is open, `logout` marks it `disconnected` in the same case, `check` never writes it. A `run` started while `once` still works keeps its file.
-2. `status --json` reads it and adds what is only known now: `running` (is the PID alive), `details.quota_stale`, and `details.stale`.
+2. `status --json` reads it and adds what is only known now: `running` (the PID is alive and the run lock is held), `details.quota_stale`, and `details.stale`.
 3. **Stale:** the process is not alive and `last_check_at` is missing or older than `max(3 * check_interval, 180 s)`. Then `state` is `disconnected`, `last_error` empty, `internet_online` false.
 4. **Login by another process:** `once` and `check --test-login` announce it in `login-<pid>.json` (PID and start time only); while that process lives, at most 5 minutes, `status` reports `login_in_progress`.
 5. **Health rule for consumers:** healthy only when `running` is true, `details.stale` is false and `state` is `connected`. Do not switch networks during `login_in_progress`.
