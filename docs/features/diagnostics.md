@@ -3,7 +3,7 @@
 > **What It Does:** Produces logs a friend can send and the maintainer can read to find where a problem is, without leaking credentials or personal data.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-19, commit `cb8524a`  
+> **Last verified:** 2026-12-27, commit `0aea0a4`  
 > **Verification command:** `go test -count=1 ./internal/logx/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -23,7 +23,8 @@
 - `slog` text lines (`key=value`) to a rotating file (5 MB x 5); console shows a human summary plus warn/error (`-v` / `--log-level debug` for all).
 - A healthy cycle writes one INFO line; problems keep their detail. Each cycle carries `cycle_id`, `phase`, durations, `error_code`, `reason`, `http_status`, hosts and SSID fields.
 - `logs --tail N`, `logs inspect` (outages, filters, findings, recommendations, `--json`), `logs export --level standard|strict --yes` (and `logs --export --redact-level ...`).
-- `doctor` aliases `check` for quick diagnostics parity with `wifiSentinel`.
+- `check` (alias `doctor`) reports configuration, SSID, one connectivity check, and the quota saved by `run`; it does not log in and never writes `state.json`. `--test-login` sends one real login, `--test-logout` ends the internet session; `--json` prints the report (`paths`, `config_ok`, `portal_state`, `internet_online`, `error_code`, `test_login`, `test_logout`, `quota_packages`, `quota_error` and others).
+- `check` exit codes: 0 online or test ok, 1 configuration that cannot be loaded, a login or logout test with an invalid configuration (such as missing credentials), a portal client that cannot be created, or a failed logout test, 2 failed login test, 3 no internet session.
 
 ---
 
@@ -35,7 +36,9 @@
 
 ## 4. Limits and Gotchas
 
-[`./logging.md`](./logging.md) is the full reference (schema, phases, error table, workflow).
+- [`./logging.md`](./logging.md) is the full reference (schema, phases, error table, workflow).
+- `logs --tail` prints the raw local log (it can contain Wi-Fi names); share only `logs inspect --json` or an export.
+- `logs export` reads at most the newest 10 MB, writes `gsbwifi-alive-support-<time>.zip` into the current folder unless `--out` is given, and shows a preview before asking; without a terminal it needs `--yes`.
 
 ---
 
@@ -47,6 +50,7 @@
 
 ## 6. Related Files
 
+- `internal/cli/cmd_check.go`, `cmd_check_steps.go`, `cmd_check_report.go`, `cmd_check_quota.go` - `check` / `doctor`.
 - `internal/logx/` - logger, rotate, secret, redact, export, analyze_*.
 - `internal/cli/cmd_logs.go`, `cmd_logs_inspect.go`, `runtime_logging.go`.
 

@@ -3,7 +3,7 @@
 > **What It Does:** Defines the local structured log format, rotation, phase/error/reason schema, `logs inspect` diagnosis workflow, and safe anonymized sharing (`logs export` / `logs --export`).  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-19, commit `cb8524a`  
+> **Last verified:** 2026-12-27, commit `0aea0a4`  
 > **Verification command:** `go test -count=1 ./internal/logx/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -19,7 +19,7 @@ gsbwifi-alive logs --tail 100
 gsbwifi-alive logs inspect
 ```
 
-The active file is `gsbwifi-alive.log`. Rotated siblings are `gsbwifi-alive.log.1`, `.2`, `.3`, `.4`, `.5`. Rotation is **5 MB per file × 5 files**. Logs are local, RFC3339 timestamped, `0600`, and UTF-8.
+The active file is `gsbwifi-alive.log`. Rotated siblings are `gsbwifi-alive.log.1`, `.2`, `.3`, `.4`. Rotation is **5 MB per file × 5 files** in total, the active one included. Logs are local, RFC3339 timestamped, `0600`, and UTF-8.
 
 To set detail:
 
@@ -39,14 +39,15 @@ gsbwifi-alive once --log-level debug
 
 ## Common log fields
 
-Every `logx.Setup` record has `app`, `version`, `os`, `arch`, `component`, `time`, `level`, `msg`. Commands/components include `run`, `once`, `check`, `logout`, `daemon`, `check`, `logs`.
+Every `logx.Setup` record has `app`, `version`, `os`, `arch`, `component`, `time`, `level`, `msg`. `component` is the command that writes the log: `run`, `once`, `check` or `logout` (other commands write no log).
 
 Cycle fields:
 
 | Field | Meaning |
 | :--- | :--- |
 | `cycle_id`, `cycle_seq` | Correlate all lines from one daemon check; `cycle-N`. |
-| `phase` | `cycle_started`, `ssid`, `portal_check`, `portal_check_skipped`, `login`, `verify`, `quota`, `status_write`, `cycle_finished`, `next_cycle`, `resume`, `outage`, `daily_summary`, `history`, `check_started`, `check_finished`, `test_login`, `test_logout`, `logout`. |
+| `phase` | `cycle_started`, `ssid`, `portal_check`, `portal_check_skipped`, `login`, `verify`, `quota`, `status_write`, `cycle_finished`, `next_cycle`, `resume`, `outage`, `daily_summary`, `history`, `check_started`, `config`, `check_finished`, `test_login`, `test_logout`, `logout_started`, `logout`; start and end of a command: `run_started`, `daemon_init`, `portal_client_init`, `replace_stop`, `update_check`, `run_error`, `run_returned`. |
+| `check_id` | Correlates the lines of one `check` command. |
 | `state` | `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. |
 | `check_status`, `verify_status`, `verify_attempts` | What `CheckInternet` saw before/after login and how many verification probes ran. |
 | `duration_ms` (every phase), `login_duration_ms` (verify) | Timing in milliseconds. |
@@ -102,7 +103,7 @@ gsbwifi-alive logs inspect --file /path/to/gsbwifi-alive.log
 gsbwifi-alive logs inspect --file /path/to/friend.log --json
 
 # Filters
-gsbwifi-alive logs inspect --component daemon
+gsbwifi-alive logs inspect --component run
 gsbwifi-alive logs inspect --phase login
 gsbwifi-alive logs inspect --error-code invalid_credentials
 gsbwifi-alive logs inspect --level WARN
@@ -120,7 +121,7 @@ gsbwifi-alive logs inspect --max-bytes 10000000
 - top repeated values
 - recommendations
 
-If a friend sends only `gsbwifi-alive.log`, include rotated `.1`...`.5` when the problem may have rotated. If `--file` points to `gsbwifi-alive.log`, rotated siblings are included. A single custom `.log` file is read alone.
+If a friend sends only `gsbwifi-alive.log`, include rotated `.1`...`.4` when the problem may have rotated. If `--file` points to `gsbwifi-alive.log`, rotated siblings are included. A single custom `.log` file is read alone.
 
 ## Safe sharing
 

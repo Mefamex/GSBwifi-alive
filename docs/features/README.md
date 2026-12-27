@@ -22,9 +22,15 @@
 
 | Feature | What It Does (one sentence) | Status | Private |
 | :--- | :--- | :--- | :--- |
+| [Command line](./command-line.md) | One binary with Turkish help, aliases, exit codes, `open`, `paths` and `version`. | Active | No |
+| [Double-click launch](./double-click-launch.md) | Starts by double click, asks for missing credentials, and keeps protection open in a window. | Active | No |
 | [Keep-alive](./keep-alive.md) | Checks connectivity in a loop and logs in again when the portal asks. | Active | No |
+| [Single instance](./single-instance.md) | Lets only one `run` work at a time and replaces it cleanly with `--replace`. | Active | No |
 | [Settings](./settings.md) | Saves and shows credentials and configuration safely. | Active | No |
-| [Diagnostics](./diagnostics.md) | Safe logs, `logs inspect`, `doctor` alias, and anonymized support bundles. | Active | No |
+| [Status contract](./status-contract.md) | Gives NerveDispatch and wifiSentinel a stable JSON status, paths and actions. | Active | No |
+| [Diagnostics](./diagnostics.md) | Live `check` (`doctor`), safe logs, `logs inspect`, and anonymized support bundles. | Active | No |
 | [Logging](./logging.md) | Full structured log schema, phase/error/reason map, and safe sharing guide. | Active | No |
 | [Quota and logout](./quota-logout.md) | Shows portal quota and ends the internet session via End Session. | Active | No |
+| [Usage history](./usage-history.md) | Shows today's and yesterday's outages, logins and quota use, and forecasts when the quota runs out. | Active | No |
 | [Update check](./update-check.md) | Checks for newer GitHub releases and supports SHA-256 verified `update --apply`. | Active | No |
+| [Release verification](./release-verification.md) | Lets a user check that a download was built by this repository and signed by the maintainer. | Active | No |
