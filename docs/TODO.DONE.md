@@ -12,6 +12,11 @@
 
 ---
 
+
+### 2026-12-27 09:16 +03:00 - v0.1.11 published
+- **Changes:** tag `v0.1.11` on `58a1e52` (PR #53); the draft was published after the release run finished green.
+- **Verification:** `sha256sum -c checksums.txt` and `gh attestation verify` ok for the six archives (attestation also for `checksums.txt`); Linux binary reports v0.1.11; `govulncheck -mode=binary` → no vulnerabilities. Not tried on the real GSBWIFI network.
+
 ### 2026-12-27 09:08 +03:00 - Release v0.1.11 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PR #51); PR #52 (integration contract) is included.
 - **Verification:** `make verify` → exit 0. Not tried on the real GSBWIFI network; the live tests stay open in `docs/TODO.md`.
@@ -25,13 +30,13 @@
 - **Changes:** one Turkish text for `status`, `check`, `quota` and the `run` window (first rejection, then at most once per 24 h), a short one for `captcha_required` (`internal/cli/quota_rejection.go`); the stop notice in the log no longer repeats it. A verified main login clears a saved credential or CAPTCHA `quota_error` at once; `status` and `check` print no text for a stale status or credentials saved after the last check. JSON fields, login behavior and exit codes unchanged. V-3 approved by Mefamex (`docs/ASK.md`).
 - **Verification:** `go test -race -count=1 ./...`, `make staticcheck` → exit 0; `internal/cli/quota_rejection_test.go`, `TestRejectionNumber`. Not tried on the real network (`docs/TODO.md`).
 
-### 2026-12-22 20:29 +03:00 - Release v0.1.10 prepared
-- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #42-#48).
-- **Verification:** `make verify` → exit 0. Not tried on the real GSBWIFI network; the live tests stay open in `docs/TODO.md`.
-
 ### 2026-12-22 20:37 +03:00 - Release v0.1.10 published, attestation verified
 - **Changes:** first release with build provenance (PR #43); records and live-test steps from #48; versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PR #49).
 - **Verification:** release run 51125167326 green including the attest step, no re-run needed; `sha256sum -c checksums.txt` ok for all 6 archives; `gh attestation verify <file> --repo Mefamex/GSBwifi-alive` ok for all 6 archives and `checksums.txt`; same asset set as v0.1.9; Linux amd64 binary reports v0.1.10, built with go1.27.5, `govulncheck -mode=binary` found nothing; the installed v0.1.9 reports v0.1.10 as available.
+
+### 2026-12-22 20:29 +03:00 - Release v0.1.10 prepared
+- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #42-#48).
+- **Verification:** `make verify` → exit 0. Not tried on the real GSBWIFI network; the live tests stay open in `docs/TODO.md`.
 
 ### 2026-12-22 20:13 +03:00 - Quota refresh no longer resends rejected credentials (#46)
 - **Root cause:** decision V-3 stops automatic login after `invalid_credentials`, but the quota refresh did not know about it: while the internet was up, `run` posted the same rejected credentials every 15-30 minutes, also when automatic login was already stopped. A broken `config.yaml` also counted as a credential change and sent the old password once more.
@@ -68,9 +73,7 @@
 ### 2026-12-19 01:20 +03:00 - Tests for self-update error paths and the run loop
 - **Changes:** `internal/update/apply_errors_test.go` (bad release JSON, missing assets/checksums, unsafe URL schemes, failed downloads, checksum and archive errors, symlink and missing targets, Windows zip, backup sweep, redirect limits); `internal/cli/cmd_run_loop_test.go` (graceful stop on stop request, `run --replace` takeover, update notifier shutdown, bad flags, `once` keeps a live daemon's status). Coverage: `internal/update` 66% → 86%, `runDaemon` 0% → 78%, `runForeground` 68% → 100%. No production code changed.
 - **Verification:** `make verify` → exit 0; new tests pass 10× under `-race`.
+
 ### 2026-12-19 01:20 +03:00 - Pinned staticcheck/govulncheck, separate CI jobs, Dependabot
 - **Changes:** `make staticcheck` and `make vuln` (3 OS, pinned versions into `.tools/`); `make lint` always runs staticcheck instead of skipping it when not installed; CI runs the same targets as two jobs; `.github/dependabot.yml` for Actions and Go modules.
 - **Verification:** `make staticcheck` → exit 0 (linux/windows/darwin). `make vuln` needs `vuln.go.dev`, checked in CI.
-### 2026-12-19 01:09 +03:00 - Release v0.1.8 prepared
-- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PR #25).
-- **Verification:** `make verify` → exit 0.
