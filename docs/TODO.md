@@ -77,7 +77,6 @@ All Linux, on the real GSBWIFI network with a current `main` build; see the shar
   - Steps: leave `run` open for 3-4 hours on GSBWIFI, then count the values: `grep 'phase=quota' <log_dir>/gsbwifi-alive.log | grep -o 'web_session=[a-z]*' | sort | uniq -c`.
   - Pass: at least one `web_session=reused` (`relogin` alone also happens when reuse is broken), with no credential problem logged. On 2026-12-19 all 6 reads were `none` (the portal showed the quota page without a login), so this stays open until a read that needed a login is seen; if every read stays `none`, record that the reuse path cannot be triggered live and rely on `internal/portal/quota_session_test.go`.
 - [ ] **Test for the `webFailures` reset (low):** `internal/portal/quota_session.go` sets `p.webFailures = 0` after a successful read of the kept session; no test shows that a success between failures restarts the count of 12.
-- [ ] **Signed releases:** Add code signing/notarization when certificates are available.
 
 ---
 

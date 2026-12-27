@@ -13,6 +13,10 @@
 
 ## Unreleased | v0.1.12
 
+### Added
+
+- **Signed checksums :** each release from now on carries `checksums.txt.sig`, the maintainer's SSH signature; the public key is in `release-signers` (see the README). No paid code-signing certificate, so Windows and macOS warnings remain.
+
 ### Fixed
 
 - **Login next to a running `run` was invisible :** while `run` was open, `status` did not show a login made by `once` (the `login-now` action) or `check --test-login`, so a Wi-Fi switcher could change networks in the middle of it. `status` and `status --json` now report `login_in_progress` until that login ends; if the command is killed, until the system has reaped its process, at most 5 minutes. During the login `last_error` is empty and `details.internet_online` and `details.stale` are `false`. The data saved by `run` is not touched and no JSON field is added or removed.

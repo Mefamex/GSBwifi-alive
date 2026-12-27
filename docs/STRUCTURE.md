@@ -37,6 +37,7 @@
     - plugin/            # NerveDispatch/wifiSentinel JSON schemas + status + history + run.lock (OS file lock)
     - portal/            # Hardened captive-portal HTTP client (multi-URL check, login, quota, End Session)
     - update/            # GitHub Releases check + SHA-256 verified self-update (`update --apply`), semver + git-describe compare
+- scripts/               # `sign-release.sh`: maintainer signature of a release's `checksums.txt` (public key: `release-signers`)
 - launchers/             # Double-click launcher templates (`gsbwifi-alive.cmd`, `.command`, `.desktop`, `-launcher.sh`)
 - docs/                  # TODO, NOTES, STRUCTURE, ASK + ASKED/ decisions, features/, completion log, archive/ (older completion log, first plan)
 - dist/                  # (generated) Builds + release artifacts
