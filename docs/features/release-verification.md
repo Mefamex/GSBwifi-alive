@@ -3,7 +3,7 @@
 > **What It Does:** Lets a user check that a downloaded release was built by this repository's workflow and signed by the maintainer.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-27, commit `0aea0a4` (attestation of the v0.1.11 `checksums.txt`; the signature not yet on a real release)  
+> **Last verified:** 2026-12-27, commit `642c517` (v0.1.12: checksums, attestation and signature)  
 > **Verification command:** `gh attestation verify checksums.txt --repo Mefamex/GSBwifi-alive` on the `checksums.txt` of the newest release -> exit code 0
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -40,7 +40,7 @@
 
 - SmartScreen and Gatekeeper still warn; neither check changes that.
 - `update --apply` checks the SHA-256 from `checksums.txt` only ([`update-check`](./update-check.md)).
-- Releases up to v0.1.9 have no attestation, up to v0.1.11 no signature. On 2026-12-27 the signing script had not run on a real release yet; v0.1.12 is the first.
+- Releases up to v0.1.9 have no attestation, up to v0.1.11 no signature. On 2026-12-27 the signing script had not run on a real release yet; v0.1.12 is the first. Revision 2026-12-27: v0.1.12 is the first signed release; the script ran on it.
 
 ---
 
