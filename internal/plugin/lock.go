@@ -79,6 +79,22 @@ func LockHeld(stateDir string) (int, bool) {
 	return pid, false
 }
 
+// LockFree reports that no run holds the lock. Unlike !LockHeld it answers
+// false when the lock file cannot be opened, so "unknown" is never read as
+// "stopped".
+func LockFree(stateDir string) bool {
+	file, err := os.OpenFile(LockPath(stateDir), os.O_RDWR, 0)
+	if errors.Is(err, os.ErrNotExist) {
+		return true
+	}
+	if err != nil {
+		return false
+	}
+	_ = file.Close()
+	_, held := LockHeld(stateDir)
+	return !held
+}
+
 func readLockPID(path string) int {
 	data, err := os.ReadFile(path)
 	if err != nil {

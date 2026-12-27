@@ -58,10 +58,8 @@ func cmdStatus(args []string, stdout, stderr io.Writer) int {
 	// A killed run leaves running=true behind and its PID can be reused: only
 	// the holder of the run lock is really running. In the normal case the lock
 	// is held, so this probe never takes it.
-	if status.Running {
-		if _, held := plugin.LockHeld(paths.StateDir); !held {
-			status.Running = false
-		}
+	if status.Running && plugin.LockFree(paths.StateDir) {
+		status.Running = false
 	}
 	status.Details.QuotaStale = savedQuotaStale(status.Details.QuotaPackages, status.Details.LastQuotaCheckAt, status.Details.QuotaError, time.Now())
 
