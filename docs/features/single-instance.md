@@ -56,7 +56,7 @@ Verification command above. Manual: open `gsbwifi-alive run` in one terminal, `g
 
 - `internal/plugin/lock.go`, `flock_unix.go`, `flock_windows.go`, `flock_other.go` - lock.
 - `internal/plugin/replace.go`, `replace_acquire.go` - meta file, stop request, takeover.
-- `internal/cli/cmd_run.go`, `cmd_run_loop.go`, `cmd_stop.go` - use in `run` and `once`.
+- `internal/cli/cmd_run.go`, `cmd_run_loop.go`, `cmd_stop.go`, `cmd_status.go` - use in `run` and `once`.
 - `internal/daemon/state.go` - `ownedByAnotherRun`, the check before each write.
 
 ---

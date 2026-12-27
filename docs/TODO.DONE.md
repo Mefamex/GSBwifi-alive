@@ -16,6 +16,10 @@
 
 
 
+### 2026-12-28 01:02 +03:00 - status `running` needs the run lock
+- **Changes:** `status` reports `running: false` for a state file whose PID was reused after a killed `run` (found in the review of PR #63).
+- **Verification:** `make verify` → exit 0; new test fails without the check. Not tried on Windows.
+
 ### 2026-12-28 00:34 +03:00 - v0.1.13 published
 - **Changes:** tag `v0.1.13` on `a072b76` (PR #64); Mefamex signed the draft with `scripts/sign-release.sh`; published after the release run finished green.
 - **Verification:** `sha256sum -c checksums.txt` and `gh attestation verify` ok for the six archives (attestation also for `checksums.txt`); `ssh-keygen -Y verify` of the uploaded `checksums.txt.sig` against `release-signers` ok; Linux binary reports v0.1.13. Not tried on GSBWIFI or Windows.
@@ -74,7 +78,3 @@
 - **Root cause:** after a rejection seen only by the quota login, `run` stays `connected`; the user got one warning that scrolls away and `kota hata      invalid_credentials` in `status`, so a changed portal password was noticed only when the internet dropped.
 - **Changes:** one Turkish text for `status`, `check`, `quota` and the `run` window (first rejection, then at most once per 24 h), a short one for `captcha_required` (`internal/cli/quota_rejection.go`); the stop notice in the log no longer repeats it. A verified main login clears a saved credential or CAPTCHA `quota_error` at once; `status` and `check` print no text for a stale status or credentials saved after the last check. JSON fields, login behavior and exit codes unchanged. V-3 approved by Mefamex (`docs/ASK.md`).
 - **Verification:** `go test -race -count=1 ./...`, `make staticcheck` → exit 0; `internal/cli/quota_rejection_test.go`, `TestRejectionNumber`. Not tried on the real network (`docs/TODO.md`).
-
-### 2026-12-22 20:37 +03:00 - Release v0.1.10 published, attestation verified
-- **Changes:** first release with build provenance (PR #43); records and live-test steps from #48; versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PR #49).
-- **Verification:** release run 51125167326 green including the attest step, no re-run needed; `sha256sum -c checksums.txt` ok for all 6 archives; `gh attestation verify <file> --repo Mefamex/GSBwifi-alive` ok for all 6 archives and `checksums.txt`; same asset set as v0.1.9; Linux amd64 binary reports v0.1.10, built with go1.27.5, `govulncheck -mode=binary` found nothing; the installed v0.1.9 reports v0.1.10 as available.

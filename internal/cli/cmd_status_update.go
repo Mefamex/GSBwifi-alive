@@ -11,7 +11,7 @@ import (
 // clearDisconnectedStatus updates the state file only when no daemon owns it.
 func clearDisconnectedStatus(cfg *config.Config, logger *slog.Logger) {
 	status, err := plugin.ReadStatus(cfg.Paths.StateDir)
-	if err != nil || status.EffectiveRunning() {
+	if err != nil || status.EffectiveRunning() && !plugin.LockFree(cfg.Paths.StateDir) {
 		return
 	}
 	status.Running = false
