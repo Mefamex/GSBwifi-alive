@@ -24,7 +24,7 @@
 - A healthy cycle writes one INFO line; problems keep their detail. Each cycle carries `cycle_id`, `phase`, durations, `error_code`, `reason`, `http_status`, hosts and SSID fields.
 - `logs --tail N`, `logs inspect` (outages, filters, findings, recommendations, `--json`), `logs export --level standard|strict --yes` (and `logs --export --redact-level ...`).
 - `check` (alias `doctor`) reports configuration, SSID, one connectivity check, and the quota saved by `run`; it does not log in and never writes `state.json`. `--test-login` sends one real login, `--test-logout` ends the internet session; `--json` prints the report (`paths`, `config_ok`, `portal_state`, `internet_online`, `error_code`, `test_login`, `test_logout`, `quota_packages`, `quota_error` and others).
-- `check` exit codes: 0 online or test ok, 1 configuration that cannot be loaded or failed logout test, 2 failed login test, 3 no internet session.
+- `check` exit codes: 0 online or test ok, 1 configuration that cannot be loaded, a login or logout test with an invalid configuration (such as missing credentials), a portal client that cannot be created, or a failed logout test, 2 failed login test, 3 no internet session.
 
 ---
 

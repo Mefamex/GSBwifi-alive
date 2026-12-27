@@ -26,7 +26,7 @@
 2. If the lock is held, a plain `run` prints the PID and the `run --replace` hint and exits with 1.
 3. The holder writes `run.lock.meta` (random instance ID, PID, start time) and looks every 200 ms for `run.lock.stop`.
 4. `run --replace` serializes itself with `run.lock.replace`, reads the meta file, writes a stop request for exactly that instance, and waits up to 15 s for the lock. The old instance finishes like after Ctrl+C.
-5. Without a readable meta file, or after the 15 s, it fails and the old instance keeps running.
+5. Without a readable meta file, or after the 15 s, it fails; the old instance is usually still running, but one that already read the stop request can still stop later.
 6. `once` next to a `run` keeps the status file: it checks the lock at its start, and again before each write, because a `run` may have started meanwhile. The second check needs a live PID of another process in `state.json` and a held lock.
 
 ---

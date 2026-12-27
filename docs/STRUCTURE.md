@@ -32,7 +32,7 @@
     - daemon/            # Keep-alive loop, verify retries, backoff, quota refresh, outage + daily history, runtime state
     - fsutil/            # Atomic file write/replace (POSIX rename, Windows MoveFileExW)
     - logx/              # Structured slog, masking, rotation, KVKK export, inspect analyzer
-    - netinfo/           # Optional SSID adapters (Linux nmcli --rescan no, iwgetid, Windows, macOS)
+    - netinfo/           # Optional SSID adapters (Linux nmcli --rescan no, iwgetid, iw, Windows, macOS)
     - open/              # Cross-platform file manager launcher (explorer.exe, open, xdg-open)
     - plugin/            # NerveDispatch/wifiSentinel JSON schemas + status + history + run.lock (OS file lock)
     - portal/            # Hardened captive-portal HTTP client (multi-URL check, login, quota, End Session)

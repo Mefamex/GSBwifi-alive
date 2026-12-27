@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- **Help and settings template :** `logout` help no longer calls it a test, the main help lists `config keys`, and the file written by `settings init` shows the optional `test_urls` setting.
 - **Login next to a running `run` was invisible :** while `run` was open, `status` did not show a login made by `once` (the `login-now` action) or `check --test-login`, so a Wi-Fi switcher could change networks in the middle of it. `status` and `status --json` now report `login_in_progress` until that login ends; if the command is killed, until the system has reaped its process, at most 5 minutes. During the login `last_error` is empty and `details.internet_online` and `details.stale` are `false`. The data saved by `run` is not touched and no JSON field is added or removed.
 - **`once` overwrote the status of a new `run`:** when `run` was started while `once` (the `login-now` action) was still working, `once` replaced the saved status of that `run` with its own, so `status` could report `running: false` until the next check. The status of a running `run` is kept now.
 
