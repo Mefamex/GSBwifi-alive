@@ -13,6 +13,11 @@
 ---
 
 
+
+### 2026-12-27 17:51 +03:00 - Maintainer signature for releases
+- **Changes:** `scripts/sign-release.sh`, public key in `release-signers`, README verification steps; no paid code signing (`docs/ASK.md` D-21).
+- **Verification:** `bash -n scripts/sign-release.sh`; sign and verify round trip with a temporary key. Not yet run on a real release.
+
 ### 2026-12-27 17:41 +03:00 - Login next to a running `run` shown in `status`
 - **Root cause:** next to a live `run`, `once` runs with `SkipStateWrite` to protect the `state.json` of `run`, which also dropped its `login_in_progress`; `check --test-login` never saved it at all.
 - **Changes:** each such login announces itself in its own `login-<pid>.json` (`internal/plugin/login_marker.go`), which `status` merges on read; a reaped PID or an age of 5 minutes ends it, and removal is retried briefly for Windows. `state.json` is not written, `schema_version` stays 1. Contract paragraphs in both READMEs updated.
@@ -74,7 +79,3 @@
 ### 2026-12-19 01:30 +03:00 - Quota refresh reuses the portal web session
 - **Changes:** `Portal.QuotaSession` keeps the quota cookie jar in memory, falls back to a single fresh login when it no longer shows the quota page, drops it on any error; `web_session` field in `phase=quota` log lines (`internal/portal/quota_session.go`, `internal/daemon/quota.go`).
 - **Verification:** `go test -count=1 ./...` → ok; `internal/portal/quota_session_test.go` (reuse, expiry by redirect and by login form, error, forget). Live observation still open in `docs/TODO.md`.
-
-### 2026-12-19 01:20 +03:00 - Tests for self-update error paths and the run loop
-- **Changes:** `internal/update/apply_errors_test.go` (bad release JSON, missing assets/checksums, unsafe URL schemes, failed downloads, checksum and archive errors, symlink and missing targets, Windows zip, backup sweep, redirect limits); `internal/cli/cmd_run_loop_test.go` (graceful stop on stop request, `run --replace` takeover, update notifier shutdown, bad flags, `once` keeps a live daemon's status). Coverage: `internal/update` 66% → 86%, `runDaemon` 0% → 78%, `runForeground` 68% → 100%. No production code changed.
-- **Verification:** `make verify` → exit 0; new tests pass 10× under `-race`.

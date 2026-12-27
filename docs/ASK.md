@@ -51,6 +51,7 @@ Mefamex kararları (2026-12-09): V-1 ... V-10 önerildiği gibi onaylandı. The 
 | D-19 | Older Python implementation (was Q-2) | Removed from the developer machine (moved to the trash) on 2026-12-11; it never had a GitHub repository. Legacy Python-style CLI flags stay as aliases. | Mefamex: "bunu repodan da silebilirsin bilgisayarimdan da". |
 | D-18 | Push / release | The agent may push to `main` without asking; tag and GitHub release are done together with Mefamex at the end of the day. Revision 2026-12-11: v0.1.3 may be published before the live test ("hatta release bile yayınlayabiliriz"). Revision 2026-12-16: larger work goes through pull requests so it stays visible in the history; Mefamex decides on merge and release. | Mefamex (2026-12-09); "evet hepsini yap ama pr açarak yap ki geçmiş kayıtlarda da görünsün ne yaptığımız." (2026-12-16). |
 | D-20 | Quota forecast and daily totals | `run` keeps quota reads and 31 days of totals in `history.json` on the computer; additive JSON fields, `schema_version` stays 1. | Approved by Mefamex with the 2026-12-16 proposal list. |
+| D-21 | Code signing | No paid certificate. Releases carry only the maintainer's own signature: an SSH signature of `checksums.txt`, made on the maintainer computer. | Mefamex (2026-12-27): "ücretli sertifika alınmasın. imza olarak sadece benim imzam atılsın o kadar". |
 
 ---
 
