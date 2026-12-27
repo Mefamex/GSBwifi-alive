@@ -11,7 +11,7 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
-## Unreleased | v0.1.12
+## 2026-12-27 | v0.1.12 | Signed checksums and login state
 
 ### Added
 
