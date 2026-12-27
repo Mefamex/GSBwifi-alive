@@ -3,7 +3,7 @@
 > **What It Does:** Lets the user save the T.C. Kimlik No and password once (`settings set`, or automatically on first double click) and inspect the configuration safely.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-19, commit `cb8524a`  
+> **Last verified:** 2026-12-27, commit `0aea0a4`  
 > **Verification command:** `go test -count=1 ./internal/config/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -26,18 +26,21 @@
 2. `settings set` prompts (or takes `--tc`, `--password-stdin`, `--password`), validates the TC checksum, keeps unrelated `.env` keys, writes atomically with `0600` (`config_dir` `0700`).
 3. `settings set <key> <value>` and `settings set <key>=<value>` atomically update non-secret keys in `config.yaml` (including `portal.test_urls`), rejecting invalid values and secret keys without touching the file; `settings keys [--json]` lists all editable keys.
 4. `settings show [--json] [--defaults]` prints masked values, problems and the next command; `settings init` writes a `config.yaml` template; `settings path` prints locations; `open [config|logs|state]` opens the directory in the OS file manager.
-5. Double click without credentials runs the same setup, tries the credentials once on the portal (asks again if rejected, continues if the portal is unreachable), then `run`.
+5. Double click without credentials runs the same setup, tries the credentials once on the portal (asks again if rejected, continues if the portal is unreachable), then `run` ([`double-click-launch`](./double-click-launch.md)).
 
 ---
 
 ## 3. Settings and Environment Variables
 
-All `config.yaml` keys and `GSBWIFI_*` names: `config.example.yaml`, `.env.example`, `plugin.yaml` `config_schema` (test keeps them in step with `config/env.go`).
+Editable keys with their type and `GSBWIFI_*` name: `gsbwifi-alive settings keys` (`internal/config/edit_keys.go`). Values and defaults: `config.example.yaml`; credentials: `.env.example`. `GSBWIFI_CONFIG` or `--config` selects another `config.yaml`; `.env` is then read beside it, while the state and log folders stay the same. A test checks that every `plugin.yaml` `config_schema` name is read by `internal/config/env.go`; `GSBWIFI_TEST_URLS` and `GSBWIFI_CONFIG` are not in that schema.
 
 ---
 
 ## 4. Limits and Gotchas
 
+- `settings show` exits with 0 even when credentials are missing; `show --json` has `valid`, `tc_kimlik_set` and `password_set`, never the values. `settings init` leaves an existing file alone without `--force`.
+- `settings set` with only `--tc` or only a password keeps the other saved value. Placeholder values (`BURAYA_...`, `<...>`, `CHANGE_ME`) are refused.
+- On POSIX a warning is logged when `.env` or `config.yaml` is readable by other users.
 - Windows: `0600` is not a real ACL; `settings set --harden-acl` applies `icacls <env> /inheritance:r /grant:r "%USERNAME%:R,W"` on Windows (and `0600` on POSIX); a warning is printed when secrets leave `%APPDATA%` without `--harden-acl`.
 - `--password` can reach shell history and `ps`; listed last in help.
 - `config` remains a compatibility alias of `settings`; deprecated V-4 hidden flags (`--tc-kimlik`, `--kimlik`, `--sifre`) were removed.

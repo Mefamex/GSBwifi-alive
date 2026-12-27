@@ -14,6 +14,15 @@
 
 
 
+### 2026-12-27 18:06 +03:00 - All documents audited, feature documents completed, continuous checks added
+- **Changes:** six new files in `docs/features/` (command line, double-click launch, single instance, status contract, usage history, release verification); wrong or missing statements corrected in both READMEs, `docs/features/`, `docs/NOTES.md`, `docs/STRUCTURE.md`, `docs/TODO.md`; recurring checks in `docs/TODO.md` section 7. Main corrections: log rotation keeps 5 files in total, not 5 old ones; the 24 h update limit holds only for the background check; the CAPTCHA stop after 3 answers and the `quota` action were not described.
+- **Verification:** `go test -count=1 ./cmd/...` and `make verify` → exit 0; `make staticcheck`, `make vuln`, `gitleaks detect` → no findings; attestation of the v0.1.11 `checksums.txt` → exit 0. A second agent has not repeated the audit yet; nothing tried on GSBWIFI.
+
+### 2026-12-27 18:02 +03:00 - `once` keeps the status file of a `run` started meanwhile (#57)
+- **Root cause:** `once` decided only at its start whether it may write `state.json`, so a `run` started before it finished had its status overwritten.
+- **Changes:** `ownedByAnotherRun` in `internal/daemon/state.go` checks again before each write outside `run`; `TestQuotaSessionSuccessRestartsFailureCount` closes the open `webFailures` test item.
+- **Verification:** `go test -race -count=1 -run 'Lock|Replace|Stop|Login' ./internal/plugin/ ./internal/cli/` and `go test -count=1 -run QuotaSession ./internal/portal/` → ok. Not tried on GSBWIFI.
+
 ### 2026-12-27 17:51 +03:00 - Maintainer signature for releases
 - **Changes:** `scripts/sign-release.sh`, public key in `release-signers`, README verification steps; no paid code signing (`docs/ASK.md` D-21).
 - **Verification:** `bash -n scripts/sign-release.sh`; sign and verify round trip with a temporary key. Not yet run on a real release.
@@ -70,12 +79,3 @@
 ### 2026-12-19 03:25 +03:00 - Release v0.1.9 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #31-#33, #39).
 - **Verification:** `make verify` → exit 0. Live on GSBWIFI (Linux, Go 1.27.5 build): `once` exit 0; `run` 150 s, 3 of 3 checks connected; a second build with a 75-90 s quota gap ran 300 s: silent probe, login verified at the first attempt, 4 of 4 quota reads, clean stop.
-
-### 2026-12-19 02:50 +03:00 - All dependencies raised by hand, releases built with stable Go
-- **Root cause (release toolchain):** `release.yml` took the Go version from `go.mod`, so v0.1.8 was built with Go 1.25.0; `govulncheck -mode=binary` listed 65 standard library findings in it.
-- **Changes:** Go 1.26.0 minimum, `x/term` v0.49.0, `x/sys` v0.51.0, `gopkg.in/yaml.v3` → `go.yaml.in/yaml/v3` v3.0.6, `goversioninfo` v1.7.0, `checkout` v7, `setup-go` v7, `gitleaks-action` v3, `goreleaser-action` v7; release and build jobs use stable Go. `staticcheck` v0.8.2 and `govulncheck` v1.11.0 were already the newest.
-- **Verification:** `make verify`, `make staticcheck`, `make vuln` → exit 0; `goreleaser check` and `make snapshot` with GoReleaser v2.20.6. `goreleaser-action` v7 itself runs only on a tag. Portal login not tried on GSBWIFI.
-
-### 2026-12-19 01:30 +03:00 - Quota refresh reuses the portal web session
-- **Changes:** `Portal.QuotaSession` keeps the quota cookie jar in memory, falls back to a single fresh login when it no longer shows the quota page, drops it on any error; `web_session` field in `phase=quota` log lines (`internal/portal/quota_session.go`, `internal/daemon/quota.go`).
-- **Verification:** `go test -count=1 ./...` → ok; `internal/portal/quota_session_test.go` (reuse, expiry by redirect and by login form, error, forget). Live observation still open in `docs/TODO.md`.
