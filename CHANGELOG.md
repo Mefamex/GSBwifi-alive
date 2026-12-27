@@ -15,7 +15,7 @@
 
 ### Added
 
-- **Signed checksums :** each release from now on carries `checksums.txt.sig`, the maintainer's SSH signature; the public key is in `release-signers` (see the README). No paid code-signing certificate, so Windows and macOS warnings remain.
+- **Signed checksums :** releases from v0.1.12 carry `checksums.txt.sig`, the maintainer's SSH signature; the public key is in `release-signers` (see the README). No paid code-signing certificate, so Windows and macOS warnings remain.
 
 ### Fixed
 
