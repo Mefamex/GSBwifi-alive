@@ -48,7 +48,7 @@ None. File: `history.json` in `state_dir`.
 
 ## 5. How to Test
 
-Verification command above. Live steps: "Daily summary" and "End of an outage" in `docs/TODO.md`.
+Verification command above. Live results (2026-12-28, outage and daily summary passed): `docs/TODO.DONE.md`.
 
 ---
 
@@ -63,5 +63,5 @@ Verification command above. Live steps: "Daily summary" and "End of an outage" i
 ## 7. Links
 
 - **Decisions:** `docs/ASK.md` D-20
-- **Open tasks:** "Daily summary", "End of an outage" and "Resume after sleep" in `docs/TODO.md`
+- **Open tasks:** "Resume after sleep" in `docs/TODO.md`
 - **History:** `docs/TODO.DONE.md` and `docs/archive/todo.done/2026-12.md`

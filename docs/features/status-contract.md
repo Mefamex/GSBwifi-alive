@@ -78,5 +78,5 @@ Verification command above. Manual: `gsbwifi-alive status --json` with `run` ope
 ## 7. Links
 
 - **Decisions:** `docs/ASK.md` V-8, D-13
-- **Open tasks:** "External integration (NerveDispatch, wifiSentinel)" in `docs/TODO.md`
+- **Open tasks:** "wifiSentinel reads the portal helper during a login" in `docs/TODO.md`
 - **History:** `docs/TODO.DONE.md` and `docs/archive/todo.done/2026-12.md`
