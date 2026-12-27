@@ -1,6 +1,8 @@
 package config
 
 import (
+	"encoding/json"
+	"fmt"
 	"os"
 	"regexp"
 	"testing"
@@ -70,6 +72,43 @@ func TestPluginYAMLVersionMatchesChangelog(t *testing.T) {
 	if err := yaml.Unmarshal(data, &doc); err != nil {
 		t.Fatal(err)
 	}
+	if release := newestRelease(t); doc.Version != release {
+		t.Fatalf("plugin.yaml version %q != newest CHANGELOG release %q", doc.Version, release)
+	}
+}
+
+// The Windows executable's version resource must announce the same release.
+func TestVersionInfoMatchesChangelog(t *testing.T) {
+	data, err := os.ReadFile("../../cmd/gsbwifi-alive/versioninfo.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	type number struct{ Major, Minor, Patch, Build int }
+	var doc struct {
+		FixedFileInfo  struct{ FileVersion, ProductVersion number }
+		StringFileInfo struct{ FileVersion, ProductVersion string }
+	}
+	if err := json.Unmarshal(data, &doc); err != nil {
+		t.Fatal(err)
+	}
+	release := newestRelease(t)
+	format := func(n number) string { return fmt.Sprintf("%d.%d.%d", n.Major, n.Minor, n.Patch) }
+	for field, got := range map[string]string{
+		"FixedFileInfo.FileVersion":     format(doc.FixedFileInfo.FileVersion),
+		"FixedFileInfo.ProductVersion":  format(doc.FixedFileInfo.ProductVersion),
+		"StringFileInfo.FileVersion":    doc.StringFileInfo.FileVersion,
+		"StringFileInfo.ProductVersion": doc.StringFileInfo.ProductVersion,
+	} {
+		if got != release {
+			t.Errorf("versioninfo.json %s %q != newest CHANGELOG release %q", field, got, release)
+		}
+	}
+}
+
+// newestRelease returns the newest released version in CHANGELOG.md; an
+// Unreleased heading above it does not count.
+func newestRelease(t *testing.T) string {
+	t.Helper()
 	changelog, err := os.ReadFile("../../CHANGELOG.md")
 	if err != nil {
 		t.Fatal(err)
@@ -78,7 +117,5 @@ func TestPluginYAMLVersionMatchesChangelog(t *testing.T) {
 	if match == nil {
 		t.Fatal("CHANGELOG.md has no released version heading")
 	}
-	if doc.Version != string(match[1]) {
-		t.Fatalf("plugin.yaml version %q != newest CHANGELOG release %q", doc.Version, match[1])
-	}
+	return string(match[1])
 }

@@ -9,8 +9,8 @@ import (
 )
 
 // newRunProgress returns human-readable cycle printers for a foreground run.
-// When stdout is not a terminal (systemd, CI) nothing is printed because the
-// journal already receives the file log.
+// When stdout is not a terminal (a pipe, a file, CI) nothing is printed; the
+// log file already records every cycle.
 func newRunProgress(stdout io.Writer) (onCycle func(plugin.Status), onLoginStart func()) {
 	if !stdoutIsTerminal() {
 		return nil, nil
