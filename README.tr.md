@@ -134,6 +134,10 @@ Genel seçenekler `-v`, `--verbose`; komut seçenekleri `--log-level`, `-c`, `--
 
 **`status --json`.** `state`: `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. `last_error`: `""`, `tls_error`, `timeout`, `cross_host_redirect`, `invalid_credentials`, `login_failed`, `captcha_required`, `http_error`, `network_error`. `details.stale`, `internet_online`, `current_ssid`, `target_ssid`, `last_login_at`, `pid`, `os`, `arch`, `on_target_network`, `untrusted_fields` ve kota alanları `quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`. Bayat çıktıda da tüm alanlar kalır. Bayat insan çıktısı `gsbwifi-alive run` başlatmayı söyler. Ayrıntı [`docs/STRUCTURE.md`](./docs/STRUCTURE.md), `plugin.yaml`.
 
+**Tüketiciler için sözleşme.** Bağlantıyı yalnızca `running` `true`, `details.stale` `false` ve `state` `connected` iken sağlıklı sayın. Duran bir süreç, kayıt üç kontrol aralığından (en az 180 sn) eski olana kadar son `state` değerini korur; ancak ondan sonra `details.stale` `true`, `state` `disconnected` olur. `login_in_progress` giriş isteği gönderilmeden önce kaydedilir; bu ya da `portal_login_needed` bildirilirken ağ değiştirmeyin. Çıktıda T.C. Kimlik No ve şifre asla bulunmaz.
+
+**Komut yolu.** `plugin.yaml`, açılmış sürüm klasörüne göre `./gsbwifi-alive` kullanır. Manifestin başka yerde tutulan kopyası, aynı argümanlarla `PATH` üzerindeki `gsbwifi-alive` komutunu çağırmalıdır.
+
 ### Çalışırken
 
 Program yalnızca terminal penceresi açıkken çalışır. Pencereyi kapatmak veya Ctrl+C korumayı durdurur; servis, zamanlanmış görev ya da otomatik başlatma kurulmaz, arka planda hiçbir şey kalmaz. Konsol ilerlemesi yalnızca terminalde görünür; loglar her durumda dosyaya yazılır. Sorundan sonra `gsbwifi-alive logs inspect`, destek için `gsbwifi-alive logs --export --redact-level standard` çalıştırın. Entegrasyonlar `status --json`, `paths --json`, `login-now` ve `export-logs` kullanır; canlı dış kontroller kurulu araç ister.

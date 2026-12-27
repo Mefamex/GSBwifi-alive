@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-27 09:00 +03:00 - Integration contract for status consumers
+- **Changes:** READMEs state when a consumer may treat the connection as healthy, the stale threshold, the login-in-progress states and the command path for a manifest kept elsewhere; test that `state.json` never carries the credentials.
+- **Verification:** `make verify` → exit 0. No product code changed.
+
 ### 2026-12-23 00:47 +03:00 - Rejected quota login explained to the user
 - **Root cause:** after a rejection seen only by the quota login, `run` stays `connected`; the user got one warning that scrolls away and `kota hata      invalid_credentials` in `status`, so a changed portal password was noticed only when the internet dropped.
 - **Changes:** one Turkish text for `status`, `check`, `quota` and the `run` window (first rejection, then at most once per 24 h), a short one for `captcha_required` (`internal/cli/quota_rejection.go`); the stop notice in the log no longer repeats it. A verified main login clears a saved credential or CAPTCHA `quota_error` at once; `status` and `check` print no text for a stale status or credentials saved after the last check. JSON fields, login behavior and exit codes unchanged. V-3 approved by Mefamex (`docs/ASK.md`).
@@ -70,8 +74,3 @@
 ### 2026-12-19 01:02 +03:00 - Documentation review
 - **Changes:** READMEs, NOTES (revisions, nothing erased), ASK (A-4, D-20, revisions), STRUCTURE, all feature docs, TODO (quota observation done, W-5 already done in wifiSentinel); entries up to 2026-12-11 moved to `docs/archive/todo.done/2026-12.md`.
 - **Verification:** every identifier in backticks checked against the code; `go test ./cmd/...` (links, index, dashes) ok; history scan of all refs and of all PR, issue and release texts: no private data (`docs/NOTES.md` section 7).
-
-### 2026-12-19 00:58 +03:00 - Outages in the log, private `logs inspect`
-- **Root causes:** the log had no line for the end of an outage; a check cancelled by Ctrl+C was recorded as `disconnected` (seen in the live log of 2026-12-18); `logs inspect --json` kept raw `current_ssid` values although the docs ask people to send it.
-- **Changes:** `internal/daemon/outage.go`, `internal/logx/analyze_outages.go`, one finding per check, `reportRedactor` for the report.
-- **Verification:** `make verify` → exit 0; on the real 15554-line log: 8 outages, 7m48s in total, 0 readable network names (12 before). The new `connection restored` line is not yet seen on a live network.
