@@ -98,6 +98,24 @@ func TestQuotaSessionGivesUpBrokenSession(t *testing.T) {
 	}
 }
 
+func TestQuotaSessionSuccessRestartsFailureCount(t *testing.T) {
+	fake := &sessionPortal{}
+	p := newSessionTestPortal(t, fake)
+	quotaOutcome(t, p)
+	for round := range 2 {
+		fake.set(true, false)
+		for range webFailureLimit - 1 {
+			if _, _, err := p.QuotaSession(context.Background(), "test-tc", "test-password"); CodeOf(err) != CodeHTTPError {
+				t.Fatalf("round %d: err = %v, want http_error", round, err)
+			}
+		}
+		fake.set(false, false)
+		if got := quotaOutcome(t, p); got != WebSessionReused || fake.logins != 1 {
+			t.Fatalf("round %d: outcome = %q, logins = %d, want the session reused", round, got, fake.logins)
+		}
+	}
+}
+
 // 64 reads are one day of `run`.
 func TestUnreadableQuotaPageRarelyLogsIn(t *testing.T) {
 	fake := &sessionPortal{unreadable: true}
