@@ -16,6 +16,10 @@
 
 
 
+### 2026-12-28 01:26 +03:00 - Linux launcher of v0.1.13 in a terminal
+- **Changes:** released linux_amd64 archive, empty temporary HOME, portal and test URLs on a closed local port: `gsbwifi-alive-launcher.sh` asked for the credentials on the first start without echoing the password, kept `run` open, ended with Ctrl+C and Enter (exit 0, `running: false`), and asked nothing on the second start. Raw `WARN` log lines appear beside the progress lines (`ASK.md` Q-1).
+- **Verification:** scripted pseudo-terminal run, both starts; no desktop double-click, Windows or macOS.
+
 ### 2026-12-28 01:16 +03:00 - Support bundle no longer repeats the log
 - **Changes:** `summary.txt` keeps header and settings only.
 - **Verification:** `go test ./internal/logx/` → ok.
@@ -73,7 +77,3 @@
 ### 2026-12-27 09:16 +03:00 - v0.1.11 published
 - **Changes:** tag `v0.1.11` on `58a1e52` (PR #53); the draft was published after the release run finished green.
 - **Verification:** `sha256sum -c checksums.txt` and `gh attestation verify` ok for the six archives (attestation also for `checksums.txt`); Linux binary reports v0.1.11; `govulncheck -mode=binary` → no vulnerabilities. Not tried on the real GSBWIFI network.
-
-### 2026-12-27 09:08 +03:00 - Release v0.1.11 prepared
-- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PR #51); PR #52 (integration contract) is included.
-- **Verification:** `make verify` → exit 0. Not tried on the real GSBWIFI network; the live tests stay open in `docs/TODO.md`.
