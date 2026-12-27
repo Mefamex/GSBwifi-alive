@@ -178,7 +178,7 @@ Eski Python bayrakları (alias): --daemon/-d, --once/-o, --status/-s,
   gsbwifi-alive check --test-login
   gsbwifi-alive logs inspect --file gsbwifi-alive.log
   gsbwifi-alive logs inspect --error-code invalid_credentials
-  gsbwifi-alive logs inspect --component daemon --phase login
+  gsbwifi-alive logs inspect --component run --phase login
   gsbwifi-alive logs --export --redact-level standard
 
 Kimlik bilgileri yalnızca config_dir/.env dosyasından veya GSBWIFI_*

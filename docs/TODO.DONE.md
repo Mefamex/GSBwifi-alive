@@ -14,6 +14,11 @@
 
 
 
+
+### 2026-12-27 18:15 +03:00 - Release v0.1.12 prepared
+- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #55-#59); help example uses the `run` component.
+- **Verification:** `make verify`, `make staticcheck`, `make vuln` → exit 0. Not tried on the real GSBWIFI network; the live tests stay open in `docs/TODO.md`.
+
 ### 2026-12-27 18:06 +03:00 - All documents audited, feature documents completed, continuous checks added
 - **Changes:** six new files in `docs/features/` (command line, double-click launch, single instance, status contract, usage history, release verification); wrong or missing statements corrected in both READMEs, `docs/features/`, `docs/NOTES.md`, `docs/STRUCTURE.md`, `docs/TODO.md`; recurring checks in `docs/TODO.md` section 7. Main corrections: log rotation keeps 5 files in total, not 5 old ones; the 24 h update limit holds only for the background check; the CAPTCHA stop after 3 answers and the `quota` action were not described.
 - **Verification:** `go test -count=1 ./cmd/...` and `make verify` → exit 0; `make staticcheck`, `make vuln`, `gitleaks detect` → no findings; attestation of the v0.1.11 `checksums.txt` → exit 0. A second agent repeated the check (its three findings fixed); nothing tried on GSBWIFI.
@@ -75,7 +80,3 @@
 ### 2026-12-22 19:52 +03:00 - Release archives carry build provenance (#43)
 - **Changes:** `release.yml` attests `dist/*.tar.gz`, `dist/*.zip` and `dist/checksums.txt` with `actions/attest@v4` (permissions `id-token`, `attestations`); `.goreleaser.yaml` `release.replace_existing_draft: true` so a re-run leaves one draft; short "verify a download" note in both READMEs; `docs/NOTES.md` section 7.
 - **Verification:** `actionlint` and `goreleaser check` clean, `go test ./cmd/...` ok. The workflow runs only on a tag, so the attest step is not yet seen; check on the next release in `docs/TODO.md`.
-
-### 2026-12-19 03:25 +03:00 - Release v0.1.9 prepared
-- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #31-#33, #39).
-- **Verification:** `make verify` → exit 0. Live on GSBWIFI (Linux, Go 1.27.5 build): `once` exit 0; `run` 150 s, 3 of 3 checks connected; a second build with a 75-90 s quota gap ran 300 s: silent probe, login verified at the first attempt, 4 of 4 quota reads, clean stop.
