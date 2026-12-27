@@ -316,6 +316,9 @@ func TestExportCreatesRedactedZip(t *testing.T) {
 			t.Fatalf("%q leaked in bundle", leaked)
 		}
 	}
+	if strings.Contains(summary, "--- logs/") {
+		t.Fatal("summary.txt repeats the logs")
+	}
 	if !strings.Contains(logs, "[redacted:") {
 		t.Fatalf("expected redacted log content: %s", logs)
 	}

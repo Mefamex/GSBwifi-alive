@@ -133,7 +133,7 @@ gsbwifi-alive logs inspect --json
 gsbwifi-alive logs inspect --file gsbwifi-alive.log
 ```
 
-2. For a sanitized support bundle:
+2. For a sanitized support bundle (`summary.txt` with version and settings, the log files under `logs/`):
 
 ```bash
 gsbwifi-alive logs export --level standard --yes

@@ -16,6 +16,14 @@
 
 
 
+### 2026-12-28 01:16 +03:00 - Support bundle no longer repeats the log
+- **Changes:** `summary.txt` keeps header and settings only.
+- **Verification:** `go test ./internal/logx/` → ok.
+
+### 2026-12-28 01:16 +03:00 - Live GSBWIFI tests on v0.1.13
+- **Changes:** agent run with Mefamex approval, computer returned to the home Wi-Fi afterwards. Login, `quota` (used-up Total shows 0 MB), `status --json`/`paths --json` while `run` is open and after it stops, `once` next to `run`, `logs export`, `stop`, `logout`; outage record (radio off 150 s, `offline_seconds=120`, `failed_checks=12`, same entry in `logs inspect --json`); released-build `daily_summary` for 2026-12-27 equal to the `status` row (2 outages, 40 s, 1 login, 0 MB), no second line after a restart. The log and the bundle hold neither the T.C. number nor the password.
+- **Verification:** script output and log read after the run; internet worked on GSBWIFI although the Total package was used up. Suspend/resume, rejected password, web-session reuse, Windows and macOS not tried. The support bundle duplication was found here and fixed.
+
 ### 2026-12-28 01:02 +03:00 - status `running` needs the run lock
 - **Changes:** `status` reports `running: false` for a state file whose PID was reused after a killed `run` (found in the review of PR #63).
 - **Verification:** `make verify` → exit 0; new test fails without the check. Not tried on Windows.
@@ -69,12 +77,3 @@
 ### 2026-12-27 09:08 +03:00 - Release v0.1.11 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PR #51); PR #52 (integration contract) is included.
 - **Verification:** `make verify` → exit 0. Not tried on the real GSBWIFI network; the live tests stay open in `docs/TODO.md`.
-
-### 2026-12-27 09:00 +03:00 - Integration contract for status consumers
-- **Changes:** READMEs state when a consumer may treat the connection as healthy, the stale threshold, the login-in-progress states and the command path for a manifest kept elsewhere; test that `state.json` never carries the credentials.
-- **Verification:** `make verify` → exit 0. No product code changed.
-
-### 2026-12-23 00:47 +03:00 - Rejected quota login explained to the user
-- **Root cause:** after a rejection seen only by the quota login, `run` stays `connected`; the user got one warning that scrolls away and `kota hata      invalid_credentials` in `status`, so a changed portal password was noticed only when the internet dropped.
-- **Changes:** one Turkish text for `status`, `check`, `quota` and the `run` window (first rejection, then at most once per 24 h), a short one for `captcha_required` (`internal/cli/quota_rejection.go`); the stop notice in the log no longer repeats it. A verified main login clears a saved credential or CAPTCHA `quota_error` at once; `status` and `check` print no text for a stale status or credentials saved after the last check. JSON fields, login behavior and exit codes unchanged. V-3 approved by Mefamex (`docs/ASK.md`).
-- **Verification:** `go test -race -count=1 ./...`, `make staticcheck` → exit 0; `internal/cli/quota_rejection_test.go`, `TestRejectionNumber`. Not tried on the real network (`docs/TODO.md`).

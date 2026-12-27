@@ -91,7 +91,10 @@ func Export(opts ExportOptions) (string, error) {
 	if outPath == "" {
 		outPath = fmt.Sprintf("gsbwifi-alive-support-%s.zip", now().Format("20060102-150405"))
 	}
-	if err := writeZip(outPath, supportText, files, redactor); err != nil {
+	// The logs have their own entries: summary.txt keeps only the part above
+	// them. It was still redacted together with them, and the preview shows both.
+	summaryText, _, _ := strings.Cut(supportText, "\n--- logs/")
+	if err := writeZip(outPath, summaryText, files, redactor); err != nil {
 		return "", err
 	}
 	absolute, absErr := filepath.Abs(outPath)

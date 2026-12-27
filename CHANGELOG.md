@@ -17,6 +17,10 @@
 
 - **`status` after a killed `run` :** it no longer reports `running: true` when the old process number now belongs to another program; only the holder of the run lock counts.
 
+### Changed
+
+- **Support bundle :** `summary.txt` no longer repeats the whole log; the log files stay under `logs/`.
+
 ## 2026-12-28 | v0.1.13 | stop command and T.C. number on stdin
 
 ### Added
