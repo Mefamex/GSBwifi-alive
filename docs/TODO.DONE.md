@@ -15,7 +15,7 @@
 
 ### 2026-12-27 17:41 +03:00 - Login next to a running `run` shown in `status`
 - **Root cause:** next to a live `run`, `once` runs with `SkipStateWrite` to protect the `state.json` of `run`, which also dropped its `login_in_progress`; `check --test-login` never saved it at all.
-- **Changes:** each such login announces itself in its own `login-<pid>.json` (`internal/plugin/login_marker.go`), which `status` merges on read; a dead PID or an age of 5 minutes ends it. `state.json` is not written, `schema_version` stays 1. Contract paragraphs in both READMEs updated.
+- **Changes:** each such login announces itself in its own `login-<pid>.json` (`internal/plugin/login_marker.go`), which `status` merges on read; a reaped PID or an age of 5 minutes ends it, and removal is retried briefly for Windows. `state.json` is not written, `schema_version` stays 1. Contract paragraphs in both READMEs updated.
 - **Verification:** `make verify`, `make staticcheck` → exit 0; `internal/cli/login_in_progress_test.go` (fails without the fix), `internal/plugin/login_marker_test.go`. Not tried on the real GSBWIFI network.
 
 ### 2026-12-27 09:16 +03:00 - v0.1.11 published

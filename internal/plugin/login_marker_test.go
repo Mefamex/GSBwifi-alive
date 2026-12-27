@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -97,5 +98,33 @@ func TestLoginMarkersOfOtherProcesses(t *testing.T) {
 	}
 	if !LoginActive(dir, time.Now()) {
 		t.Fatal("the other login is still in progress")
+	}
+}
+
+func TestLoginMarkerRemovalRetries(t *testing.T) {
+	busy := errors.New("file is open in another process")
+	for name, tc := range map[string]struct {
+		failures int
+		err      error
+		want     int
+	}{
+		"free":         {0, nil, 1},
+		"briefly open": {2, busy, 3},
+		"stays open":   {100, busy, loginMarkerRemoveAttempts},
+		"already gone": {100, os.ErrNotExist, 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			calls := 0
+			removeLoginMarker("marker", func(string) error {
+				calls++
+				if calls <= tc.failures {
+					return tc.err
+				}
+				return nil
+			})
+			if calls != tc.want {
+				t.Fatalf("remove calls = %d, want %d", calls, tc.want)
+			}
+		})
 	}
 }

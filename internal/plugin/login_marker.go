@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -22,6 +23,9 @@ const (
 	// loginMarkerMaxAge is above the longest possible login round. It only
 	// matters when a killed process left its file and the PID was reused.
 	loginMarkerMaxAge = 5 * time.Minute
+
+	loginMarkerRemoveAttempts = 8
+	loginMarkerRemoveDelay    = 15 * time.Millisecond
 )
 
 type loginMarker struct {
@@ -30,8 +34,8 @@ type loginMarker struct {
 }
 
 // BeginLogin announces that this process is logging in to the portal. The
-// returned function withdraws the announcement and is never nil. A killed
-// process needs no cleanup: its marker no longer counts.
+// returned function withdraws the announcement and is never nil. The marker of
+// a killed process stops counting once the system has reaped that process.
 func BeginLogin(stateDir string) (end func(), err error) {
 	if err := os.MkdirAll(stateDir, 0o700); err != nil {
 		return func() {}, fmt.Errorf("create state directory: %w", err)
@@ -51,7 +55,19 @@ func BeginLogin(stateDir string) (end func(), err error) {
 	if err := fsutil.WriteFileAtomic(path, data, 0o600); err != nil {
 		return func() {}, fmt.Errorf("write login marker: %w", err)
 	}
-	return func() { _ = os.Remove(path) }, nil
+	return func() { removeLoginMarker(path, os.Remove) }, nil
+}
+
+// removeLoginMarker retries, because Windows refuses to delete a file that a
+// polling `status` has open at that moment.
+func removeLoginMarker(path string, remove func(string) error) {
+	for attempt := 1; ; attempt++ {
+		err := remove(path)
+		if err == nil || errors.Is(err, os.ErrNotExist) || attempt == loginMarkerRemoveAttempts {
+			return
+		}
+		time.Sleep(loginMarkerRemoveDelay)
+	}
 }
 
 // LoginActive reports whether a live process has announced a login.
