@@ -83,19 +83,14 @@ func setCredentialsHint(args []string, stdin *os.File, stdout, stderr io.Writer,
 
 	// One reader for both lines: a second one would miss what the first buffered.
 	input := bufio.NewReader(stdin)
-	// Windows PowerShell can put a UTF-8 BOM in front of piped text.
-	if *tcStdin || *passwordStdin {
-		if bom, _ := input.Peek(3); string(bom) == "\uFEFF" {
-			_, _ = input.Discard(3)
-		}
-	}
 	readLine := func() (string, bool) {
 		line, readErr := input.ReadString('\n')
 		if readErr != nil && line == "" {
 			fmt.Fprintf(stderr, "stdin okunamadı: %v\n", readErr)
 			return "", false
 		}
-		return strings.TrimRight(line, "\r\n"), true
+		// Windows PowerShell can put a UTF-8 BOM in front of piped text.
+		return strings.TrimPrefix(strings.TrimRight(line, "\r\n"), "\uFEFF"), true
 	}
 	if *tcStdin {
 		line, ok := readLine()
