@@ -128,3 +128,31 @@ func TestStatusShowsTestLoginWithoutRun(t *testing.T) {
 		t.Fatalf("state after the login = %q", after.State)
 	}
 }
+
+func TestOnceKeepsStateOfRunStartedMeanwhile(t *testing.T) {
+	var stateDir string
+	var lock *plugin.Lock
+	run := liveRunStatus(time.Now())
+	run.Details.PID = os.Getppid() // a live process other than `once`
+	configPath, stateDir := loginFixture(t, func(w http.ResponseWriter, _ *http.Request) {
+		var err error
+		if lock, err = plugin.AcquireLock(stateDir); err != nil {
+			t.Error(err)
+		}
+		if err := plugin.WriteStatus(stateDir, run); err != nil {
+			t.Error(err)
+		}
+		w.WriteHeader(http.StatusUnauthorized)
+	})
+	defer func() { _ = lock.Release() }()
+
+	runCLI("once", "--config", configPath)
+
+	got, err := plugin.ReadStatus(stateDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.Running || got.Version != run.Version || got.Details.PID != run.Details.PID || got.State != run.State {
+		t.Fatalf("state file of the running run was overwritten: %+v", got)
+	}
+}
