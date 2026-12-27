@@ -16,6 +16,10 @@
 
 
 
+### 2026-12-28 00:19 +03:00 - Release v0.1.13 prepared
+- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #62, #63).
+- **Verification:** `make verify`, `make staticcheck`, `make vuln`, `gitleaks detect` → clean; `nerve plugins stop` ended a real `run` started outside systemd (temporary folders, fake credentials). Not tried on the real GSBWIFI network or on Windows.
+
 ### 2026-12-28 00:02 +03:00 - `stop` command
 - **Changes:** `gsbwifi-alive stop` ends a running `run` through the `run --replace` stop request; exit 6 when nothing runs (requested by the NerveDispatch GUI session).
 - **Verification:** `make verify` → exit 0; a real `run` with fake credentials in temporary folders was stopped with `stop`. Not tried on Windows or on GSBWIFI.
@@ -74,8 +78,3 @@
 ### 2026-12-22 20:29 +03:00 - Release v0.1.10 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #42-#48).
 - **Verification:** `make verify` → exit 0. Not tried on the real GSBWIFI network; the live tests stay open in `docs/TODO.md`.
-
-### 2026-12-22 20:13 +03:00 - Quota refresh no longer resends rejected credentials (#46)
-- **Root cause:** decision V-3 stops automatic login after `invalid_credentials`, but the quota refresh did not know about it: while the internet was up, `run` posted the same rejected credentials every 15-30 minutes, also when automatic login was already stopped. A broken `config.yaml` also counted as a credential change and sent the old password once more.
-- **Changes:** `Portal.QuotaWithoutLogin` (kept session or a page that opens without login) while quota login is suspended; first quota `invalid_credentials` or 3 `captcha_required` in a row suspends it (`internal/daemon/quota_login.go`, `credentials.go`); the kept web session survives HTTP 5xx and timeouts and is given up after 12 failed reads (`internal/portal/quota_session.go`); empty credentials are never posted. `status --json` keeps its fields.
-- **Verification:** `make verify` → exit 0; new daemon tests (fake clock, 1 credential send instead of 6 in 6 refreshes before the fix) and portal tests (`QuotaWithoutLogin` never posts a login). Not tested on the real network (`docs/TODO.md`).
