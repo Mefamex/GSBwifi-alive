@@ -15,6 +15,11 @@
 
 
 
+
+### 2026-12-27 18:25 +03:00 - v0.1.12 published
+- **Changes:** tag `v0.1.12` on `642c517` (PR #60); the draft was signed with `scripts/sign-release.sh` (first real use) and published after the release run finished green.
+- **Verification:** `sha256sum -c checksums.txt` and `gh attestation verify` ok for the six archives (attestation also for `checksums.txt`); `ssh-keygen -Y verify` of the uploaded `checksums.txt.sig` against `release-signers` ok; Linux binary reports v0.1.12; `govulncheck -mode=binary` → no vulnerabilities. Not tried on the real GSBWIFI network.
+
 ### 2026-12-27 18:15 +03:00 - Release v0.1.12 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #55-#59); help example uses the `run` component.
 - **Verification:** `make verify`, `make staticcheck`, `make vuln` → exit 0. Not tried on the real GSBWIFI network; the live tests stay open in `docs/TODO.md`.
@@ -76,7 +81,3 @@
 - **Root cause:** until now `make test`, `make verify` and the pre-push hook could contact the real GSBWIFI portal with fake credentials, because production `internal/cli/runtime.go` called `portal.New` and bypassed the `newPortalClient` seam, and some tests stubbed only `test_url`, so the default `login_url` stayed real. The docs test also walked into `.claude/worktrees` checkouts.
 - **Changes:** `internal/cli` tests use the `newPortalClient` seam with a loopback-only transport that fails the whole run on any other dial (`internal/cli/main_test.go`); #47 adds a test against direct `portal.New` calls in non-test `internal/cli` files and sets `Proxy=nil` on the guard transport; repository walks skip nested checkouts; `gofmt` in the Makefile covers `cmd` and `internal` only; new tests for `internal/fsutil`, `internal/open` and `internal/cli`. Coverage: `fsutil` 61.8 → 70.6 %, `open` 0 → 100 %, `cli` 64.0 → 70.6 %.
 - **Verification:** `make verify` → exit 0; `go test -count=1 ./...` runs without any non-loopback dial.
-
-### 2026-12-22 19:52 +03:00 - Release archives carry build provenance (#43)
-- **Changes:** `release.yml` attests `dist/*.tar.gz`, `dist/*.zip` and `dist/checksums.txt` with `actions/attest@v4` (permissions `id-token`, `attestations`); `.goreleaser.yaml` `release.replace_existing_draft: true` so a re-run leaves one draft; short "verify a download" note in both READMEs; `docs/NOTES.md` section 7.
-- **Verification:** `actionlint` and `goreleaser check` clean, `go test ./cmd/...` ok. The workflow runs only on a tag, so the attest step is not yet seen; check on the next release in `docs/TODO.md`.
