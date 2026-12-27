@@ -36,9 +36,11 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 			wrappedCycle(st)
 		}
 	}
+	var ctx context.Context
 	if reask && stdinIsTerminal() && stdoutIsTerminal() {
 		onCycle = withCredentialReask(onCycle, func() bool {
-			return reaskCredentials(safeOut, stderr)
+			// ctx is set below, before the first cycle runs.
+			return askUntilDone(ctx, func() bool { return reaskCredentials(safeOut, stderr) })
 		}, safeOut)
 	}
 	runner, err := daemon.New(daemon.Options{
@@ -66,13 +68,14 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 
 	sigCtx, stop := signal.NotifyContext(context.Background(), shutdownSignals()...)
 	defer stop()
-	ctx, cancelDaemon := context.WithCancel(sigCtx)
+	var cancelDaemon context.CancelFunc
+	ctx, cancelDaemon = context.WithCancel(sigCtx)
 	watchDone := make(chan struct{})
 	if instanceID != "" {
 		go func() {
 			defer close(watchDone)
 			plugin.WatchStop(ctx, env.cfg.Paths.StateDir, instanceID, 200*time.Millisecond, func() {
-				env.log.Info("replacement stop request received; shutting down gracefully", "phase", "replace_stop")
+				env.log.Info("stop request received; shutting down gracefully", "phase", "replace_stop")
 				cancelDaemon()
 			})
 		}()

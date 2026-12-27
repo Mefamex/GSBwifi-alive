@@ -29,7 +29,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 
 ## 2. Key Capabilities
 
-- **Continuous keep-alive:** `run`, `once`, `check` (`doctor`), `quota`, `logout`, `status`, `settings`, `paths`, `open`, `logs`, `version`, `update`, and a one-command interactive launcher.
+- **Continuous keep-alive:** `run`, `stop`, `once`, `check` (`doctor`), `quota`, `logout`, `status`, `settings`, `paths`, `open`, `logs`, `version`, `update`, and a one-command interactive launcher.
 - **Secure portal login:** HTTPS only, certificate verification, no redirects, no proxy inheritance, credentials sent only to the configured portal host.
 - **Safe failure handling:** rejected credentials stop retries (a double-click window asks for them again in place); CAPTCHA backs off; errors are classified without response bodies; a single-run lock protects state.
 - **Fresh status:** `status` / `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, and PID checks. Old snapshots from a stopped process become `disconnected`, not stale portal failures.
@@ -113,6 +113,7 @@ Prefer interactive `settings set` or `--password-stdin`. `--password` can reach 
 ```bash
 gsbwifi-alive                         # interactive setup, then continuous protection
 gsbwifi-alive run                     # foreground keep-alive (--replace stops existing)
+gsbwifi-alive stop                    # stop a running `run` (exit 6: nothing was running)
 gsbwifi-alive once                    # one check; --json for contract output
 gsbwifi-alive check                   # diagnostics (alias: doctor); --test-login, --test-logout, --json
 gsbwifi-alive quota                   # portal quota; --json
@@ -132,7 +133,7 @@ gsbwifi-alive version --json --check
 
 Global `-v`, `--verbose`; `--log-level` for `run`, `once`, `check` and `logout`; `-c`, `--config`, `--help` per command. `settings set` saves credentials; `login-now` maps to `once`; `doctor` maps to `check`. `logs export` (and `logs --export`) supports `--out`, `--level` / `--redact-level standard|strict`, `--yes`; non-interactive export requires `--yes`. Full field map: [`docs/features/logging.md`](./docs/features/logging.md).
 
-**Exit codes.** `0` success / connected; `1` configuration, I/O, unknown command, or general error; `2` `login_failed` / `captcha_required`; `3` disconnected or `check` found no session. `once` returns `2` for rejected credentials and CAPTCHA, `3` when not connected. `settings show` does not fail merely because credentials are missing.
+**Exit codes.** `0` success / connected; `1` configuration, I/O, unknown command, or general error; `2` `login_failed` / `captcha_required`; `3` disconnected or `check` found no session; `6` `stop` found nothing running. `once` returns `2` for rejected credentials and CAPTCHA, `3` when not connected. `settings show` does not fail merely because credentials are missing.
 
 **`status --json`.** `state` is `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, or `disconnected`. `last_error` is `""`, `tls_error`, `timeout`, `cross_host_redirect`, `invalid_credentials`, `login_failed`, `captcha_required`, `http_error`, or `network_error`. `details.stale`, `details.internet_online`, `details.current_ssid`, `details.target_ssid`, `details.last_login_at`, `details.pid`, `details.os`, `details.arch`, `details.on_target_network`, `details.untrusted_fields`, and the quota fields `details.quota_packages`, `details.last_quota_check_at`, `details.quota_stale`, `details.quota_error`. Stale output keeps schema fields; no fields are removed. Human stale output says to start `gsbwifi-alive run`. All fields: [`docs/features/status-contract.md`](./docs/features/status-contract.md).
 

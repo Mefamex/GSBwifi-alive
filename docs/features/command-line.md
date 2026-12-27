@@ -21,13 +21,13 @@
 
 ## 2. How It Works
 
-- `internal/cli/app.go` dispatches the first argument: `run`, `once`, `status`, `logout`, `check` (`doctor`), `quota`, `paths`, `open`, `logs`, `config` / `settings`, `version`, `update`, `help`. No argument: see [`double-click-launch`](./double-click-launch.md).
+- `internal/cli/app.go` dispatches the first argument: `run`, `stop`, `once`, `status`, `logout`, `check` (`doctor`), `quota`, `paths`, `open`, `logs`, `config` / `settings`, `version`, `update`, `help`. No argument: see [`double-click-launch`](./double-click-launch.md).
 - `help <command>` and `<command> --help` print the same table (`usage_commands.go`). An unknown command prints the nearest match, if there is one, and exits with 1.
 - `-v` / `--verbose` works anywhere in the line and mirrors the file log to the console; `--log-level debug` (`run`, `once`, `check`, `logout`) does the same with more detail.
 - `once` does one check, logs in if the portal asks, and prints the status (`--json`). In a terminal it asks for missing credentials, except with `--json`.
 - `open [config|logs|state]` creates the folder if needed and opens it in the file manager (default `config`).
 - `paths` prints the folders and files; `version` prints version, commit, build date and Go version; `version --json` and `version --check` add JSON and an update check.
-- **Exit codes:** 0 success or connected; 1 configuration, I/O, unknown command or general error; 2 `login_failed` or `captcha_required`; 3 not connected.
+- **Exit codes:** 0 success or connected; 1 configuration, I/O, unknown command or general error; 2 `login_failed` or `captcha_required`; 3 not connected; 6 `stop` found nothing running.
 
 ---
 

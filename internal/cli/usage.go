@@ -78,7 +78,7 @@ func cmdHelp(args []string, stdout, stderr io.Writer) int {
 // suggestCommand returns a near match for an unknown command, or "".
 func suggestCommand(input string) string {
 	commands := []string{
-		"run", "once", "status", "logout", "check", "doctor", "quota", "paths", "open",
+		"run", "stop", "once", "status", "logout", "check", "doctor", "quota", "paths", "open",
 		"logs", "config", "settings", "update", "version", "help",
 	}
 	lower := strings.ToLower(strings.TrimSpace(input))
@@ -137,6 +137,7 @@ Kullanım:
 
 Komutlar:
   run        Pencere açık kaldığı sürece oturumu koru (ön planda çalışır)
+  stop       Çalışan run oturumunu durdur
   once       Tek kontrol yap ve çık
   status     Son durumu göster (--json: wifiSentinel/NerveDispatch sözleşmesi)
   logout     İnternet oturumunu portaldan sonlandır

@@ -17,6 +17,7 @@ const (
 	exitError      = 1
 	exitLoginFail  = 2
 	exitDisconnect = 3
+	exitNotRunning = 6 // `stop` found nothing to stop; same code as wifisentinel
 )
 
 func Main(appVersion string, args []string, stdout, stderr io.Writer) int {
@@ -53,6 +54,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "run":
 		return cmdRun(args[1:], stdout, stderr)
+	case "stop":
+		return cmdStop(args[1:], stdout, stderr)
 	case "once":
 		return cmdOnce(args[1:], stdout, stderr)
 	case "status":
