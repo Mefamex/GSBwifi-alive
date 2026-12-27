@@ -156,6 +156,7 @@ var commandHelps = map[string]commandHelp{
 		Summary: "Kimlik bilgilerini .env'e veya <anahtar> <değer> ayarını config.yaml'a kaydet",
 		Flags: []flagHelp{
 			{Name: "tc", Value: "11-hane", Description: "T.C. Kimlik No"},
+			{Name: "tc-stdin", Description: "TC'yi stdin'den oku; süreç listesinde görünmez (--password-stdin ile ilk satır)"},
 			{Name: "password-stdin", Description: "Şifreyi stdin'den tek satır olarak oku"},
 			{Name: "harden-acl", Description: ".env dosya izinlerini kullanıcıya kısıtla (Windows'ta icacls, POSIX'te 0600)"},
 			{Name: "config", Value: "dosya", Description: "config.yaml yolu (veya GSBWIFI_CONFIG)"},
@@ -164,6 +165,7 @@ var commandHelps = map[string]commandHelp{
 		Examples: []string{
 			"gsbwifi-alive settings set",
 			"gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin",
+			"gsbwifi-alive settings set --tc-stdin --password-stdin",
 			"gsbwifi-alive settings set check_interval 30",
 			"gsbwifi-alive settings set log_level=debug",
 		},

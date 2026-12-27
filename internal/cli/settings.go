@@ -52,6 +52,7 @@ Hızlı senaryolar:
   gsbwifi-alive settings set log_level=debug
   printf 'sifre\n' | gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin
   gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin --harden-acl
+  printf 'tc\nsifre\n' | gsbwifi-alive settings set --tc-stdin --password-stdin
   gsbwifi-alive settings set --tc <11-haneli-tc> --password 'sifre'
   gsbwifi-alive settings init            # config.yaml oluştur
   gsbwifi-alive settings init --force    # mevcut config.yaml üzerine yaz
