@@ -88,6 +88,7 @@
 - `internal/logx/analyze.go` # `logs inspect` entry (`Analyze`, `AnalyzeFile`); `analyze_{types,parse,findings,outages,recommend,render,sanitize}.go` # parsing, problem localization, recommendations, output, safe scrub.
 - `docs/features/logging.md` # log schema, phases, error/reason map, diagnostic + safe sharing guide.
 - `internal/plugin/status.go` # canonical status JSON.
+- `internal/plugin/login_marker.go` # `login-<pid>.json`: a login by `once` or `check --test-login`, merged into `status` on read.
 - `internal/plugin/lock.go` # single-run lock; `replace.go`, `replace_acquire.go` # cooperative `run --replace`; `flock_unix.go`, `flock_windows.go`, `flock_other.go`.
 - `internal/portal/{client,check,reachable,login,logout,errors,reason,textmatch}.go` # HTTP client, connectivity check, portal reachability, login, web logout, error codes, safe reasons, Turkish text matching.
 - `cmd/gsbwifi-alive/modular_test.go` # 250-line limit for production Go files.

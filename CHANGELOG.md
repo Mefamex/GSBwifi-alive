@@ -11,6 +11,12 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
+## Unreleased | v0.1.12
+
+### Fixed
+
+- **Login next to a running `run` was invisible :** while `run` was open, `status` did not show a login made by `once` (the `login-now` action) or `check --test-login`, so a Wi-Fi switcher could change networks in the middle of it. `status` and `status --json` now report `login_in_progress` until that login ends, and at once stop reporting it if the command is killed. The data saved by `run` is not touched and the JSON fields are unchanged.
+
 ## 2026-12-27 | v0.1.11 | A rejected password is explained
 
 ### Added

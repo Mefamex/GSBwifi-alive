@@ -68,6 +68,10 @@ func cmdStatus(args []string, stdout, stderr io.Writer) int {
 		status.Details.InternetOnline = false
 		status.Details.Stale = true
 	}
+	loginActive := plugin.LoginActive(paths.StateDir, time.Now())
+	if loginActive {
+		showActiveLogin(&status)
+	}
 
 	if *asJSON {
 		if err := writeJSON(stdout, status); err != nil {
@@ -76,7 +80,7 @@ func cmdStatus(args []string, stdout, stderr io.Writer) int {
 		}
 		return exitOK
 	}
-	if neverRan {
+	if neverRan && !loginActive {
 		fmt.Fprintln(stdout, "Henüz hiç çalıştırılmadı. Başlatmak için: gsbwifi-alive run")
 		return exitOK
 	}

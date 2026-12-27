@@ -13,6 +13,11 @@
 ---
 
 
+### 2026-12-27 17:41 +03:00 - Login next to a running `run` shown in `status`
+- **Root cause:** next to a live `run`, `once` runs with `SkipStateWrite` to protect the `state.json` of `run`, which also dropped its `login_in_progress`; `check --test-login` never saved it at all.
+- **Changes:** each such login announces itself in its own `login-<pid>.json` (`internal/plugin/login_marker.go`), which `status` merges on read; a dead PID or an age of 5 minutes ends it. `state.json` is not written, `schema_version` stays 1. Contract paragraphs in both READMEs updated.
+- **Verification:** `make verify`, `make staticcheck` → exit 0; `internal/cli/login_in_progress_test.go` (fails without the fix), `internal/plugin/login_marker_test.go`. Not tried on the real GSBWIFI network.
+
 ### 2026-12-27 09:16 +03:00 - v0.1.11 published
 - **Changes:** tag `v0.1.11` on `58a1e52` (PR #53); the draft was published after the release run finished green.
 - **Verification:** `sha256sum -c checksums.txt` and `gh attestation verify` ok for the six archives (attestation also for `checksums.txt`); Linux binary reports v0.1.11; `govulncheck -mode=binary` → no vulnerabilities. Not tried on the real GSBWIFI network.
@@ -73,7 +78,3 @@
 ### 2026-12-19 01:20 +03:00 - Tests for self-update error paths and the run loop
 - **Changes:** `internal/update/apply_errors_test.go` (bad release JSON, missing assets/checksums, unsafe URL schemes, failed downloads, checksum and archive errors, symlink and missing targets, Windows zip, backup sweep, redirect limits); `internal/cli/cmd_run_loop_test.go` (graceful stop on stop request, `run --replace` takeover, update notifier shutdown, bad flags, `once` keeps a live daemon's status). Coverage: `internal/update` 66% → 86%, `runDaemon` 0% → 78%, `runForeground` 68% → 100%. No production code changed.
 - **Verification:** `make verify` → exit 0; new tests pass 10× under `-race`.
-
-### 2026-12-19 01:20 +03:00 - Pinned staticcheck/govulncheck, separate CI jobs, Dependabot
-- **Changes:** `make staticcheck` and `make vuln` (3 OS, pinned versions into `.tools/`); `make lint` always runs staticcheck instead of skipping it when not installed; CI runs the same targets as two jobs; `.github/dependabot.yml` for Actions and Go modules.
-- **Verification:** `make staticcheck` → exit 0 (linux/windows/darwin). `make vuln` needs `vuln.go.dev`, checked in CI.
