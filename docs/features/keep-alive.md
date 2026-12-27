@@ -75,5 +75,5 @@
 ## 7. Links
 
 - **Decisions:** `docs/ASK.md` V-1, V-3, V-8, D-14
-- **Open tasks:** "OS verification", "Resume after sleep" and "End of an outage" in `docs/TODO.md`
+- **Open tasks:** "OS verification" and "Resume after sleep" in `docs/TODO.md`
 - **History:** `docs/TODO.DONE.md`

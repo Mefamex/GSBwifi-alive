@@ -72,5 +72,5 @@ Automated: verification command above. Live: `gsbwifi-alive quota --json` on GSB
 ## 7. Links
 
 - **Decisions:** `docs/ASKED/portal-quota.md`, `docs/ASKED/end-session-logout.md`
-- **Open tasks:** the quota items in `docs/TODO.md` section 4 (unrecognized or used-up page, rejected credentials, web-session reuse)
+- **Open tasks:** the quota items in `docs/TODO.md` section 4 (rejected credentials, web-session reuse)
 - **History:** `docs/TODO.DONE.md` and `docs/archive/todo.done/2026-12.md`
