@@ -120,6 +120,7 @@ func onceRun(env *runtimeEnv, configPath string, asJSON bool, stdout, stderr io.
 		skipStateWrite = true
 		fmt.Fprintf(stderr, "uyarı: gsbwifi-alive zaten çalışıyor (pid %d); durum dosyası korunacak\n", pid)
 	}
+	endLogin := func() {}
 	runner, err := daemon.New(daemon.Options{
 		Config:  env.cfg,
 		Portal:  env.portal,
@@ -130,6 +131,8 @@ func onceRun(env *runtimeEnv, configPath string, asJSON bool, stdout, stderr io.
 			return config.Load(config.LoadOptions{ConfigFile: configPath})
 		},
 		SkipStateWrite: skipStateWrite,
+		// Also without a live run: one may start during this login.
+		OnLoginStart: func() { endLogin = announceLogin(env.cfg, env.log) },
 	})
 	if err != nil {
 		env.log.Error("daemon could not be created",
@@ -145,6 +148,7 @@ func onceRun(env *runtimeEnv, configPath string, asJSON bool, stdout, stderr io.
 	ctx, stop := signal.NotifyContext(context.Background(), shutdownSignals()...)
 	defer stop()
 	status := runner.Once(ctx)
+	endLogin()
 	exitCode := statusExitCode(status)
 	env.log.Info("once command completed",
 		"phase", "cycle_finished",
