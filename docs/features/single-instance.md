@@ -1,6 +1,6 @@
 # Single instance
 
-> **What It Does:** Makes sure only one `run` works at a time, and lets a new one take over cleanly with `run --replace`.  
+> **What It Does:** Makes sure only one `run` works at a time, and lets a new one take over cleanly with `run --replace`; `stop` ends it.  
 > **Status:** Active  
 > **Private notes:** No  
 > **Last verified:** 2026-12-27, commit `0aea0a4`  
@@ -27,7 +27,8 @@
 3. The holder writes `run.lock.meta` (random instance ID, PID, start time) and looks every 200 ms for `run.lock.stop`.
 4. `run --replace` serializes itself with `run.lock.replace`, reads the meta file, writes a stop request for exactly that instance, and waits up to 15 s for the lock. The old instance finishes like after Ctrl+C.
 5. Without a readable meta file, or after the 15 s, it fails; the old instance is usually still running, but one that already read the stop request can still stop later.
-6. `once` next to a `run` keeps the status file: it checks the lock at its start, and again before each write, because a `run` may have started meanwhile. The second check needs a live PID of another process in `state.json` and a held lock.
+6. `stop` uses the same request as `run --replace`, then releases the lock at once. It reads no configuration. Exit 0 stopped, 6 nothing running, 1 it could not stop it (for example a double-click window that is still asking for credentials and does not watch for requests yet).
+7. `once` next to a `run` keeps the status file: it checks the lock at its start, and again before each write, because a `run` may have started meanwhile. The second check needs a live PID of another process in `state.json` and a held lock.
 
 ---
 
@@ -55,7 +56,7 @@ Verification command above. Manual: open `gsbwifi-alive run` in one terminal, `g
 
 - `internal/plugin/lock.go`, `flock_unix.go`, `flock_windows.go`, `flock_other.go` - lock.
 - `internal/plugin/replace.go`, `replace_acquire.go` - meta file, stop request, takeover.
-- `internal/cli/cmd_run.go`, `cmd_run_loop.go` - use in `run` and `once`.
+- `internal/cli/cmd_run.go`, `cmd_run_loop.go`, `cmd_stop.go` - use in `run` and `once`.
 - `internal/daemon/state.go` - `ownedByAnotherRun`, the check before each write.
 
 ---

@@ -16,6 +16,10 @@
 
 
 
+### 2026-12-28 00:02 +03:00 - `stop` command
+- **Changes:** `gsbwifi-alive stop` ends a running `run` through the `run --replace` stop request; exit 6 when nothing runs (requested by the NerveDispatch GUI session).
+- **Verification:** `make verify` → exit 0; a real `run` with fake credentials in temporary folders was stopped with `stop`. Not tried on Windows or on GSBWIFI.
+
 ### 2026-12-27 20:42 +03:00 - `settings set --tc-stdin`
 - **Changes:** the T.C. number can be read from stdin, so it stays out of the process list; a UTF-8 BOM before piped input is skipped (PR #62).
 - **Verification:** `make verify` → exit 0. A second agent reviewed it (test gap and BOM case fixed); not tried on Windows or on GSBWIFI.
@@ -75,8 +79,3 @@
 - **Root cause:** decision V-3 stops automatic login after `invalid_credentials`, but the quota refresh did not know about it: while the internet was up, `run` posted the same rejected credentials every 15-30 minutes, also when automatic login was already stopped. A broken `config.yaml` also counted as a credential change and sent the old password once more.
 - **Changes:** `Portal.QuotaWithoutLogin` (kept session or a page that opens without login) while quota login is suspended; first quota `invalid_credentials` or 3 `captcha_required` in a row suspends it (`internal/daemon/quota_login.go`, `credentials.go`); the kept web session survives HTTP 5xx and timeouts and is given up after 12 failed reads (`internal/portal/quota_session.go`); empty credentials are never posted. `status --json` keeps its fields.
 - **Verification:** `make verify` → exit 0; new daemon tests (fake clock, 1 credential send instead of 6 in 6 refreshes before the fix) and portal tests (`QuotaWithoutLogin` never posts a login). Not tested on the real network (`docs/TODO.md`).
-
-### 2026-12-22 20:04 +03:00 - Unlimited quota no longer reads as used up, unrecognized quota page has its own reason (#44)
-- **Root cause:** `parseRemainingQuota` turned any digit-free cell text containing "quota" or "kota" into 0 MB, so "Unlimited quota" would have shown "kota bitti"; a page that was not understood at all had no distinct log reason.
-- **Changes:** only whole known used-up sentences count as 0 MB, unlimited wording and anything else is an error wrapping `portal.ErrQuotaPageUnrecognized`; `ReasonOf` returns `quota_page_unrecognized`; `logs inspect` gives its own advice (`internal/portal/quota_remaining.go`, `reason.go`, `internal/logx/analyze_recommend.go`). `error_code` stays `http_error`.
-- **Verification:** `make verify` → exit 0; `internal/portal/quota_page_reason_test.go`, `internal/logx/analyze_quota_reason_test.go`, `quota_expired_test.go` unchanged and green. Live check open in `docs/TODO.md`.

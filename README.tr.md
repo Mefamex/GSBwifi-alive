@@ -113,6 +113,7 @@ Etkileşimli `settings set` veya `--password-stdin` tercih edin. `--password`, k
 ```bash
 gsbwifi-alive                         # kurulum, sonra sürekli koruma
 gsbwifi-alive run                     # ön plan (--replace mevcut oturumun yerine geçer)
+gsbwifi-alive stop                    # çalışan `run` oturumunu durdur (çıkış 6: çalışan yok)
 gsbwifi-alive once                    # tek kontrol; --json
 gsbwifi-alive check                   # teşhis (takma ad: doctor); --test-login; --test-logout; --json
 gsbwifi-alive quota                   # kota; --json

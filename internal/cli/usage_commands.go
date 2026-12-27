@@ -38,6 +38,13 @@ var commandHelps = map[string]commandHelp{
 			"gsbwifi-alive status --json",
 		},
 	},
+	"stop": {
+		Summary: "Çalışan run oturumunu zarifçe durdur (çıkış kodu 6: çalışan yok)",
+		Flags: []flagHelp{
+			{Name: "config", Value: "dosya", Description: "config.yaml yolu (veya GSBWIFI_CONFIG)"},
+		},
+		Examples: []string{"gsbwifi-alive stop"},
+	},
 	"logout": {
 		Summary: "İnternet oturumunu portaldan sonlandır",
 		Flags: []flagHelp{

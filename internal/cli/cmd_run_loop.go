@@ -72,7 +72,7 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 		go func() {
 			defer close(watchDone)
 			plugin.WatchStop(ctx, env.cfg.Paths.StateDir, instanceID, 200*time.Millisecond, func() {
-				env.log.Info("replacement stop request received; shutting down gracefully", "phase", "replace_stop")
+				env.log.Info("stop request received; shutting down gracefully", "phase", "replace_stop")
 				cancelDaemon()
 			})
 		}()

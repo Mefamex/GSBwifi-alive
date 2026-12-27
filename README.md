@@ -29,7 +29,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 
 ## 2. Key Capabilities
 
-- **Continuous keep-alive:** `run`, `once`, `check` (`doctor`), `quota`, `logout`, `status`, `settings`, `paths`, `open`, `logs`, `version`, `update`, and a one-command interactive launcher.
+- **Continuous keep-alive:** `run`, `stop`, `once`, `check` (`doctor`), `quota`, `logout`, `status`, `settings`, `paths`, `open`, `logs`, `version`, `update`, and a one-command interactive launcher.
 - **Secure portal login:** HTTPS only, certificate verification, no redirects, no proxy inheritance, credentials sent only to the configured portal host.
 - **Safe failure handling:** rejected credentials stop retries (a double-click window asks for them again in place); CAPTCHA backs off; errors are classified without response bodies; a single-run lock protects state.
 - **Fresh status:** `status` / `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, and PID checks. Old snapshots from a stopped process become `disconnected`, not stale portal failures.
@@ -113,6 +113,7 @@ Prefer interactive `settings set` or `--password-stdin`. `--password` can reach 
 ```bash
 gsbwifi-alive                         # interactive setup, then continuous protection
 gsbwifi-alive run                     # foreground keep-alive (--replace stops existing)
+gsbwifi-alive stop                    # stop a running `run` (exit 6: nothing was running)
 gsbwifi-alive once                    # one check; --json for contract output
 gsbwifi-alive check                   # diagnostics (alias: doctor); --test-login, --test-logout, --json
 gsbwifi-alive quota                   # portal quota; --json
