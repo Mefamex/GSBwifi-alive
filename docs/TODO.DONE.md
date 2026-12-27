@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-27 09:08 +03:00 - Release v0.1.11 prepared
+- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PR #51); PR #52 (integration contract) is included.
+- **Verification:** `make verify` → exit 0. Not tried on the real GSBWIFI network; the live tests stay open in `docs/TODO.md`.
+
 ### 2026-12-27 09:00 +03:00 - Integration contract for status consumers
 - **Changes:** READMEs state when a consumer may treat the connection as healthy, the stale threshold, the login-in-progress states and the command path for a manifest kept elsewhere; test that `state.json` never carries the credentials.
 - **Verification:** `make verify` → exit 0. No product code changed.
@@ -70,7 +74,3 @@
 ### 2026-12-19 01:09 +03:00 - Release v0.1.8 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PR #25).
 - **Verification:** `make verify` → exit 0.
-
-### 2026-12-19 01:02 +03:00 - Documentation review
-- **Changes:** READMEs, NOTES (revisions, nothing erased), ASK (A-4, D-20, revisions), STRUCTURE, all feature docs, TODO (quota observation done, W-5 already done in wifiSentinel); entries up to 2026-12-11 moved to `docs/archive/todo.done/2026-12.md`.
-- **Verification:** every identifier in backticks checked against the code; `go test ./cmd/...` (links, index, dashes) ok; history scan of all refs and of all PR, issue and release texts: no private data (`docs/NOTES.md` section 7).
