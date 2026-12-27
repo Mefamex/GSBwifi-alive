@@ -29,7 +29,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 
 ## 2. Temel Yetenekler
 
-- **Sürekli koruma:** `run`, `once`, `check` (`doctor`), `quota`, `logout`, `status`, `settings`, `paths`, `open`, `logs`, `version`, `update`, argümansız etkileşimli başlatma.
+- **Sürekli koruma:** `run`, `stop`, `once`, `check` (`doctor`), `quota`, `logout`, `status`, `settings`, `paths`, `open`, `logs`, `version`, `update`, argümansız etkileşimli başlatma.
 - **Güvenli giriş:** Yalnızca HTTPS, sertifika doğrulama, yönlendirme takibi yok, proxy alınmaz, kimlik yalnızca yapılandırılmış portal host'una gider.
 - **Güvenli hata yönetimi:** Kimlik reddinde otomatik deneme durur (çift tıklamayla açılan pencere TC ve şifreyi orada yeniden sorar); CAPTCHA geri çekilir; hata kodları sınıflandırılır; portal gövdesi basılmaz; tek süreç kilidi durumu korur.
 - **Güncel durum:** `status`, `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, PID kontrolü. Çalışmayan sürecin eski durumu `disconnected`, `stale` olur; portal hatası gibi okunmaz.
