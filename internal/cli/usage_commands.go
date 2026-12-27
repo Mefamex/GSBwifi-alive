@@ -39,7 +39,7 @@ var commandHelps = map[string]commandHelp{
 		},
 	},
 	"logout": {
-		Summary: "Portaldan çıkış yap (test)",
+		Summary: "İnternet oturumunu portaldan sonlandır",
 		Flags: []flagHelp{
 			{Name: "config", Value: "dosya", Description: "config.yaml yolu (veya GSBWIFI_CONFIG)"},
 			{Name: "log-level", Value: "seviye", Description: "debug | info | warn | error"},

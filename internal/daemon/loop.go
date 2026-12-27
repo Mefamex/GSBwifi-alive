@@ -51,10 +51,12 @@ func (d *Daemon) Run(ctx context.Context) error {
 }
 
 func (d *Daemon) shutdown(runStarted time.Time, ctx context.Context) {
-	d.running = false
 	status := d.Status()
 	status.Running = false
+	// Still marked as running for this write: the caller holds the run lock, and
+	// the once-only guard in persist must not mistake it for another run's.
 	d.persist(status)
+	d.running = false
 	d.saveHistory()
 	stopReason := "shutdown"
 	if ctx.Err() != nil {

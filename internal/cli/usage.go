@@ -145,7 +145,7 @@ Komutlar:
   paths      Platform standardı yolları göster (--json)
   open       config, logs veya state dizinini dosya yöneticisinde aç
   logs       Son logları göster; inspect ile teşhis; --export ile anonim destek paketi üret
-  config     Kimlik bilgisi ve ayarları yönet (set, show, init, path)
+  config     Kimlik bilgisi ve ayarları yönet (set, show, init, keys, path)
   settings   config için kısa kullanıcı komutu; argümansız show
   version    Sürümü yazdır (--json, --check)
   update     Yeni sürüm var mı kontrol et (--apply: SHA-256 doğrulayarak kur)
