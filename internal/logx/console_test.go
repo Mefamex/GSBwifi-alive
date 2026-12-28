@@ -17,7 +17,7 @@ func TestConsoleIsCompactAndFileKeepsFullRecord(t *testing.T) {
 		t.Fatal(err)
 	}
 	logger.Warn("connectivity check failed", "cycle_id", "cycle-4", "duration_ms", 0,
-		"reason", "connection_refused", "http_status", 0, "error", "a\nb\x1b[2J")
+		"reason", "connection_refused", "http_status", 0, "error", "a\nb\x1b[2J", "raw", "x\x9b")
 	logger.Warn("connectivity cycle", "state", "disconnected")
 	if err := closeLog(); err != nil {
 		t.Fatal(err)
@@ -27,7 +27,8 @@ func TestConsoleIsCompactAndFileKeepsFullRecord(t *testing.T) {
 	_, body, _ := strings.Cut(got, "  ")
 	want := "UYARI  connectivity check failed\n" +
 		"    reason  connection_refused\n" +
-		"    error   \"a\\nb\\x1b[2J\"\n"
+		"    error   \"a\\nb\\x1b[2J\"\n" +
+		"    raw     \"x\\x9b\"\n"
 	if body != want {
 		t.Fatalf("console = %q, want time plus %q", got, want)
 	}

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"unicode"
+	"unicode/utf8"
 )
 
 // consoleHidden lists the attributes that only matter in the log file.
@@ -27,7 +28,8 @@ type consoleHandler struct {
 	out   io.Writer
 	mu    *sync.Mutex
 	level slog.Level
-	// all keeps the summary records that the default console leaves out.
+	// all keeps the records and fields that the default console leaves out
+	// (-v or debug level).
 	all    bool
 	attrs  []slog.Attr
 	prefix string
@@ -54,7 +56,7 @@ func (h consoleHandler) Handle(_ context.Context, record slog.Record) error {
 	width := 0
 	for _, attr := range attrs {
 		value := attr.Value.Resolve().String()
-		if consoleHidden[attr.Key] || value == "" || (attr.Key == "http_status" && value == "0") {
+		if !h.all && (consoleHidden[attr.Key] || value == "" || (attr.Key == "http_status" && value == "0")) {
 			continue
 		}
 		pairs = append(pairs, [2]string{attr.Key, printable(value)})
@@ -111,6 +113,9 @@ func levelLabel(level slog.Level) string {
 
 // printable quotes a value that could break the line layout or drive the terminal.
 func printable(value string) string {
+	if !utf8.ValidString(value) {
+		return strconv.Quote(value)
+	}
 	for _, r := range value {
 		if !unicode.IsPrint(r) {
 			return strconv.Quote(value)

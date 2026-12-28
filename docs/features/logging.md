@@ -21,7 +21,7 @@ gsbwifi-alive logs inspect
 
 The active file is `gsbwifi-alive.log`. Rotated siblings are `gsbwifi-alive.log.1`, `.2`, `.3`, `.4`. Rotation is **5 MB per file × 5 files** in total, the active one included. Logs are local, RFC3339 timestamped, `0600`, and UTF-8.
 
-The console (stderr) shows warnings and errors only, in a short form: time, level and message, then one value per line. Fields that only matter in the file (app, version, OS, cycle ids, durations) are left out, and so is the repeated `connectivity cycle` summary unless `-v` or `--log-level debug` is given. The file keeps every record on one `key=value` line.
+The console (stderr) shows warnings and errors only, in a short form: time, level and message, then one value per line. Fields that only matter in the file (app, version, OS, cycle ids, durations) are left out, and so is the repeated `connectivity cycle` summary. `-v` or `--log-level debug` shows every record with every field. The file keeps every record on one `key=value` line.
 
 To set detail:
 
