@@ -37,8 +37,8 @@ type SetupOptions struct {
 	MaxFiles int
 }
 
-// Setup builds a logger that writes RFC3339 text records to stderr and to a
-// rotating file. version/os/arch are attached to every line and string values
+// Setup builds a logger that writes a compact form to stderr and RFC3339 text
+// records to a rotating file. version/os/arch are attached to every file line and string values
 // are passed through T.C. Kimlik masking.
 //
 // The returned closer must be called on shutdown. If file logging cannot be
@@ -86,13 +86,7 @@ func Setup(opts SetupOptions) (*slog.Logger, func() error, error) {
 	if opts.Verbose || level <= slog.LevelDebug {
 		consoleLevel = level
 	}
-	consoleOptions := &slog.HandlerOptions{
-		Level:       consoleLevel,
-		AddSource:   opts.AddSource,
-		ReplaceAttr: replaceTime,
-	}
-
-	handlers := []slog.Handler{slog.NewTextHandler(stderr, consoleOptions)}
+	handlers := []slog.Handler{newConsoleHandler(stderr, consoleLevel, opts.Verbose || level <= slog.LevelDebug)}
 	for _, writer := range writers {
 		handlers = append(handlers, slog.NewTextHandler(writer, fileOptions))
 	}

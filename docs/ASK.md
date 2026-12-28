@@ -10,7 +10,7 @@
 
 | No | Question | Options / Proposal | Blocking? |
 | :--- | :--- | :--- | :--- |
-| Q-1 | In the `run` window every failed check also prints the raw `level=WARN` log lines (two per 10 s while disconnected) beside the one Turkish line. Keep them? | (a) keep as is; (b) when the Turkish progress lines are shown, print only `ERROR` and above unless `-v` / `--log-level debug`, after checking that every warning a user needs has a Turkish line (proposed). | No |
+| - | *No open questions.* | | |
 
 ---
 
