@@ -16,6 +16,10 @@
 
 
 
+### 2026-12-28 05:05 +03:00 - Prepare v0.1.14
+- **Changes:** version bumped in `plugin.yaml`, `versioninfo.json` and CHANGELOG; the draft release waits for Mefamex to sign and publish it.
+- **Verification:** `make verify` exit 0; gitleaks in the pre-push hook.
+
 ### 2026-12-28 04:58 +03:00 - Compact console warnings
 - **Changes:** screen output is time, level and message with one value per line; file-only fields and the repeated cycle summary are left out; the log file is unchanged (`docs/ASKED/console-output.md`).
 - **Verification:** `make verify` exit 0.
@@ -72,8 +76,3 @@
 ### 2026-12-27 17:51 +03:00 - Maintainer signature for releases
 - **Changes:** `scripts/sign-release.sh`, public key in `release-signers`, README verification steps; no paid code signing (`docs/ASK.md` D-21).
 - **Verification:** `bash -n scripts/sign-release.sh`; sign and verify round trip with a temporary key. Not yet run on a real release.
-
-### 2026-12-27 17:41 +03:00 - Login next to a running `run` shown in `status`
-- **Root cause:** next to a live `run`, `once` runs with `SkipStateWrite` to protect the `state.json` of `run`, which also dropped its `login_in_progress`; `check --test-login` never saved it at all.
-- **Changes:** each such login announces itself in its own `login-<pid>.json` (`internal/plugin/login_marker.go`), which `status` merges on read; a reaped PID or an age of 5 minutes ends it, and removal is retried briefly for Windows. `state.json` is not written, `schema_version` stays 1. Contract paragraphs in both READMEs updated.
-- **Verification:** `make verify`, `make staticcheck` → exit 0; `internal/cli/login_in_progress_test.go` (fails without the fix), `internal/plugin/login_marker_test.go`. Not tried on the real GSBWIFI network.
