@@ -16,6 +16,10 @@
 
 
 
+### 2026-12-28 05:12 +03:00 - Manifest `settings_cmd`
+- **Changes:** asked by the NerveDispatch session; `plugin.yaml` runs `gsbwifi-alive settings`, which masks the credentials. Goes into the next release.
+- **Verification:** `make verify` exit 0.
+
 ### 2026-12-28 05:05 +03:00 - Prepare v0.1.14
 - **Changes:** version bumped in `plugin.yaml`, `versioninfo.json` and CHANGELOG; the draft release waits for Mefamex to sign and publish it.
 - **Verification:** `make verify` exit 0; gitleaks in the pre-push hook.
@@ -72,7 +76,3 @@
 - **Root cause:** `once` decided only at its start whether it may write `state.json`, so a `run` started before it finished had its status overwritten.
 - **Changes:** `ownedByAnotherRun` in `internal/daemon/state.go` checks again before each write outside `run`; `TestQuotaSessionSuccessRestartsFailureCount` closes the open `webFailures` test item.
 - **Verification:** `go test -race -count=1 -run 'Lock|Replace|Stop|Login' ./internal/plugin/ ./internal/cli/` and `go test -count=1 -run QuotaSession ./internal/portal/` → ok. Not tried on GSBWIFI.
-
-### 2026-12-27 17:51 +03:00 - Maintainer signature for releases
-- **Changes:** `scripts/sign-release.sh`, public key in `release-signers`, README verification steps; no paid code signing (`docs/ASK.md` D-21).
-- **Verification:** `bash -n scripts/sign-release.sh`; sign and verify round trip with a temporary key. Not yet run on a real release.

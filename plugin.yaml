@@ -14,6 +14,8 @@ run:
 
 status_cmd: ["./gsbwifi-alive", "status", "--json"]
 paths_cmd: ["./gsbwifi-alive", "paths", "--json"]
+# `nerve plugins settings gsbwifi-alive` runs this.
+settings_cmd: ["./gsbwifi-alive", "settings"]
 
 config_schema:
   GSBWIFI_TC_KIMLIK:
