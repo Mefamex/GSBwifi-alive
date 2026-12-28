@@ -16,6 +16,10 @@
 
 
 
+### 2026-12-28 07:36 +03:00 - Publish v0.1.14
+- **Changes:** Mefamex signed `checksums.txt`; the draft was published with the signature.
+- **Verification:** signature verified against `release-signers`, `sha256sum -c` on all 6 archives, `update --apply` reports v0.1.14 current.
+
 ### 2026-12-28 05:12 +03:00 - Manifest `settings_cmd`
 - **Changes:** asked by the NerveDispatch session; `plugin.yaml` runs `gsbwifi-alive settings`, which masks the credentials. Goes into the next release.
 - **Verification:** `make verify` exit 0.
@@ -71,8 +75,3 @@
 ### 2026-12-27 18:06 +03:00 - All documents audited, feature documents completed, continuous checks added
 - **Changes:** six new files in `docs/features/` (command line, double-click launch, single instance, status contract, usage history, release verification); wrong or missing statements corrected in both READMEs, `docs/features/`, `docs/NOTES.md`, `docs/STRUCTURE.md`, `docs/TODO.md`; recurring checks in `docs/TODO.md` section 7. Main corrections: log rotation keeps 5 files in total, not 5 old ones; the 24 h update limit holds only for the background check; the CAPTCHA stop after 3 answers and the `quota` action were not described.
 - **Verification:** `go test -count=1 ./cmd/...` and `make verify` → exit 0; `make staticcheck`, `make vuln`, `gitleaks detect` → no findings; attestation of the v0.1.11 `checksums.txt` → exit 0. A second agent repeated the check (its three findings fixed); nothing tried on GSBWIFI.
-
-### 2026-12-27 18:02 +03:00 - `once` keeps the status file of a `run` started meanwhile (#57)
-- **Root cause:** `once` decided only at its start whether it may write `state.json`, so a `run` started before it finished had its status overwritten.
-- **Changes:** `ownedByAnotherRun` in `internal/daemon/state.go` checks again before each write outside `run`; `TestQuotaSessionSuccessRestartsFailureCount` closes the open `webFailures` test item.
-- **Verification:** `go test -race -count=1 -run 'Lock|Replace|Stop|Login' ./internal/plugin/ ./internal/cli/` and `go test -count=1 -run QuotaSession ./internal/portal/` → ok. Not tried on GSBWIFI.
