@@ -63,3 +63,4 @@ One line per decided topic; details in `docs/ASKED/`.
 - **Portal quota:** read-only `quota` + persistent status, random 15-30 minute refresh while `run` is open. ([portal-quota](./ASKED/portal-quota.md))
 - **Credential re-ask:** the double-click window tries new credentials once after first setup and asks again in place whenever they are rejected. ([credential-reask](./ASKED/credential-reask.md))
 - **No OS service:** never a service or autostart. ([no-os-service](./ASKED/no-os-service.md))
+- **Console output:** warnings stay on screen in a short, one-value-per-line form; the log file is unchanged. ([console-output](./ASKED/console-output.md))
