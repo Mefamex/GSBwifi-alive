@@ -160,7 +160,8 @@ func TestConsoleDefaultsToWarn(t *testing.T) {
 
 func TestSetupFormatsRFC3339AndMasks(t *testing.T) {
 	var buf bytes.Buffer
-	logger, closeFn, err := Setup(SetupOptions{Version: "test", Stderr: &buf, Verbose: true})
+	dir := t.TempDir()
+	logger, closeFn, err := Setup(SetupOptions{Dir: dir, Version: "test", Stderr: &buf, Verbose: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -169,7 +170,14 @@ func TestSetupFormatsRFC3339AndMasks(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	output := buf.String()
+	if strings.Contains(buf.String(), validTC) {
+		t.Fatal("TC leaked to the console")
+	}
+	data, err := os.ReadFile(filepath.Join(dir, LogFileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	output := string(data)
 	timePattern := regexp.MustCompile(`time=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})`)
 	if !timePattern.MatchString(output) {
 		t.Fatalf("time is not RFC3339: %s", output)

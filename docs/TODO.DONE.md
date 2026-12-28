@@ -16,6 +16,10 @@
 
 
 
+### 2026-12-28 04:58 +03:00 - Compact console warnings
+- **Changes:** screen output is time, level and message with one value per line; file-only fields and the repeated cycle summary are left out; the log file is unchanged (`docs/ASKED/console-output.md`).
+- **Verification:** `make verify` exit 0.
+
 ### 2026-12-28 01:26 +03:00 - Linux launcher of v0.1.13 in a terminal
 - **Changes:** released linux_amd64 archive, empty temporary HOME, portal and test URLs on a closed local port: `gsbwifi-alive-launcher.sh` asked for the credentials on the first start without echoing the password, kept `run` open, ended with Ctrl+C and Enter (exit 0, `running: false`), and asked nothing on the second start. Raw `WARN` log lines appear beside the progress lines (`ASK.md` Q-1).
 - **Verification:** scripted pseudo-terminal run, both starts; no desktop double-click, Windows or macOS.
@@ -73,7 +77,3 @@
 - **Root cause:** next to a live `run`, `once` runs with `SkipStateWrite` to protect the `state.json` of `run`, which also dropped its `login_in_progress`; `check --test-login` never saved it at all.
 - **Changes:** each such login announces itself in its own `login-<pid>.json` (`internal/plugin/login_marker.go`), which `status` merges on read; a reaped PID or an age of 5 minutes ends it, and removal is retried briefly for Windows. `state.json` is not written, `schema_version` stays 1. Contract paragraphs in both READMEs updated.
 - **Verification:** `make verify`, `make staticcheck` → exit 0; `internal/cli/login_in_progress_test.go` (fails without the fix), `internal/plugin/login_marker_test.go`. Not tried on the real GSBWIFI network.
-
-### 2026-12-27 09:16 +03:00 - v0.1.11 published
-- **Changes:** tag `v0.1.11` on `58a1e52` (PR #53); the draft was published after the release run finished green.
-- **Verification:** `sha256sum -c checksums.txt` and `gh attestation verify` ok for the six archives (attestation also for `checksums.txt`); Linux binary reports v0.1.11; `govulncheck -mode=binary` → no vulnerabilities. Not tried on the real GSBWIFI network.

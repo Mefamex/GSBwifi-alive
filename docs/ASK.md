@@ -10,7 +10,7 @@
 
 | No | Question | Options / Proposal | Blocking? |
 | :--- | :--- | :--- | :--- |
-| Q-1 | In the `run` window every failed check also prints the raw `level=WARN` log lines (two per 10 s while disconnected) beside the one Turkish line. Keep them? | (a) keep as is; (b) when the Turkish progress lines are shown, print only `ERROR` and above unless `-v` / `--log-level debug`, after checking that every warning a user needs has a Turkish line (proposed). | No |
+| - | *No open questions.* | | |
 
 ---
 
@@ -63,3 +63,4 @@ One line per decided topic; details in `docs/ASKED/`.
 - **Portal quota:** read-only `quota` + persistent status, random 15-30 minute refresh while `run` is open. ([portal-quota](./ASKED/portal-quota.md))
 - **Credential re-ask:** the double-click window tries new credentials once after first setup and asks again in place whenever they are rejected. ([credential-reask](./ASKED/credential-reask.md))
 - **No OS service:** never a service or autostart. ([no-os-service](./ASKED/no-os-service.md))
+- **Console output:** warnings stay on screen in a short, one-value-per-line form; the log file is unchanged. ([console-output](./ASKED/console-output.md))

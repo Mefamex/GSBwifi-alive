@@ -384,7 +384,7 @@ func TestOnceConsoleLoggingRequiresVerbose(t *testing.T) {
 	if code := run([]string{"once"}, &stdout, &stderr); code != exitOK {
 		t.Fatalf("once failed: %d %s", code, stderr.String())
 	}
-	if strings.Contains(stderr.String(), "level=INFO") {
+	if strings.Contains(stderr.String(), "BİLGİ") {
 		t.Fatalf("INFO must stay off the console by default: %s", stderr.String())
 	}
 	logPath := filepath.Join(isolatedLogDir(t), "gsbwifi-alive.log")
@@ -401,7 +401,7 @@ func TestOnceConsoleLoggingRequiresVerbose(t *testing.T) {
 	if code := run([]string{"once", "-v"}, &stdout, &stderr); code != exitOK {
 		t.Fatalf("once -v failed: %d %s", code, stderr.String())
 	}
-	if !strings.Contains(stderr.String(), "level=INFO") {
+	if !strings.Contains(stderr.String(), "BİLGİ") {
 		t.Fatalf("-v must mirror INFO to the console: %s", stderr.String())
 	}
 }
