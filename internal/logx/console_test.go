@@ -48,7 +48,7 @@ func TestVerboseConsoleKeepsSummary(t *testing.T) {
 		t.Fatal(err)
 	}
 	logger.WithGroup("g").Info("connectivity cycle", "state", "connected")
-	if got := console.String(); !strings.Contains(got, "BİLGİ  connectivity cycle\n    g.state  connected\n") {
+	if got := console.String(); !strings.Contains(got, "BİLGİ  connectivity cycle\n") || !strings.Contains(got, "    g.state  connected\n") || !strings.Contains(got, "    os       ") {
 		t.Fatalf("console = %q", got)
 	}
 }

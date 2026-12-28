@@ -56,7 +56,7 @@ func (h consoleHandler) Handle(_ context.Context, record slog.Record) error {
 	width := 0
 	for _, attr := range attrs {
 		value := attr.Value.Resolve().String()
-		if !h.all && (consoleHidden[attr.Key] || value == "" || (attr.Key == "http_status" && value == "0")) {
+		if value == "" || (!h.all && (consoleHidden[attr.Key] || (attr.Key == "http_status" && value == "0"))) {
 			continue
 		}
 		pairs = append(pairs, [2]string{attr.Key, printable(value)})

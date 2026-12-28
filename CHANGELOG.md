@@ -20,7 +20,7 @@
 ### Changed
 
 - **Support bundle :** `summary.txt` no longer repeats the whole log; the log files stay under `logs/`.
-Warnings and errors on screen are shorter and easier to read: one value per line, without the fields that only the log file needs. The log file is unchanged.
+- **Console output :** warnings and errors on screen are shorter and easier to read: one value per line, without the fields that only the log file needs. The log file is unchanged.
 
 ## 2026-12-28 | v0.1.13 | stop command and T.C. number on stdin
 
