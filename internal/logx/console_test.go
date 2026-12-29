@@ -61,3 +61,19 @@ func readFile(t *testing.T, dir string) string {
 	}
 	return string(data)
 }
+
+func TestMutedAndSkippedQuotaMessages(t *testing.T) {
+	var console bytes.Buffer
+	logger, _, err := Setup(SetupOptions{Stderr: &console, Muted: []string{"quota is used up"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	logger.Warn("quota is used up")
+	if console.Len() != 0 {
+		t.Fatalf("muted message reached the console: %q", console.String())
+	}
+	skipped := `time=2026-12-30T13:14:17+03:00 level=INFO msg="quota refresh skipped: portal is not reachable" component=run phase=quota error_code=network_error`
+	if report := Analyze(skipped, 10); len(report.Findings) != 0 {
+		t.Fatalf("skipped quota refresh reported as a problem: %+v", report.Findings)
+	}
+}

@@ -29,6 +29,9 @@ type SetupOptions struct {
 	// Verbose mirrors the file log level to the console. By default the console
 	// shows only warnings and errors; the file always uses Level.
 	Verbose bool
+	// Muted lists messages the default console leaves out because the caller
+	// prints them itself.
+	Muted []string
 	// Stderr receives a copy of every record. Nil means os.Stderr; use
 	// io.Discard to disable console output.
 	Stderr io.Writer
@@ -86,7 +89,7 @@ func Setup(opts SetupOptions) (*slog.Logger, func() error, error) {
 	if opts.Verbose || level <= slog.LevelDebug {
 		consoleLevel = level
 	}
-	handlers := []slog.Handler{newConsoleHandler(stderr, consoleLevel, opts.Verbose || level <= slog.LevelDebug)}
+	handlers := []slog.Handler{newConsoleHandler(stderr, consoleLevel, opts.Verbose || level <= slog.LevelDebug, opts.Muted)}
 	for _, writer := range writers {
 		handlers = append(handlers, slog.NewTextHandler(writer, fileOptions))
 	}

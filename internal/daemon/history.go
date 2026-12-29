@@ -1,6 +1,7 @@
 package daemon
 
 import (
+	"strings"
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/logx"
@@ -105,8 +106,8 @@ func (d *Daemon) recordQuota(c *cycle) {
 		if pkg.Exhausted() {
 			d.lastQuotaWarnAt = c.now
 			c.warn("quota is used up", "quota",
-				"package", logx.SafeSSID(pkg.PackageType),
-				"end_date", logx.SafeSSID(pkg.EndDate),
+				"package", strings.Trim(logx.SafeSSID(pkg.PackageType), `"`),
+				"end_date", strings.Trim(logx.SafeSSID(pkg.EndDate), `"`),
 			)
 			continue
 		}
@@ -116,7 +117,7 @@ func (d *Daemon) recordQuota(c *cycle) {
 		}
 		d.lastQuotaWarnAt = c.now
 		c.warn("quota may run out before its renewal", "quota",
-			"package", logx.SafeSSID(pkg.PackageType),
+			"package", strings.Trim(logx.SafeSSID(pkg.PackageType), `"`),
 			"daily_usage_mb", pkg.DailyUsageMB,
 			"estimated_empty_at", emptyAt.Format(time.RFC3339),
 		)

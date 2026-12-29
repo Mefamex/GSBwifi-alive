@@ -30,6 +30,10 @@ func isProblemRecord(rec LogRecord) bool {
 	if rec.Level == "ERROR" || rec.Level == "WARN" || rec.Level == "WARNING" {
 		return true
 	}
+	// Away from GSBWIFI every quota refresh is skipped; that is expected.
+	if strings.HasPrefix(rec.Message, "quota refresh skipped") {
+		return false
+	}
 	if rec.ErrorCode != "" {
 		return true
 	}

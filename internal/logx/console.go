@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -31,12 +32,13 @@ type consoleHandler struct {
 	// all keeps the records and fields that the default console leaves out
 	// (-v or debug level).
 	all    bool
+	muted  []string
 	attrs  []slog.Attr
 	prefix string
 }
 
-func newConsoleHandler(out io.Writer, level slog.Level, all bool) consoleHandler {
-	return consoleHandler{out: out, mu: &sync.Mutex{}, level: level, all: all}
+func newConsoleHandler(out io.Writer, level slog.Level, all bool, muted []string) consoleHandler {
+	return consoleHandler{out: out, mu: &sync.Mutex{}, level: level, all: all, muted: muted}
 }
 
 func (h consoleHandler) Enabled(_ context.Context, level slog.Level) bool {
@@ -44,7 +46,8 @@ func (h consoleHandler) Enabled(_ context.Context, level slog.Level) bool {
 }
 
 func (h consoleHandler) Handle(_ context.Context, record slog.Record) error {
-	if !h.all && record.Message == consoleSummaryMessage && record.Level < slog.LevelError {
+	if !h.all && record.Level < slog.LevelError &&
+		(record.Message == consoleSummaryMessage || slices.Contains(h.muted, record.Message)) {
 		return nil
 	}
 	attrs := append([]slog.Attr(nil), h.attrs...)

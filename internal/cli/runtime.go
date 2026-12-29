@@ -140,6 +140,7 @@ func openComponentLogger(cfg *config.Config, stderr io.Writer, component string)
 		AddSource: level <= slog.LevelDebug,
 		Verbose:   verboseLogging,
 		Stderr:    stderr,
+		Muted:     consoleMuted(component),
 	})
 	if err != nil {
 		fmt.Fprintf(stderr, "uyarı: dosya logu açılamadı: %v\n", err)
@@ -158,4 +159,12 @@ func resolvePaths(configPath string) (config.Paths, error) {
 		configPath = os.Getenv("GSBWIFI_CONFIG")
 	}
 	return config.ResolvePaths(configPath)
+}
+
+// consoleMuted lists the warnings that a run window already shows in Turkish.
+func consoleMuted(component string) []string {
+	if component != "run" || !stdoutIsTerminal() {
+		return nil
+	}
+	return []string{"quota is used up", "quota may run out before its renewal"}
 }
