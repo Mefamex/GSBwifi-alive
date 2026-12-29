@@ -36,7 +36,8 @@ func (p *prompter) line(label string) (string, error) {
 	return strings.TrimRight(text, "\r\n"), nil
 }
 
-// secret prints label, reads without echoing and returns the trimmed value.
+// secret prints label, reads with * instead of the typed characters and returns
+// the trimmed value.
 // It refuses to run when stdin is not a terminal so that a password can never
 // be left visible in a pipe or scrollback.
 func (p *prompter) secret(label string) (string, error) {
@@ -44,7 +45,7 @@ func (p *prompter) secret(label string) (string, error) {
 		return "", errNotTerminal
 	}
 	fmt.Fprint(p.out, label)
-	data, err := term.ReadPassword(int(p.in.Fd()))
+	data, err := readPassword(p.in, p.out)
 	fmt.Fprintln(p.out)
 	if err != nil {
 		return "", err

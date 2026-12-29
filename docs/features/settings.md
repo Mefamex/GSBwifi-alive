@@ -3,7 +3,7 @@
 > **What It Does:** Lets the user save the T.C. Kimlik No and password once (`settings set`, or automatically on first double click) and inspect the configuration safely.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-27, commit `0aea0a4`  
+> **Last verified:** 2026-12-30, commit `29a36f9` plus uncommitted changes  
 > **Verification command:** `go test -count=1 ./internal/config/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -14,7 +14,7 @@
 
 - Secrets only in `config_dir/.env` or `GSBWIFI_TC_KIMLIK` / `GSBWIFI_SIFRE`; never in `config.yaml`, logs, output or the repo.
 - Never read `.env` from the current working directory.
-- Never echo the password; ask twice in a terminal.
+- Never echo the password (`*` per character); ask twice in a terminal.
 - Keep credentials as `logx.Secret`; call `Reveal()` only for login, validation and masking.
 - One `.env` parser/writer: `internal/config/dotenv.go`.
 
