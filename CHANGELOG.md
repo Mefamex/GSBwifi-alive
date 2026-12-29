@@ -15,7 +15,16 @@
 
 ### Added
 
+- **Password entry :** every typed character shows as `*`, and Backspace erases it.
 - **NerveDispatch settings :** `plugin.yaml` declares `settings_cmd`, so `nerve plugins settings gsbwifi-alive` shows the configuration.
+
+### Fixed
+
+- **First-run window :** the "sonraki adım: gsbwifi-alive once" line no longer appears before `run` starts by itself.
+- **Quota warnings in the run window :** shown once, in Turkish; package names and dates lost their extra quotes.
+- **`logs inspect` :** quota refreshes skipped away from GSBWIFI are no longer listed as problems.
+- **`status` :** no process number is shown when nothing is running.
+- **READMEs :** describe the SmartScreen window Windows shows before you are logged in.
 
 ## 2026-12-28 | v0.1.14 | Readable console warnings, status and bundle fixes
 

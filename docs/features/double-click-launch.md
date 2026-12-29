@@ -3,7 +3,7 @@
 > **What It Does:** Lets a user without terminal knowledge start the program by double click: it asks for missing credentials once, then keeps the session alive while the window is open.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-27, commit `0aea0a4`  
+> **Last verified:** 2026-12-30, commit `9788f77`  
 > **Verification command:** `go test -count=1 -run 'Launch|Reask|Setup|Prompt' ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -39,8 +39,8 @@ None of its own; uses the default config folder. `GSBWIFI_TC_KIMLIK` and `GSBWIF
 ## 4. Limits and Gotchas
 
 - No arguments without a terminal (pipe, CI, raw Linux binary from a file manager) prints a hint to use the launchers and exits with 1.
-- Binaries are not code-signed: SmartScreen and Gatekeeper warn; `.command` and `.desktop` need the executable permission, `.desktop` may need desktop trust.
-- Double clicking the real launchers on Windows, macOS and Linux desktops is not verified yet.
+- Binaries are not code-signed: SmartScreen and Gatekeeper warn (offline, before the portal login, Windows says SmartScreen cannot be reached and offers "Run"); `.command` and `.desktop` need the executable permission, `.desktop` may need desktop trust.
+- Double click verified on Windows 11 (2026-12-30); macOS and Linux desktops are not verified yet.
 
 ---
 

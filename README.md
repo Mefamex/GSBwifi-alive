@@ -8,7 +8,7 @@
 | **Website**  | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **License**  | MIT                                                                             |
 | **Created**  | 2026-12-08                                                                      |
-| **Updated**  | 2026-12-27                                                                      |
+| **Updated**  | 2026-12-30                                                                      |
 | **Stack**    | Go 1.26, `go.yaml.in/yaml/v3`, `golang.org/x/term`, `CGO_ENABLED=0`             |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Status**   | Active Development                                                              |
@@ -54,7 +54,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 1. Download the Windows `.zip`, extract it, and double-click `gsbwifi-alive.cmd` (or `gsbwifi-alive.exe`). Enter your T.C. Kimlik No; the password is hidden and requested twice. Keep the window open.
 2. Terminal alternative: `.\gsbwifi-alive.exe` or `.\gsbwifi-alive.exe run`.
 3. Stop with Ctrl+C or close the window; an Explorer launch may pause for Enter before closing. Nothing is installed as a service or autostart entry.
-4. Unsigned binaries can trigger SmartScreen; choose "More info" then "Run anyway", or use organizational signing.
+4. The binaries are not code-signed, so SmartScreen can warn: choose "More info" then "Run anyway". Before you log in to GSBWIFI there is no internet, and Windows says SmartScreen can't be reached instead: choose "Run".
 
 ### macOS
 

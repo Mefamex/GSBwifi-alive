@@ -12,9 +12,9 @@
 
 ---
 
-
-
-
+### 2026-12-30 22:25 +03:00 - Windows live test and first-run polish (not committed)
+- **Changes:** on Windows 11 (VMware, USB Wi-Fi, GSBWIFI) v0.1.14 passed first-run setup, offline SmartScreen, login, quota, second-`run` refusal, logout and automatic re-login, close and reopen, log export with no T.C. number; a local mock portal covered wrong password and `stop`. Fixed: `*` on password entry, the "next step" line in the first run, the doubled quota warning, `logs inspect` noise, pid in `status`; READMEs describe the offline SmartScreen window.
+- **Verification:** `make verify` exit 0; `go vet` for windows, darwin, linux; `*` entry tried on Linux and Windows terminals.
 
 ### 2026-12-28 07:36 +03:00 - Publish v0.1.14
 - **Changes:** Mefamex signed `checksums.txt`; the draft was published with the signature.
@@ -71,7 +71,3 @@
 ### 2026-12-27 18:15 +03:00 - Release v0.1.12 prepared
 - **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #55-#59); help example uses the `run` component.
 - **Verification:** `make verify`, `make staticcheck`, `make vuln` → exit 0. Not tried on the real GSBWIFI network; the live tests stay open in `docs/TODO.md`.
-
-### 2026-12-27 18:06 +03:00 - All documents audited, feature documents completed, continuous checks added
-- **Changes:** six new files in `docs/features/` (command line, double-click launch, single instance, status contract, usage history, release verification); wrong or missing statements corrected in both READMEs, `docs/features/`, `docs/NOTES.md`, `docs/STRUCTURE.md`, `docs/TODO.md`; recurring checks in `docs/TODO.md` section 7. Main corrections: log rotation keeps 5 files in total, not 5 old ones; the 24 h update limit holds only for the background check; the CAPTCHA stop after 3 answers and the `quota` action were not described.
-- **Verification:** `go test -count=1 ./cmd/...` and `make verify` → exit 0; `make staticcheck`, `make vuln`, `gitleaks detect` → no findings; attestation of the v0.1.11 `checksums.txt` → exit 0. A second agent repeated the check (its three findings fixed); nothing tried on GSBWIFI.

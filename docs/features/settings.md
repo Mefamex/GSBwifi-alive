@@ -3,7 +3,7 @@
 > **What It Does:** Lets the user save the T.C. Kimlik No and password once (`settings set`, or automatically on first double click) and inspect the configuration safely.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-30, commit `29a36f9` plus uncommitted changes  
+> **Last verified:** 2026-12-30, commit `9788f77`  
 > **Verification command:** `go test -count=1 ./internal/config/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->

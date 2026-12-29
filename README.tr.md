@@ -8,7 +8,7 @@
 | **Web**      | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **Lisans**   | MIT                                                                             |
 | **Oluşturma** | 2026-12-08                                                                     |
-| **Güncelleme** | 2026-12-27                                                                    |
+| **Güncelleme** | 2026-12-30                                                                    |
 | **Teknoloji** | Go 1.26, `go.yaml.in/yaml/v3`, `golang.org/x/term`, `CGO_ENABLED=0`            |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Durum**    | Aktif Geliştirme                                                                |
@@ -54,7 +54,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 1. Windows `.zip` indirin, açın, `gsbwifi-alive.cmd` dosyasına çift tıklayın (veya `gsbwifi-alive.exe`). T.C. Kimlik No girin; şifre gizli sorulur ve tekrar istenir. Pencereyi açık tutun.
 2. Terminal: `.\gsbwifi-alive.exe` ya da `.\gsbwifi-alive.exe run`.
 3. Ctrl+C veya pencereyi kapatarak durdurun; Explorer başlatması kapanmadan önce Enter bekleyebilir. Servis veya otomatik başlatma kurulmaz.
-4. İmzasız binary SmartScreen açabilir; "Daha fazla bilgi" -> "Yine de çalıştır"; kurumsal kullanımda kod imzalama.
+4. Binary imzasız olduğu için SmartScreen uyarabilir: "Daha fazla bilgi" -> "Yine de çalıştır". GSBWIFI'a giriş yapmadan internet yoktur; bu durumda Windows "SmartScreen'e şu anda ulaşılamıyor" der: "Çalıştır"ı seçin.
 
 ### macOS
 
