@@ -31,7 +31,8 @@ func cmdInteractiveLaunch(stdout, stderr io.Writer) int {
 	if needsSetup {
 		fmt.Fprintln(stdout, "İlk kurulum: TC Kimlik No ve şifre gerekli.")
 		fmt.Fprintf(stdout, "Ayar dosyası: %s\n\n", paths.EnvFile)
-		if code := cmdConfig([]string{"set"}, stdout, stderr); code != exitOK {
+		// No "next step" hint: this window starts run by itself.
+		if code := setCredentialsHint(nil, os.Stdin, stdout, stderr, false); code != exitOK {
 			return code
 		}
 		fmt.Fprintln(stdout)

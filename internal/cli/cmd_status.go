@@ -111,7 +111,10 @@ func printStatus(w io.Writer, status plugin.Status, explainQuota bool) {
 		lastError = "-"
 	}
 	fmt.Fprintf(w, "durum          %s\n", status.State)
-	fmt.Fprintf(w, "çalışıyor      %s (pid %d)\n", running, status.Details.PID)
+	if status.Running {
+		running += fmt.Sprintf(" (pid %d)", status.Details.PID)
+	}
+	fmt.Fprintf(w, "çalışıyor      %s\n", running)
 	fmt.Fprintf(w, "son kontrol    %s\n", orDash(status.LastCheckAt))
 	fmt.Fprintf(w, "ssid           %s (hedef: %s)\n", orDash(status.Details.CurrentSSID), target)
 	fmt.Fprintf(w, "internet       %s\n", internet)
