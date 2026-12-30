@@ -156,7 +156,7 @@ Seçenekler (ilgili komutlarda):
   --config <dosya>      config.yaml yolu (veya GSBWIFI_CONFIG)
   --log-level <seviye>  debug | info | warn | error (run/once/check/logout)
   --verbose, -v         Konsola da tam log bas (--log-level debug bunu açar)
-  --json                Makine okunabilir JSON çıktı (status/check/paths/once)
+  --json                Makine okunabilir JSON çıktı (status, check, paths, once, quota, update, version, ...)
   logs --tail N         Son N log satırını göster (varsayılan 20)
   logs inspect          Log teşhisi: problem lokalizasyonu + sık hata + öneri
   logs inspect --file   Arkadaştan gelen log dosyasını analiz et

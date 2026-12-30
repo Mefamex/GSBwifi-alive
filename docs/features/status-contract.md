@@ -41,7 +41,7 @@
 
 `paths --json`: `schema_version`, `app`, `version`, `os`, `arch`, `config_dir`, `log_dir`, `state_dir`, `config_file`, `env_file`, `lock_file`.
 
-`plugin.yaml` declares `status_cmd`, `paths_cmd`, `config_schema`, and the actions `login-now` (`once`), `quota`, `logout`, `export-logs`.
+`plugin.yaml` declares `status_cmd`, `paths_cmd`, `settings_cmd`, `config_schema`, and the actions `login-now` (`once`), `quota`, `logout`, `export-logs`.
 
 ---
 

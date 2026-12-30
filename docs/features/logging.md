@@ -125,6 +125,8 @@ gsbwifi-alive logs inspect --max-bytes 10000000
 
 If a friend sends only `gsbwifi-alive.log`, include rotated `.1`...`.4` when the problem may have rotated. If `--file` points to `gsbwifi-alive.log`, rotated siblings are included. A single custom `.log` file is read alone.
 
+Skipped quota refreshes (`quota refresh skipped`, normal away from GSBWIFI) are not listed as problems.
+
 ## Safe sharing
 
 1. Prefer:
@@ -154,7 +156,7 @@ gsbwifi-alive logs --export --redact-level standard
 
 ## Source pointers
 
-- `internal/logx/logger.go`, `secret.go`, `rotate.go`, `export.go`, `export_zip.go`, `redact.go`
+- `internal/logx/logger.go`, `console.go`, `secret.go`, `rotate.go`, `export.go`, `export_zip.go`, `redact.go`
 - `internal/logx/analyze*.go` (`analyze_outages.go`), `internal/cli/cmd_logs.go`, `internal/cli/cmd_logs_inspect.go`
 - `internal/daemon/cyclelog.go`, `portal_steps.go`, `events.go`, `outage.go`, `history.go`
 - `internal/portal/check.go`, `login.go`, `reason.go`

@@ -56,7 +56,7 @@ Editable keys with their type and `GSBWIFI_*` name: `gsbwifi-alive settings keys
 ## 6. Related Files
 
 - `internal/config/` - load, `config_file.go`, `edit.go`, `edit_keys.go`, `env.go`, `dotenv.go`, `validate.go`, `paths.go`.
-- `internal/cli/settings*.go`, `cmd_open.go`, `prompt.go`, `cmd_launch.go`, `cmd_launch_setup_check.go` (trial login after setup).
+- `internal/cli/settings*.go`, `cmd_open.go`, `prompt.go`, `masked*.go` (`*` entry with Backspace and Ctrl+U), `cmd_launch.go`, `cmd_launch_setup_check.go` (trial login after setup).
 
 ---
 
