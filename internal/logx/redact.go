@@ -26,7 +26,7 @@ var (
 	unixUserPath = regexp.MustCompile(`(/(?:home|Users)/)([^/\s"'\\]+)`)
 	// ssidFieldRe matches current_ssid=..., previous_ssid="..." and the JSON form.
 	ssidFieldRe = regexp.MustCompile(`((?:current|previous|target)_ssid(?:=|"\s*:\s*))("(?:\\.|[^"\\])*"|[^\s",}]+)`)
-	winUserPath = regexp.MustCompile(`([A-Za-z]:\\Users\\)([^\\\s"']+)`)
+	winUserPath = regexp.MustCompile(`(?i)([A-Za-z]:(?:\\+|/)Users(?:\\+|/))([^\\/\s"']+)`)
 )
 
 // Literal is a known sensitive value (username, hostname, SSID, ...) that is
