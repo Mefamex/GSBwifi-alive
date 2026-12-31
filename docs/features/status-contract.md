@@ -3,7 +3,7 @@
 > **What It Does:** Gives other programs (NerveDispatch, wifiSentinel) a stable, local JSON view of the connection, the file paths, and ready actions.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-27, commit `0aea0a4`  
+> **Last verified:** 2026-12-31, commit `bfee28b`  
 > **Verification command:** `go test -count=1 ./internal/plugin/ ./internal/config/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -30,7 +30,7 @@
 
 | Field | Meaning |
 | :--- | :--- |
-| `schema_version`, `version` | Contract version, program version |
+| `schema_version`, `version` | Contract version, version of the program that saved the status |
 | `running`, `state`, `last_check_at`, `last_error` | Live process, last state, time of the last check, classified error |
 | `details.internet_online`, `on_target_network`, `current_ssid`, `target_ssid` | Result of the last check |
 | `details.last_login_at` | Last login verified by a check |

@@ -3,7 +3,7 @@
 > **What It Does:** Shows today's and yesterday's outages, offline time, logins and quota use in `status`, and estimates when the quota will run out.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-27, commit `0aea0a4`  
+> **Last verified:** 2026-12-31, commit `bfee28b`  
 > **Verification command:** `go test -count=1 -run 'History|Forecast|Outage|Day' ./internal/plugin/ ./internal/daemon/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->

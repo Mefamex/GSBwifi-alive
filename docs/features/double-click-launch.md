@@ -3,7 +3,7 @@
 > **What It Does:** Lets a user without terminal knowledge start the program by double click: it asks for missing credentials once, then keeps the session alive while the window is open.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-30, commit `9788f77`  
+> **Last verified:** 2026-12-31, commit `bfee28b`  
 > **Verification command:** `go test -count=1 -run 'Launch|Reask|Setup|Prompt' ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -33,7 +33,7 @@
 
 ## 3. Settings and Environment Variables
 
-None of its own; uses the default config folder. `GSBWIFI_TC_KIMLIK` and `GSBWIFI_SIFRE` skip the questions.
+None of its own; uses the default config folder, or the one of `GSBWIFI_CONFIG`. `GSBWIFI_TC_KIMLIK` and `GSBWIFI_SIFRE` skip the questions.
 
 ---
 

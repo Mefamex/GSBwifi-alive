@@ -3,7 +3,7 @@
 > **What It Does:** Keeps a GSBWIFI captive-portal session alive: checks connectivity in a loop and logs in again when the portal asks for it.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-27, commit `0aea0a4` (unit tests, code read); live on Linux GSBWIFI 2026-12-19, commit `cb8524a` (`logout`, `once`, `run --replace`, multi-URL)  
+> **Last verified:** 2026-12-31, commit `bfee28b` (unit tests, code read); live on Linux GSBWIFI 2026-12-19, commit `cb8524a` (`logout`, `once`, `run --replace`, multi-URL)  
 > **Verification command:** `go test -count=1 ./internal/daemon/ ./internal/portal/` -> `ok` for both
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -23,14 +23,14 @@
 
 ## 2. How It Works
 
-1. `run` (or double click, which passes `--replace`) acquires `run.lock` (gracefully replacing a verified running instance when `--replace` is set), loads config, starts `daemon.Run`.
+1. `run` (or double click, which passes `--replace`) loads config, acquires `run.lock` (gracefully replacing a verified running instance when `--replace` is set), starts `daemon.Run`.
 2. Each cycle: optional SSID filter (Linux uses `nmcli dev wifi list --rescan no` so it avoids triggering a 3-4 s active scan, then `iw dev <if> link` and `iwgetid -r`; Windows `netsh`, macOS `networksetup`), `Portal.CheckInternet` on `portal.test_urls` (or `portal.test_url`).
-3. 204 (or expected body for `success.txt` / `connecttest.txt`, or empty 200) means connected; any portal redirect or intercepted probe takes precedence over a whitelisted 204 and triggers `Portal.Login` to `portal.login_url`, which closes idle connections after success (GSBWIFI no longer answers the ones opened before it), followed by bounded post-login verification retries (default 3 attempts, 4 s per-attempt timeout, 1 s delay).
+3. 204 (or the expected body for `success.txt` / `connecttest.txt`, an empty 200 from a `generate_204` address, or for any other address a 200 without portal text) means connected; any portal redirect or intercepted probe takes precedence over a whitelisted 204 and triggers `Portal.Login` to `portal.login_url`, which closes idle connections after success (GSBWIFI no longer answers the ones opened before it), followed by bounded post-login verification retries (default 3 attempts, 4 s per-attempt timeout, 1 s delay).
    - **Silent probe:** if every probe times out (10 s, no redirect), `Portal.Reachable` sends one credential-free `GET https://<portal host>/` (20 s limit). An answer below 500 without a cross-host redirect means "logged out" and takes the same login path; otherwise the cycle stays `disconnected` / `timeout`. Other probe errors (DNS, refused, cross-host redirect) never take this path. One login per cycle; after 3 consecutive silent-probe logins that do not bring the internet back (`silentLoginLimit`), at most one per 15 minutes (`silentLoginPause`) while connectivity is still polled.
 4. Result goes to `state.json` (`status --json` contract, including `details.untrusted_fields`) and the log (`SafeSSID` + sanitized `location_host`).
    - **Login by another process:** `once` and `check --test-login` never write the `state.json` of a running `run`, also when that `run` started after `once` did (`ownedByAnotherRun` in `internal/daemon/state.go`). They announce the login in their own `login-<pid>.json` in the state folder (PID and start time only) and remove it afterwards; `status` reports `login_in_progress` while such a file belongs to a live process and is under 5 minutes old. The next login removes leftovers.
 5. Double-click window only (`cmdRunReask`): after a cycle that ends in `invalid_credentials`, ask for TC and password again, save to `.env`; the daemon re-reads `.env` while login is suspended and retries on the next cycle. If the user gives up, it is not asked again until another outcome.
-6. Next delay: `check_interval` when connected; 10 s while disconnected; on `login_failed` and `captcha_required` it doubles from 2x `check_interval`, up to 5 min and 15 min; `check_interval` while credentials are rejected (only connectivity is checked). While connected, a due quota refresh can bring the next check forward.
+6. Next delay: `check_interval` when connected; 10 s while disconnected; on `login_failed` and `captcha_required` it doubles from 2x to at most 16x `check_interval`, capped at 5 min and 15 min; `check_interval` while credentials are rejected (only connectivity is checked). While connected, a due quota refresh can bring the next check forward.
    - **Repeated CAPTCHA:** after 3 `captcha_required` in a row (`captchaStopAfter`) automatic login stops like after a rejection and connectivity is checked every 15 min. It resumes when the credentials change or the program restarts.
 7. Stopping (Ctrl+C, closed window, `SIGTERM`) during a check drops that check: `state.json` keeps the last real result with `running: false`.
 

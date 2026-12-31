@@ -12,9 +12,10 @@
 ### 2026-12-31 - Remove the maintainer signature
 - **Question:** Keep requiring `checksums.txt.sig`, made with a private key on one computer (`docs/ASK.md` Q-1)?
 - **Options:** A: require it / B: SHA-256 only, as in wifiSentinel
-- **Decision:** B. The signature is removed completely: program check, signing script and public key. v0.1.15, never published, is tagged again without it.
+- **Decision:** B. The signature is removed completely: program check, signing script and public key. The unpublished v0.1.15 draft was removed; v0.1.15 was re-tagged and published without it.
 - **Rationale:** A lost or far-away private key must not block releases or updates.
 - **Accepted risk:** someone who takes over the GitHub account or a token could publish a release that installs itself after 72 hours. The SHA-256 comes from the same release, and the program does not check the build attestation.
+- **Raw Answer:** "direk biz imza'yı kaldırsak..." and "github'a da yüklersin. benim yerime hallet kararı verdim işte" (source: chat)
 - **Decided By:** Developer (Mefamex)
 - **Status:** Active; replaces the entry below
 
@@ -25,7 +26,7 @@
 - **Rationale:** The SHA-256 comes from the same release as the archive, so it does not protect against a taken-over GitHub account. The signing key is not on GitHub.
 - **Raw Answer:** none yet
 - **Decided By:** Agent (awaiting developer approval)
-- **Status:** Superseded
+- **Status:** Superseded - changed by the 2026-12-31 removal above; Q-1 is closed
 
 ### 2026-12-31 - Update without asking?
 - **Question:** Should gsbwifi-alive install new releases by itself?

@@ -3,7 +3,7 @@
 > **What It Does:** Lets the user save the T.C. Kimlik No and password once (`settings set`, or automatically on first double click) and inspect the configuration safely.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-30, commit `9788f77`  
+> **Last verified:** 2026-12-31, commit `bfee28b`  
 > **Verification command:** `go test -count=1 ./internal/config/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -40,6 +40,7 @@ Editable keys with their type and `GSBWIFI_*` name: `gsbwifi-alive settings keys
 
 - `settings show` exits with 0 even when credentials are missing; `show --json` has `valid`, `tc_kimlik_set` and `password_set`, never the values. `settings init` leaves an existing file alone without `--force`.
 - `settings set` with only `--tc` or only a password keeps the other saved value. Placeholder values (`BURAYA_...`, `<...>`, `CHANGE_ME`) are refused.
+- `settings set <key> <value>` writes `config.yaml` again as a whole: comments and unknown keys in it are lost, and defaults are filled in.
 - On POSIX a warning is logged when `.env` or `config.yaml` is readable by other users.
 - Windows: `0600` is not a real ACL; `settings set --harden-acl` applies `icacls <env> /inheritance:r /grant:r "%USERNAME%:R,W"` on Windows (and `0600` on POSIX); a warning is printed when secrets leave `%APPDATA%` without `--harden-acl`.
 - `--password` can reach shell history and `ps`; listed last in help.

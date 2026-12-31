@@ -3,7 +3,7 @@
 > **What It Does:** Lets a user check that a downloaded release was built by this repository's workflow.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-27, commit `642c517` (v0.1.12: checksums and attestation)  
+> **Last verified:** 2026-12-31, commit `bfee28b` (v0.1.15: `sha256sum` of the six archives; attestation of the archives and `checksums.txt`)  
 > **Verification command:** `gh attestation verify checksums.txt --repo Mefamex/GSBwifi-alive` on the `checksums.txt` of the newest release -> exit code 0
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -14,6 +14,7 @@
 
 - Never publish a draft whose release run is not fully green: its files may have no attestation.
 - Never move or rewrite a published tag.
+- Check a draft completely before publishing: published releases are immutable since v0.1.15, so a wrong file needs a new version.
 
 ---
 
@@ -21,7 +22,7 @@
 
 1. A `v*` tag starts `.github/workflows/release.yml`: vet, tests, GoReleaser with the newest stable Go. The result is a draft release with six archives (Linux, macOS, Windows; amd64 and arm64) and `checksums.txt`.
 2. The same run attests all archives and `checksums.txt` (GitHub build provenance; since v0.1.10).
-3. The draft is published.
+3. The draft is checked and published; from then on GitHub keeps its tag and files unchanged.
 4. Users verify the attestation, then the SHA-256 of their archive.
 
 ---
