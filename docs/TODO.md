@@ -59,6 +59,8 @@ Live tests need the real GSBWIFI network and the developer's own credentials, so
 
 ## 4. Backlog (Medium & Low Priority)
 
+- [ ] **Windows `.env` ACL preservation:** verify/harden ACL preservation when `.env` is atomically replaced on Windows outside `%APPDATA%`.
+
 The live items below are all Linux, on the real GSBWIFI network with a current `main` build; see the shared setup under High Priority.
 
 - [ ] **Resume after sleep (`phase=resume`):** belongs to v0.1.7 (`internal/daemon/events.go`, logged when a check runs at least 30 s late).

@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-31 18:41 +03:00 - Audit hardening (16 items)
+- **Done:** fixed interactive setup `--config` drop, `stop`/`--replace` vs update handoff race, escaped Windows user path redaction, rollback log raw error leak, `slog.KindAny` TC masking, `cyclelog` SSID masking, EndSession 403/CAPTCHA, quota web-login false `invalid_credentials`, uppercase Turkish quota labels, `LockFree` TOCTOU, Windows `ProcessAlive` access-denied/exit-code handling, atomic zip/swap rename, rotate reopen on failure, Winsock error mapping, CAPTCHA backoff after connected, backward clock jumps, Turkish config errors/fix commands, quoted dotenv inline comments, log file filter, `paths --config` help, `writeJSON` in `update`, and `WriteMeta` warning.
+- **Verification:** `make verify`, `make staticcheck`, `GOOS=windows go vet` exit 0.
+
 ### 2026-12-31 18:27 +03:00 - Backlog sprint (6 items)
 - **Done:** `AnalyzeFile` returns `os.ErrNotExist` when no log files exist; `logUpdateError` logs safe classified `reason` via `update.SafeReason`; `SetConfigKey` preserves YAML comments and key order via `yaml.Node`; invalid `--log-level`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_UPDATE_CHECK` and `GSBWIFI_AUTO_UPDATE` return Turkish errors with fix commands; `login_not_effective` logs path-only `redirect_path` and `location_path`; `TestRunReplaceTakesOverRunningInstance` fails fast on early exit and extends its startup deadline to 20s.
 - **Verification:** `make verify`, `make staticcheck`, `go test -count=5 -race -run TestRunReplaceTakesOverRunningInstance ./internal/cli/` exit 0.
@@ -67,8 +71,4 @@
 ### 2026-12-28 01:16 +03:00 - Support bundle no longer repeats the log
 - **Changes:** `summary.txt` keeps header and settings only.
 - **Verification:** `go test ./internal/logx/` → ok.
-
-### 2026-12-28 01:16 +03:00 - Live GSBWIFI tests on v0.1.13
-- **Changes:** agent run with Mefamex approval, computer returned to the home Wi-Fi afterwards. `once` on an already logged-in session (no new portal login), `quota` (used-up Total shows 0 MB), `status --json` and `paths --json` while `run` is open, `status` after `stop` (`running: false`; `stale`/`disconnected` once 180 s old), the plugin loads in `nerve plugins list` without error, `once` next to `run`, `logs export`, `stop`, `logout`; outage record (radio off 150 s, `offline_seconds=120`, `failed_checks=12`, same entry in `logs inspect --json`); released-build `daily_summary` for 2026-12-27 equal to the `status` row (2 outages, 40 s, 1 login, 0 MB), no second line after a restart. The log and the bundle hold neither the T.C. number nor the password.
-- **Verification:** script output and log read after the run; internet worked on GSBWIFI although the Total package was used up. Suspend/resume, rejected password, web-session reuse, Windows and macOS not tried. The support bundle duplication was found here and fixed.
 
