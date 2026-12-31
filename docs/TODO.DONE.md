@@ -72,7 +72,3 @@
 - **Changes:** tag `v0.1.13` on `a072b76` (PR #64); Mefamex signed the draft with `scripts/sign-release.sh`; published after the release run finished green.
 - **Verification:** `sha256sum -c checksums.txt` and `gh attestation verify` ok for the six archives (attestation also for `checksums.txt`); `ssh-keygen -Y verify` of the uploaded `checksums.txt.sig` against `release-signers` ok; Linux binary reports v0.1.13. Not tried on GSBWIFI or Windows.
 
-### 2026-12-28 00:19 +03:00 - Release v0.1.13 prepared
-- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #62, #63).
-- **Verification:** `make verify`, `make staticcheck`, `make vuln`, `gitleaks detect` → clean; `nerve plugins stop` ended a real `run` started outside systemd (temporary folders, fake credentials). Not tried on the real GSBWIFI network or on Windows.
-
