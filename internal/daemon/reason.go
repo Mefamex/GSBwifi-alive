@@ -130,7 +130,7 @@ func sanitizeLoggedPath(raw string) string {
 	if raw == "" {
 		return ""
 	}
-	if i := strings.IndexAny(raw, "?#"); i >= 0 {
+	if i := strings.IndexAny(raw, "?#;"); i >= 0 {
 		raw = raw[:i]
 	}
 	cleaned := strings.Map(func(r rune) rune {
