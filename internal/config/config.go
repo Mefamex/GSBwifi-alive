@@ -24,6 +24,8 @@ const (
 
 	DefaultCheckInterval = 60 * time.Second
 	MinCheckInterval     = 5 * time.Second
+	MaxCheckInterval     = 24 * time.Hour
+	maxConfigBytes       = 1 * 1024 * 1024
 )
 
 // Credentials holds the portal login credentials as logx.Secret so that

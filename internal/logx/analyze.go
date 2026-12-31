@@ -99,15 +99,12 @@ func AnalyzeFile(path string, maxBytes int64) (Analysis, error) {
 			chunks = append(chunks, string(file.Content))
 		}
 	} else {
-		data, err := os.ReadFile(path)
+		data, err := readFileTail(path, maxBytes)
 		if err != nil {
 			if errors.Is(err, fs.ErrNotExist) {
 				return Analysis{}, err
 			}
 			return Analysis{}, err
-		}
-		if int64(len(data)) > maxBytes {
-			data = data[int64(len(data))-maxBytes:]
 		}
 		chunks = append(chunks, string(data))
 	}

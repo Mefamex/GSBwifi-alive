@@ -167,12 +167,9 @@ func readLogFiles(dir string, maxBytes int64) ([]logFile, error) {
 	remaining := maxBytes
 	for i := len(names) - 1; i >= 0 && remaining > 0; i-- {
 		name := names[i]
-		data, err := os.ReadFile(filepath.Join(dir, name))
+		data, err := readFileTail(filepath.Join(dir, name), remaining)
 		if err != nil {
 			continue
-		}
-		if int64(len(data)) > remaining {
-			data = data[int64(len(data))-remaining:]
 		}
 		remaining -= int64(len(data))
 		files = append(files, logFile{Name: name, Content: data})

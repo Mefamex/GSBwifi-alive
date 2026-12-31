@@ -43,6 +43,6 @@ func WriteFileAtomic(path string, data []byte, perm os.FileMode) error {
 		_ = os.Remove(tempName)
 		return fmt.Errorf("replace target file: %w", err)
 	}
-	_ = os.Chmod(path, perm)
+	syncDir(dir)
 	return nil
 }

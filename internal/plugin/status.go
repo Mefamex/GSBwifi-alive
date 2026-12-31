@@ -91,7 +91,7 @@ func StatusPath(stateDir string) string {
 
 // ReadStatus loads the persisted status.
 func ReadStatus(stateDir string) (Status, error) {
-	data, err := os.ReadFile(StatusPath(stateDir))
+	data, err := fsutil.ReadFileBounded(StatusPath(stateDir), 8*1024*1024)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return Status{}, ErrNoState

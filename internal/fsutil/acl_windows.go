@@ -3,10 +3,13 @@
 package fsutil
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
+	"time"
 )
 
 // HardenPrivateFileACL restricts path on Windows using icacls so only the
@@ -16,7 +19,10 @@ func HardenPrivateFileACL(path string) error {
 	if err != nil {
 		return err
 	}
-	out, err := exec.Command("icacls", args...).CombinedOutput()
+	icacls := filepath.Join(os.Getenv("SystemRoot"), "System32", "icacls.exe")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, icacls, args...).CombinedOutput()
 	if err != nil {
 		msg := strings.TrimSpace(string(out))
 		if msg != "" {

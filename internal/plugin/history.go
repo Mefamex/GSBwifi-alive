@@ -53,7 +53,7 @@ type History struct {
 // ReadHistory loads the history; a missing file is an empty history.
 func ReadHistory(stateDir string) (History, error) {
 	var h History
-	data, err := os.ReadFile(filepath.Join(stateDir, HistoryFileName))
+	data, err := fsutil.ReadFileBounded(filepath.Join(stateDir, HistoryFileName), 8*1024*1024)
 	if errors.Is(err, os.ErrNotExist) {
 		return h, nil
 	}

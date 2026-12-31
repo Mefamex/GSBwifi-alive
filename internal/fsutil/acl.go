@@ -13,6 +13,9 @@ func ICACLSArgs(path, username string) ([]string, error) {
 	if path == "" {
 		return nil, errors.New("acl: file path is empty")
 	}
+	if strings.HasPrefix(path, "/") {
+		return nil, errors.New("acl: file path must not start with /")
+	}
 	username = strings.TrimSpace(username)
 	if username == "" {
 		return nil, errors.New("acl: USERNAME is empty")

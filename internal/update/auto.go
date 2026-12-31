@@ -5,9 +5,10 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
 )
 
 // Fixed on purpose: no setting or environment variable shortens them. Only
@@ -124,6 +125,6 @@ func readSoak(stateDir string) (soakState, bool) {
 }
 
 func readState(stateDir, name string, v any) bool {
-	data, err := os.ReadFile(filepath.Join(stateDir, name))
+	data, err := fsutil.ReadFileBounded(filepath.Join(stateDir, name), 1*1024*1024)
 	return err == nil && json.Unmarshal(data, v) == nil
 }

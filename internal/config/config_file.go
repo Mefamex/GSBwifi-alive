@@ -4,10 +4,10 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"strings"
 	"time"
 
+	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -38,7 +38,7 @@ type filePortal struct {
 }
 
 func applyConfigFile(cfg *Config, path string, required bool) error {
-	data, err := os.ReadFile(path)
+	data, err := fsutil.ReadFileBounded(path, maxConfigBytes)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) && !required {
 			return nil

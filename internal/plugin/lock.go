@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
 )
 
 // LockFileName is the single-run lock file inside StateDir.
@@ -99,7 +101,7 @@ func LockFree(stateDir string) bool {
 }
 
 func readLockPID(path string) int {
-	data, err := os.ReadFile(path)
+	data, err := fsutil.ReadFileBounded(path, 64*1024)
 	if err != nil {
 		return 0
 	}

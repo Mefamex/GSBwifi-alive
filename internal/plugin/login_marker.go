@@ -96,7 +96,7 @@ func loginMarkerPaths(stateDir string) []string {
 }
 
 func loginMarkerActive(path string, now time.Time) bool {
-	data, err := os.ReadFile(path)
+	data, err := fsutil.ReadFileBounded(path, 64*1024)
 	if err != nil {
 		return false
 	}

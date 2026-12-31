@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
 	"github.com/Mefamex/GSBwifi-alive/internal/logx"
 )
 
@@ -17,7 +18,7 @@ const envPrefix = "GSBWIFI_"
 
 // readDotEnv parses a dotenv file. A missing file is not an error.
 func readDotEnv(path string) (map[string]string, error) {
-	data, err := os.ReadFile(path)
+	data, err := fsutil.ReadFileBounded(path, maxConfigBytes)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return map[string]string{}, nil
@@ -76,8 +77,9 @@ func applyKey(cfg *Config, key, value string) error {
 		cfg.TargetSSID = value
 	case "GSBWIFI_CHECK_INTERVAL":
 		seconds, err := strconv.Atoi(strings.TrimSpace(value))
-		if err != nil {
-			return fmt.Errorf("%s tam sayı saniye olmalı (en az %d, gelen: %q). Düzeltmek için: gsbwifi-alive settings set check_interval 60", key, int(MinCheckInterval/time.Second), value)
+		if err != nil || seconds < int(MinCheckInterval/time.Second) || seconds > int(MaxCheckInterval/time.Second) {
+			return fmt.Errorf("%s %d ile %d arasında tam sayı saniye olmalı (gelen: %q). Düzeltmek için: gsbwifi-alive settings set check_interval 60",
+				key, int(MinCheckInterval/time.Second), int(MaxCheckInterval/time.Second), value)
 		}
 		cfg.CheckInterval = time.Duration(seconds) * time.Second
 	case "GSBWIFI_LOGIN_URL":

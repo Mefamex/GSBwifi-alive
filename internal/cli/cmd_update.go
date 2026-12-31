@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/http"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/config"
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
@@ -12,6 +13,13 @@ import (
 
 // cmdUpdate checks GitHub Releases for a newer version, and when --apply is
 // passed, installs it after checking SHA-256 and self-test.
+// Overridden only by tests in this package so normal builds never honor
+// GSBWIFI_UPDATE_URL.
+var (
+	updateEndpoint = update.EndpointOverride
+	updateClient   *http.Client
+)
+
 func cmdUpdate(args []string, stdout, stderr io.Writer) int {
 	fs := newFlagSet("update", stderr)
 	configPath := addConfigFlag(fs)
@@ -34,7 +42,8 @@ func cmdUpdate(args []string, stdout, stderr io.Writer) int {
 		Current:  version,
 		CacheDir: cacheDir,
 		Force:    true,
-		URL:      update.EndpointOverride(),
+		URL:      updateEndpoint(),
+		Client:   updateClient,
 	})
 
 	if *asJSON {
@@ -76,7 +85,8 @@ func runUpdateApply(configPath string, asJSON bool, stdout, stderr io.Writer) in
 	res := update.Apply(context.Background(), update.ApplyOptions{
 		Current:  version,
 		StateDir: paths.StateDir,
-		URL:      update.EndpointOverride(),
+		URL:      updateEndpoint(),
+		Client:   updateClient,
 		// Before the first setup there is nothing the new version could reject.
 		CheckSettings: configErr == nil,
 		ConfigFile:    configPath,

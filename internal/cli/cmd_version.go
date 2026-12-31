@@ -39,7 +39,8 @@ func cmdVersion(args []string, stdout, stderr io.Writer) int {
 			Current:  version,
 			CacheDir: cacheDir,
 			Force:    true,
-			URL:      update.EndpointOverride(),
+			URL:      updateEndpoint(),
+			Client:   updateClient,
 		})
 		upd = &res
 	}

@@ -71,7 +71,7 @@ func WriteMeta(stateDir string, meta InstanceMeta) error {
 // ReadMeta reads the current instance metadata.
 func ReadMeta(stateDir string) (InstanceMeta, error) {
 	var meta InstanceMeta
-	data, err := os.ReadFile(MetaPath(stateDir))
+	data, err := fsutil.ReadFileBounded(MetaPath(stateDir), 64*1024)
 	if err != nil {
 		return meta, err
 	}
@@ -101,7 +101,7 @@ func WriteStopRequest(stateDir string, req StopRequest) error {
 // ReadStopRequest reads the current stop request.
 func ReadStopRequest(stateDir string) (StopRequest, error) {
 	var req StopRequest
-	data, err := os.ReadFile(StopPath(stateDir))
+	data, err := fsutil.ReadFileBounded(StopPath(stateDir), 64*1024)
 	if err != nil {
 		return req, err
 	}
