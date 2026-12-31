@@ -61,13 +61,15 @@ func TestCheckReportsNewerRelease(t *testing.T) {
 		Current:  "v0.1.2",
 		CacheDir: t.TempDir(),
 		URL:      server.URL,
+		Client:   server.Client(),
 		Now:      fixedNow(now),
 	})
 
 	if res.Error != "" {
 		t.Fatalf("unexpected error: %s", res.Error)
 	}
-	if !res.UpdateAvailable || res.Latest != "v0.2.0" || res.URL != "https://example.test/r" || res.Cached {
+	wantURL := "https://github.com/Mefamex/GSBwifi-alive/releases/tag/v0.2.0"
+	if !res.UpdateAvailable || res.Latest != "v0.2.0" || res.URL != wantURL || res.Cached {
 		t.Fatalf("unexpected result: %+v", res)
 	}
 }
@@ -79,6 +81,7 @@ func TestCheckUsesCacheWithin24h(t *testing.T) {
 		Current:  "v0.1.2",
 		CacheDir: t.TempDir(),
 		URL:      server.URL,
+		Client:   server.Client(),
 		Now:      fixedNow(now),
 	}
 
@@ -104,6 +107,7 @@ func TestCheckForceBypassesCache(t *testing.T) {
 		Current:  "v0.1.2",
 		CacheDir: t.TempDir(),
 		URL:      server.URL,
+		Client:   server.Client(),
 		Now:      fixedNow(now),
 	}
 
@@ -123,6 +127,7 @@ func TestCheckSilentOnPortalHTML(t *testing.T) {
 		Current:  "v0.1.2",
 		CacheDir: t.TempDir(),
 		URL:      server.URL,
+		Client:   server.Client(),
 		Now:      fixedNow(now),
 	})
 
@@ -141,6 +146,7 @@ func TestCheckSilentOn403(t *testing.T) {
 		Current:  "v0.1.2",
 		CacheDir: t.TempDir(),
 		URL:      server.URL,
+		Client:   server.Client(),
 		Now:      fixedNow(now),
 	}
 

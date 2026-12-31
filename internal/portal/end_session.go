@@ -143,10 +143,13 @@ func (p *Portal) EndSessionWithCredentials(ctx context.Context, tcKimlik, sifre 
 		}
 		target, parseErr := req.URL.Parse(location)
 		if parseErr != nil {
-			return EndSessionFailed, &Error{Code: CodeHTTPError, Err: parseErr}
+			return EndSessionFailed, &Error{Code: CodeHTTPError, Err: errors.New("invalid redirect Location")}
 		}
 		if target.Scheme != "https" || target.User != nil || !sameOrigin(target, req.URL) {
 			return EndSessionFailed, &Error{Code: CodeCrossHostRedirect, Err: errors.New("end-session redirected to a different origin")}
+		}
+		if isFailureRedirect(target, p.login) || isLoginRedirect(target) {
+			return EndSessionFailed, &Error{Code: CodeLoginFailed, Err: errors.New("end-session redirected to login or error page")}
 		}
 		drain(resp.Body)
 		return EndSessionRequested, nil

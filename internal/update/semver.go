@@ -10,6 +10,9 @@ import (
 // Unparseable current versions (e.g. "dev") are treated as 0.0.0 only when
 // they are empty; "dev" and other non-numeric builds never report updates.
 func Newer(current, latest string) bool {
+	if strings.Contains(latest, "-dirty") || strings.Contains(latest, "+") {
+		return false
+	}
 	cur, curPre, okCur := parse(current)
 	lat, latPre, okLat := parse(latest)
 	if !okCur || !okLat || latPre {

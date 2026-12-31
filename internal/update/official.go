@@ -15,15 +15,6 @@ var official = "false"
 // Official reports whether this binary came from the release pipeline.
 func Official() bool { return official == "true" }
 
-// EndpointOverride returns the hidden GSBWIFI_UPDATE_URL used by tests. An
-// official build ignores it.
-func EndpointOverride() string {
-	if Official() {
-		return ""
-	}
-	return os.Getenv("GSBWIFI_UPDATE_URL")
-}
-
 // ExecutablePath returns target, or this program when target is empty, with
 // symlinks resolved.
 func ExecutablePath(target string) (string, error) {

@@ -53,10 +53,10 @@ func (p *Portal) fetchWebPage(ctx context.Context, client *http.Client, pageURL 
 		}
 		target, parseErr := req.URL.Parse(location)
 		if parseErr != nil {
-			return "", false, &Error{Code: CodeHTTPError, Err: parseErr}
+			return "", false, &Error{Code: CodeHTTPError, Err: errors.New("invalid redirect Location")}
 		}
-		if !sameHost(target, req.URL) {
-			return "", false, &Error{Code: CodeCrossHostRedirect, Err: errors.New("redirect target is not the configured portal host")}
+		if target.Scheme != "https" || target.User != nil || !sameOrigin(target, req.URL) {
+			return "", false, &Error{Code: CodeCrossHostRedirect, Err: errors.New("redirect target is not the configured portal origin")}
 		}
 		if isLoginRedirect(target) {
 			return "", true, nil
@@ -100,12 +100,15 @@ func (p *Portal) webSessionLogin(ctx context.Context, client *http.Client, tcKim
 
 	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
 		location := strings.TrimSpace(resp.Header.Get("Location"))
+		if location == "" {
+			return &Error{Code: CodeHTTPError, Err: errors.New("login page redirect without Location")}
+		}
 		target, parseErr := req.URL.Parse(location)
 		if parseErr != nil {
-			return &Error{Code: CodeHTTPError, Err: parseErr}
+			return &Error{Code: CodeHTTPError, Err: errors.New("invalid redirect Location")}
 		}
-		if !sameHost(target, req.URL) {
-			return &Error{Code: CodeCrossHostRedirect, Err: errors.New("login redirected to a different host")}
+		if target.Scheme != "https" || target.User != nil || !sameOrigin(target, req.URL) {
+			return &Error{Code: CodeCrossHostRedirect, Err: errors.New("login redirected to a different origin")}
 		}
 		if strings.Contains(strings.ToLower(target.Path), "index") || target.Path == "/" {
 			return nil
@@ -139,10 +142,10 @@ func (p *Portal) webSessionLogin(ctx context.Context, client *http.Client, tcKim
 		}
 		target, parseErr := postReq.URL.Parse(location)
 		if parseErr != nil {
-			return &Error{Code: CodeHTTPError, Err: parseErr}
+			return &Error{Code: CodeHTTPError, Err: errors.New("invalid login redirect Location")}
 		}
-		if !sameHost(target, p.login) {
-			return &Error{Code: CodeCrossHostRedirect, Err: errors.New("login redirected to a different host")}
+		if target.Scheme != "https" || target.User != nil || !sameOrigin(target, p.login) {
+			return &Error{Code: CodeCrossHostRedirect, Err: errors.New("login redirected to a different origin")}
 		}
 		if isFailureRedirect(target, p.login) {
 			return &Error{Code: CodeInvalidCredentials, Err: errors.New("portal rejected the credentials")}

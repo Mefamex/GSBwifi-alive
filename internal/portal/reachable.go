@@ -48,8 +48,8 @@ func (p *Portal) Reachable(ctx context.Context) error {
 		if parseErr != nil {
 			return &Error{Code: CodeHTTPError, Err: errors.New("invalid redirect Location")}
 		}
-		if !sameHost(target, p.login) {
-			return &Error{Code: CodeCrossHostRedirect, Err: errors.New("redirect target is not the configured portal host")}
+		if target.Scheme != "https" || target.User != nil || !sameOrigin(target, p.login) {
+			return &Error{Code: CodeCrossHostRedirect, Err: errors.New("redirect target is not the configured portal origin")}
 		}
 	}
 	return nil

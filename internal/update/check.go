@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
@@ -105,9 +106,13 @@ func fetchLatest(ctx context.Context, opts Options) (string, string, string) {
 	if endpoint == "" {
 		endpoint = releaseEndpoint
 	}
-	client := opts.Client
-	if client == nil {
-		client = &http.Client{Timeout: httpTimeout}
+	allowInsecure := opts.Client != nil
+	if err := checkDownloadURL(endpoint, allowInsecure); err != nil {
+		return "", "", "invalid request URL"
+	}
+	client := safeHTTPClient(opts.Client, allowInsecure)
+	if opts.Client == nil {
+		client.Timeout = httpTimeout
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
@@ -135,11 +140,29 @@ func fetchLatest(ctx context.Context, opts Options) (string, string, string) {
 	if err := json.Unmarshal(body, &rel); err != nil || rel.TagName == "" {
 		return "", "", "invalid release JSON"
 	}
-	releaseURL := rel.HTMLURL
-	if releaseURL == "" {
-		releaseURL = "https://github.com/Mefamex/GSBwifi-alive/releases/tag/" + rel.TagName
-	}
+	releaseURL := sanitizeReleaseURL(rel.HTMLURL, rel.TagName)
 	return rel.TagName, releaseURL, ""
+}
+
+const repoReleasePrefix = "https://github.com/Mefamex/GSBwifi-alive/"
+
+func sanitizeReleaseURL(raw, tag string) string {
+	clean := strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return -1
+		}
+		return r
+	}, strings.TrimSpace(raw))
+	if strings.HasPrefix(clean, repoReleasePrefix) {
+		return clean
+	}
+	cleanTag := strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return -1
+		}
+		return r
+	}, strings.TrimSpace(tag))
+	return repoReleasePrefix + "releases/tag/" + cleanTag
 }
 
 func readCache(dir string) cacheEntry {

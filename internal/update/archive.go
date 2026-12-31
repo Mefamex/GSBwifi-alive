@@ -13,6 +13,7 @@ import (
 )
 
 func parseChecksum(content, assetName string) (string, error) {
+	found := ""
 	for _, line := range strings.Split(content, "\n") {
 		fields := strings.Fields(strings.TrimSpace(line))
 		if len(fields) < 2 {
@@ -20,16 +21,22 @@ func parseChecksum(content, assetName string) (string, error) {
 		}
 		name := strings.TrimPrefix(fields[1], "*")
 		if name == assetName {
+			if found != "" {
+				return "", fmt.Errorf("duplicate sha256 entry for %s", assetName)
+			}
 			if len(fields[0]) != 64 {
 				return "", fmt.Errorf("invalid sha256 length for %s", assetName)
 			}
 			if _, err := hex.DecodeString(fields[0]); err != nil {
 				return "", fmt.Errorf("invalid sha256 hex for %s", assetName)
 			}
-			return strings.ToLower(fields[0]), nil
+			found = strings.ToLower(fields[0])
 		}
 	}
-	return "", fmt.Errorf("checksums.txt has no entry for %s", assetName)
+	if found == "" {
+		return "", fmt.Errorf("checksums.txt has no entry for %s", assetName)
+	}
+	return found, nil
 }
 
 func extractBinary(archive []byte, assetName, binName string) ([]byte, error) {

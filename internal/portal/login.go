@@ -70,8 +70,8 @@ func (p *Portal) postLogin(ctx context.Context, tcKimlik, sifre string) error {
 		if parseErr != nil {
 			return &Error{Code: CodeHTTPError, Err: errors.New("invalid login redirect Location")}
 		}
-		if !sameHost(target, p.login) {
-			return &Error{Code: CodeCrossHostRedirect, Err: errors.New("login redirected to a different host")}
+		if target.Scheme != "https" || target.User != nil || !sameOrigin(target, p.login) {
+			return &Error{Code: CodeCrossHostRedirect, Err: errors.New("login redirected to a different origin")}
 		}
 		if isFailureRedirect(target, p.login) {
 			return &Error{Code: CodeInvalidCredentials, Err: errors.New("portal rejected the credentials")}
