@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -186,6 +189,34 @@ func TestStopDuringUpdateRestart(t *testing.T) {
 	}
 	if plugin.Restarting(stateDir) {
 		t.Fatal("restart mark must be gone once the next version holds the lock")
+	}
+}
+
+func TestLogUpdateErrorDoesNotLeakRawError(t *testing.T) {
+	rawPath := "/opt/gsbwifi-test/bin/gsbwifi-alive"
+	rawURL := "https://example.invalid/token=supersecret"
+	cases := []struct {
+		name       string
+		err        error
+		wantCode   string
+		wantReason string
+	}{
+		{"rejected checksum", fmt.Errorf("%w: sha256 mismatch for %s", update.ErrRejected, rawPath), "update_rejected", "checksum_mismatch"},
+		{"rejected generic", fmt.Errorf("%w: bad manifest at %s", update.ErrRejected, rawURL), "update_rejected", "rejected"},
+		{"http", fmt.Errorf("GET %s: status 503", rawURL), "update_failed", "http_error"},
+		{"fallback", errors.New("raw system error at " + rawPath + " " + rawURL), "update_failed", "update_error"},
+	}
+	for _, tc := range cases {
+		var buf bytes.Buffer
+		logger := slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug}))
+		logUpdateError(logger, "v0.9.9", tc.err)
+		line := buf.String()
+		if !strings.Contains(line, "error_code="+tc.wantCode) || !strings.Contains(line, "reason="+tc.wantReason) {
+			t.Errorf("%s: unexpected log line %q", tc.name, line)
+		}
+		if strings.Contains(line, "detail=") || strings.Contains(line, rawPath) || strings.Contains(line, rawURL) {
+			t.Errorf("%s: raw error leaked in log line %q", tc.name, line)
+		}
 	}
 }
 

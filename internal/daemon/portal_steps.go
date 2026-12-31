@@ -194,6 +194,12 @@ func (d *Daemon) verify(ctx context.Context, c *cycle) {
 			"reason", "login_not_effective",
 			"expected_status", string(portal.StatusConnected),
 		)
+		if redirectPath := d.lastLoginRedirectPath(); redirectPath != "" {
+			attrs = append(attrs, "redirect_path", redirectPath)
+		}
+		if locationPath := urlPath(verify.Location); locationPath != "" {
+			attrs = append(attrs, "location_path", locationPath)
+		}
 	}
 	c.warn("portal login could not be verified", "verify", attrs...)
 }

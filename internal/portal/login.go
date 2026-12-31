@@ -34,6 +34,7 @@ func requireCredentials(tcKimlik, sifre string) error {
 }
 
 func (p *Portal) postLogin(ctx context.Context, tcKimlik, sifre string) error {
+	p.setLastLoginRedirectPath("")
 	if p.login.Scheme != "https" {
 		return &Error{Code: CodeHTTPError, Err: errors.New("login url must use https")}
 	}
@@ -75,6 +76,7 @@ func (p *Portal) postLogin(ctx context.Context, tcKimlik, sifre string) error {
 		if isFailureRedirect(target, p.login) {
 			return &Error{Code: CodeInvalidCredentials, Err: errors.New("portal rejected the credentials")}
 		}
+		p.setLastLoginRedirectPath(target.Path)
 		return nil
 	case code == http.StatusOK:
 		body, readErr := readLimited(resp.Body, 256*1024)

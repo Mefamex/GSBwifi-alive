@@ -19,7 +19,7 @@ func applyLogLevel(cfg *config.Config, level string) error {
 			verboseLogging = true
 		}
 	default:
-		return fmt.Errorf("log_level must be one of debug, info, warn, error (got %q)", level)
+		return fmt.Errorf("--log-level / log_level debug, info, warn veya error olmalı (gelen: %q). Düzeltmek için: gsbwifi-alive settings set log_level info", level)
 	}
 	return nil
 }

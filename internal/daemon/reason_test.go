@@ -2,6 +2,34 @@ package daemon
 
 import "testing"
 
+func TestURLPathStripsQueryFragmentAndSecrets(t *testing.T) {
+	cases := []struct {
+		name string
+		raw  string
+		want string
+	}{
+		{name: "empty", raw: "  ", want: ""},
+		{name: "drops query and fragment", raw: "https://user:pass@wifi.gsb.gov.tr/portal/index.html?token=secret#frag", want: "/portal/index.html"},
+		{name: "drops matrix jsessionid", raw: "https://wifi.gsb.gov.tr/index.html;jsessionid=SECRET?foo=bar", want: "/index.html"},
+		{name: "root", raw: "https://wifi.gsb.gov.tr/", want: "/"},
+		{name: "no path", raw: "https://wifi.gsb.gov.tr", want: ""},
+		{name: "invalid", raw: "http://[::1", want: ""},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := urlPath(tc.raw); got != tc.want {
+				t.Fatalf("urlPath(%q) = %q, want %q", tc.raw, got, tc.want)
+			}
+		})
+	}
+	if got := sanitizeLoggedPath("/login/ok?jsessionid=SECRET#part"); got != "/login/ok" {
+		t.Fatalf("sanitizeLoggedPath leaked query/fragment: %q", got)
+	}
+	if got := sanitizeLoggedPath("/index.html;jsessionid=SECRET"); got != "/index.html" {
+		t.Fatalf("sanitizeLoggedPath leaked matrix param: %q", got)
+	}
+}
+
 func TestURLHostStripsControlChars(t *testing.T) {
 	cases := []struct {
 		name string

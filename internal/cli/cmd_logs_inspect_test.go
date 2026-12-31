@@ -125,6 +125,43 @@ func TestLogsInspectRotatedLogsAndNoLogFile(t *testing.T) {
 	}
 }
 
+func TestLogsInspectMissingDefaultAndExplicitLogFile(t *testing.T) {
+	isolateCLIEnvironment(t)
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"logs", "inspect"}, &stdout, &stderr)
+	if code != exitOK {
+		t.Fatalf("default missing log should exit 0, got %d stderr=%s", code, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "(henüz log dosyası yok)") {
+		t.Fatalf("expected missing-log message, got:\n%s", stdout.String())
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	code = run([]string{"logs", "inspect", "--json"}, &stdout, &stderr)
+	if code != exitOK {
+		t.Fatalf("default missing log --json should exit 0, got %d stderr=%s", code, stderr.String())
+	}
+	var empty logx.Analysis
+	if err := json.Unmarshal(stdout.Bytes(), &empty); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, stdout.String())
+	}
+	if empty.Lines != 0 || len(empty.ErrorCodes) != 0 {
+		t.Fatalf("expected empty analysis, got %#v", empty)
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	missing := filepath.Join(t.TempDir(), logx.LogFileName)
+	code = run([]string{"logs", "inspect", "--file", missing}, &stdout, &stderr)
+	if code != exitError {
+		t.Fatalf("explicit missing %s must fail, got %d", logx.LogFileName, code)
+	}
+	if !strings.Contains(stderr.String(), "dosya bulunamadı") {
+		t.Fatalf("expected Turkish missing file error, got %q", stderr.String())
+	}
+}
+
 func isolateCLIEnvironment(t *testing.T) {
 	t.Helper()
 	root := t.TempDir()

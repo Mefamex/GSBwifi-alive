@@ -2,6 +2,7 @@ package logx
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -148,6 +149,27 @@ func TestSanitizeScrubsObviousSecretsAndProjectCredentials(t *testing.T) {
 		if !strings.Contains(out, want) {
 			t.Fatalf("Sanitize missing %q: %s", want, out)
 		}
+	}
+}
+
+func TestAnalyzeFileMissingLogReturnsNotExist(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := AnalyzeFile(filepath.Join(dir, LogFileName), 10000); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("missing %s: err = %v, want os.ErrNotExist", LogFileName, err)
+	}
+	if _, err := AnalyzeFile(filepath.Join(dir, "missing", LogFileName), 10000); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("missing dir: err = %v, want os.ErrNotExist", err)
+	}
+	rotated := filepath.Join(dir, LogFileName+".1")
+	if err := os.WriteFile(rotated, []byte("time=2026-12-09T02:00:00+03:00 level=WARN msg=\"x\" component=daemon error_code=timeout\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	report, err := AnalyzeFile(filepath.Join(dir, LogFileName), 10000)
+	if err != nil {
+		t.Fatalf("rotated sibling should be read even without active file: %v", err)
+	}
+	if report.ErrorCodes["timeout"] != 1 {
+		t.Fatalf("expected timeout=1 from rotated file, got %#v", report.ErrorCodes)
 	}
 }
 

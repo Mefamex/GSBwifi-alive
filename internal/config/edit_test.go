@@ -98,6 +98,70 @@ func TestSetConfigKeyRejectsInvalidAndSecretKeysWithoutTouchingFile(t *testing.T
 	}
 }
 
+func TestSetConfigKeyPreservesCommentsAndOrder(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, "config.yaml")
+	initial := strings.Join([]string{
+		"# Top comment about config",
+		"log_level: info # inline log comment",
+		"target_ssid: MyDorm",
+		"# Interval comment",
+		"check_interval: 60 # seconds",
+		"portal:",
+		"  # Portal comment",
+		"  test_url: http://connectivitycheck.gstatic.com/generate_204 # probe",
+		"# Footer comment",
+		"",
+	}, "\n")
+	if err := os.WriteFile(cfgPath, []byte(initial), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := SetConfigKey(cfgPath, "check_interval", "30"); err != nil {
+		t.Fatalf("SetConfigKey check_interval: %v", err)
+	}
+	if _, err := SetConfigKey(cfgPath, "auto_update", "false"); err != nil {
+		t.Fatalf("SetConfigKey auto_update: %v", err)
+	}
+	if _, err := SetConfigKey(cfgPath, "portal.test_urls", "http://a.example/204, http://b.example/204"); err != nil {
+		t.Fatalf("SetConfigKey portal.test_urls: %v", err)
+	}
+
+	afterBytes, err := os.ReadFile(cfgPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after := string(afterBytes)
+	for _, want := range []string{
+		"# Top comment about config",
+		"# inline log comment",
+		"# Interval comment",
+		"check_interval: 30 # seconds",
+		"# Portal comment",
+		"# probe",
+		"# Footer comment",
+		"auto_update: false",
+	} {
+		if !strings.Contains(after, want) {
+			t.Errorf("updated config missing %q:\n%s", want, after)
+		}
+	}
+	logIdx := strings.Index(after, "log_level: info")
+	ssidIdx := strings.Index(after, "target_ssid: MyDorm")
+	intIdx := strings.Index(after, "check_interval: 30")
+	portalIdx := strings.Index(after, "portal:")
+	if !(logIdx >= 0 && logIdx < ssidIdx && ssidIdx < intIdx && intIdx < portalIdx) {
+		t.Fatalf("key order changed:\n%s", after)
+	}
+	loaded, err := Load(LoadOptions{ConfigFile: cfgPath, Environ: []string{}})
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if loaded.CheckInterval != 30*time.Second || loaded.AutoUpdate || len(loaded.Portal.TestURLs) != 2 {
+		t.Fatalf("unexpected loaded config: %+v", loaded)
+	}
+}
+
 func TestEditableKeysNonEmpty(t *testing.T) {
 	keys := EditableKeys()
 	if len(keys) < 5 {

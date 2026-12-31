@@ -3,7 +3,7 @@
 > **What It Does:** Defines the local structured log format, rotation, phase/error/reason schema, `logs inspect` diagnosis workflow, and safe anonymized sharing (`logs export` / `logs --export`).  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-31, commit `bfee28b`  
+> **Last verified:** 2026-12-31, branch `fix/backlog-items`  
 > **Verification command:** `go test -count=1 ./internal/logx/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -17,7 +17,7 @@ Never logged:
 - `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`, portal password, generated form bodies, session cookies, `JSESSIONID`, `Authorization`, tokens, API keys, private keys.
 - Portal response bodies; login/logout response bodies; CAPTCHA/OTP challenges are detected, not printed or solved.
 - Checksum-valid T.C. Kimlik No values are masked. Obvious `password`, `sifre`, `secret`, `token`, `authorization`, `cookie`, `jsessionid`, `sessionid`, `api_key`, `private_key`, `GSBWIFI_SIFRE`, `GSBWIFI_TC_KIMLIK` key=value forms are redacted in `logs inspect`.
-- Application logs do not print raw `portal.Error.Err`; they print classified `error_code`, `reason`, `http_status`, `phase`, host-only fields. The update lines (`phase=update_apply`) are the exception: `detail` holds the error text.
+- Application logs do not print raw `portal.Error.Err` or raw update error text; they print classified `error_code`, `reason`, `http_status`, `phase`, host-only fields, and path-only fields (`redirect_path`, `location_path`) without query or fragment.
 
 ---
 
@@ -54,6 +54,7 @@ Cycle fields:
 | `reason` | Safe finer-grained reason (`dns`, `connection_refused`, `connection_reset`, `network_unreachable`, `tls_certificate`, `tls_hostname`, `http_4xx`, `http_5xx`, `portal_rejected_credentials`, `captcha_or_otp`, `login_not_effective`, `unexpected_check_status`, `permission_denied`, `disk_full`, `file_locked`, `io_error`, ...). |
 | `http_status` | HTTP status number when known; response body is never logged. |
 | `portal_host`, `location_host` | Host names only; URL query/fragment/body are not logged. An export keeps these host names. |
+| `redirect_path`, `location_path` | Path only (no query, fragment, host, or credentials) logged on `reason=login_not_effective` to diagnose accepted logins that stayed on the captive portal. |
 | `current_ssid`, `target_ssid` | Optional SSID filter details; `target_ssid_filter` shows whether filtering is active. Runtime logs may contain SSID; use `logs --export` for sharing. |
 | `on_target_network`, `internet_online`, `running`, `check_interval_seconds`, `check_interval_ms` | Runtime/network state. |
 | `backoff_multiplier`, `failures`, `delay_ms`, `next_check_at` | Retry/backoff scheduling. |
@@ -142,7 +143,7 @@ gsbwifi-alive once --log-level debug
 | `tls_error` | `reason=tls_certificate|tls_hostname`, `portal_host` | System clock, certificate chain, hostname, corporate TLS inspection. Never disable TLS verification. |
 | `cross_host_redirect` | `location_host`, `portal_host`, `login_url`, `test_url` | Correct `login_url` to configured portal host; investigate redirects; cross-host redirects are not followed. |
 | `http_error` | `http_status`, `reason=http_4xx|http_5xx`, `phase`, `check_status`, `location_host` | Compare portal/test URLs in browser; inspect server/portal status; invalid portal responses. |
-| `login_failed` + `verify_status` | `phase=verify`, `verify_status`, `location_host`, `error_code`, `reason=login_not_effective` | Login POST may be accepted but internet check still portal/disconnected; verify portal session, success_text, captive portal. |
+| `login_failed` + `verify_status` | `phase=verify`, `verify_status`, `location_host`, `redirect_path`, `location_path`, `error_code`, `reason=login_not_effective` | Login POST may be accepted but internet check still portal/disconnected; verify portal session, success_text, captive portal. |
 | `not_on_target_network` | `on_target_network=false`, `current_ssid`, `target_ssid`, `error_code`, `reason` | Correct `target_ssid`, Wi-Fi permission, SSID name; or remove `target_ssid`. Portal detection does not require SSID. |
 | `status_write` | `phase=status_write`, `reason=permission_denied|disk_full|file_locked|io_error`, `state_path` | Check `paths`, directory permissions, disk, antivirus/locks. |
 | `disconnected` | `check_status`, `check_stage`, `reason`, `on_target_network`, `internet_online` | Determine offline vs portal vs filter; run `check`. |

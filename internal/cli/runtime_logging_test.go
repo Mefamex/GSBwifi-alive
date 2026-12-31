@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/config"
@@ -14,8 +15,14 @@ func TestApplyLogLevelAcceptsSupportedLevelsAndRejectsUnknown(t *testing.T) {
 		}
 	}
 	cfg := config.Defaults()
-	if err := applyLogLevel(cfg, "chatty"); err == nil {
+	err := applyLogLevel(cfg, "chatty")
+	if err == nil {
 		t.Fatal("expected unknown log level to fail")
+	}
+	for _, want := range []string{"debug, info, warn veya error", "gsbwifi-alive settings set log_level info"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Fatalf("log level error %q missing %q", err.Error(), want)
+		}
 	}
 	if err := applyLogLevel(cfg, ""); err != nil {
 		t.Fatalf("empty log level should keep current value: %v", err)

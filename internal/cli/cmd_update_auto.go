@@ -124,12 +124,12 @@ func waitForRestart(ctx context.Context, configPath string, isHealthy func() boo
 // logUpdateError keeps network trouble out of the window; a release that fails
 // a check is shown.
 func logUpdateError(log *slog.Logger, latest string, err error) {
-	level, reason := slog.LevelInfo, "update_failed"
+	level, code := slog.LevelInfo, "update_failed"
 	if errors.Is(err, update.ErrRejected) {
-		level, reason = slog.LevelWarn, "update_rejected"
+		level, code = slog.LevelWarn, "update_rejected"
 	}
 	log.Log(context.Background(), level, "update not installed",
-		"phase", "update_apply", "error_code", reason, "latest", latest, "detail", err.Error())
+		"phase", "update_apply", "error_code", code, "latest", latest, "reason", update.SafeReason(err))
 }
 
 func sleepContext(ctx context.Context, d time.Duration) bool {

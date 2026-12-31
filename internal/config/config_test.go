@@ -198,8 +198,13 @@ func TestLoadExplicitMissingConfigFails(t *testing.T) {
 
 func TestLoadInvalidIntervalEnv(t *testing.T) {
 	_, err := Load(LoadOptions{Environ: []string{"GSBWIFI_CHECK_INTERVAL=abc"}})
-	if err == nil || !strings.Contains(err.Error(), "GSBWIFI_CHECK_INTERVAL") {
-		t.Fatalf("expected interval parse error, got %v", err)
+	if err == nil {
+		t.Fatal("expected interval parse error")
+	}
+	for _, want := range []string{"GSBWIFI_CHECK_INTERVAL", "tam sayı saniye", "gsbwifi-alive settings set check_interval 60"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Fatalf("interval error %q missing %q", err.Error(), want)
+		}
 	}
 }
 
@@ -290,6 +295,11 @@ func TestAutoUpdateSetting(t *testing.T) {
 	if load() {
 		t.Fatal("auto_update was lost by another edit")
 	}
+	if _, err := Load(LoadOptions{Paths: &paths, Environ: []string{"GSBWIFI_AUTO_UPDATE=belki"}}); err == nil {
+		t.Fatal("expected an error for an invalid GSBWIFI_AUTO_UPDATE value")
+	} else if !strings.Contains(err.Error(), "true veya false") || !strings.Contains(err.Error(), "gsbwifi-alive settings set auto_update true") {
+		t.Fatalf("unexpected GSBWIFI_AUTO_UPDATE error: %v", err)
+	}
 }
 
 func TestUpdateCheckSetting(t *testing.T) {
@@ -313,6 +323,8 @@ func TestUpdateCheckSetting(t *testing.T) {
 
 	if _, err := Load(LoadOptions{Paths: &paths, Environ: []string{"GSBWIFI_UPDATE_CHECK=belki"}}); err == nil {
 		t.Fatal("expected an error for an invalid GSBWIFI_UPDATE_CHECK value")
+	} else if !strings.Contains(err.Error(), "true veya false") || !strings.Contains(err.Error(), "gsbwifi-alive settings set update_check true") {
+		t.Fatalf("unexpected GSBWIFI_UPDATE_CHECK error: %v", err)
 	}
 }
 

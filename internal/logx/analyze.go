@@ -92,6 +92,9 @@ func AnalyzeFile(path string, maxBytes int64) (Analysis, error) {
 		if err != nil {
 			return Analysis{}, err
 		}
+		if len(files) == 0 {
+			return Analysis{}, os.ErrNotExist
+		}
 		for _, file := range files {
 			chunks = append(chunks, string(file.Content))
 		}

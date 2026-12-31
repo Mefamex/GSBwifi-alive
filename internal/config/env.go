@@ -77,7 +77,7 @@ func applyKey(cfg *Config, key, value string) error {
 	case "GSBWIFI_CHECK_INTERVAL":
 		seconds, err := strconv.Atoi(strings.TrimSpace(value))
 		if err != nil {
-			return fmt.Errorf("%s must be an integer number of seconds: %q", key, value)
+			return fmt.Errorf("%s tam sayı saniye olmalı (en az %d, gelen: %q). Düzeltmek için: gsbwifi-alive settings set check_interval 60", key, int(MinCheckInterval/time.Second), value)
 		}
 		cfg.CheckInterval = time.Duration(seconds) * time.Second
 	case "GSBWIFI_LOGIN_URL":
@@ -99,7 +99,11 @@ func applyKey(cfg *Config, key, value string) error {
 	case "GSBWIFI_UPDATE_CHECK", "GSBWIFI_AUTO_UPDATE":
 		enabled, err := strconv.ParseBool(strings.TrimSpace(value))
 		if err != nil {
-			return fmt.Errorf("%s must be true or false: %q", key, value)
+			setting := "update_check"
+			if key == "GSBWIFI_AUTO_UPDATE" {
+				setting = "auto_update"
+			}
+			return fmt.Errorf("%s true veya false olmalı (gelen: %q). Düzeltmek için: gsbwifi-alive settings set %s true", key, value, setting)
 		}
 		if key == "GSBWIFI_AUTO_UPDATE" {
 			cfg.AutoUpdate = enabled

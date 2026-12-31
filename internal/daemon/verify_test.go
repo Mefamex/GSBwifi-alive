@@ -1,8 +1,11 @@
 package daemon
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"log/slog"
+	"strings"
 	"testing"
 	"time"
 
@@ -25,9 +28,12 @@ type scriptedVerifyPortal struct {
 		res portal.CheckResult
 		err error
 	}
-	checkCalls int
-	loginCalls int
+	checkCalls   int
+	loginCalls   int
+	redirectPath string
 }
+
+func (s *scriptedVerifyPortal) LastLoginRedirectPath() string { return s.redirectPath }
 
 func (s *scriptedVerifyPortal) CheckInternet(_ context.Context) (portal.CheckResult, error) {
 	idx := s.checkCalls
@@ -117,5 +123,46 @@ func TestVerifyFailsAfterExhaustingRetries(t *testing.T) {
 	}
 	if p.checkCalls != 4 {
 		t.Fatalf("checkCalls = %d, want 4 (1 probe + 3 verify)", p.checkCalls)
+	}
+}
+
+func TestVerifyLogsRedirectAndLocationPathWithoutSecrets(t *testing.T) {
+	p := &scriptedVerifyPortal{
+		redirectPath: "/index.html?token=secret-redirect#top",
+		checks: []struct {
+			res portal.CheckResult
+			err error
+		}{
+			{res: portal.CheckResult{Status: portal.StatusPortalLoginNeeded}},
+			{res: portal.CheckResult{Status: portal.StatusPortalLoginNeeded, Location: "https://user:pass@wifi.gsb.gov.tr/login/page?session=secret-query#frag"}},
+		},
+	}
+	var logs bytes.Buffer
+	logger := slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
+	d, err := New(Options{
+		Config:        verifyTestConfig(t),
+		Portal:        p,
+		Logger:        logger,
+		Version:       "test",
+		VerifyRetries: 1,
+	})
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+
+	st := d.Cycle(context.Background())
+	if st.State != plugin.StateLoginFailed {
+		t.Fatalf("State = %q, want %q", st.State, plugin.StateLoginFailed)
+	}
+	out := logs.String()
+	for _, want := range []string{"reason=login_not_effective", "redirect_path=/index.html", "location_path=/login/page"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("log missing %q:\n%s", want, out)
+		}
+	}
+	for _, leak := range []string{"secret-redirect", "secret-query", "user:pass", "#top", "#frag"} {
+		if strings.Contains(out, leak) {
+			t.Errorf("log leaked %q:\n%s", leak, out)
+		}
 	}
 }

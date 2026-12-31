@@ -85,6 +85,9 @@ type Portal struct {
 	webClient *http.Client
 	// webFailures counts reads in a row that failed with the kept session.
 	webFailures int
+
+	redirectMu       sync.Mutex
+	lastRedirectPath string
 }
 
 // New builds a portal client with the hardened HTTP transport.
@@ -167,6 +170,20 @@ func parseURL(name, raw string, required bool) (*url.URL, error) {
 
 // LoginHost returns the host credentials are allowed to reach.
 func (p *Portal) LoginHost() string { return p.login.Host }
+
+// LastLoginRedirectPath returns only the path (never query or fragment) from
+// the most recent accepted same-host login redirect.
+func (p *Portal) LastLoginRedirectPath() string {
+	p.redirectMu.Lock()
+	defer p.redirectMu.Unlock()
+	return p.lastRedirectPath
+}
+
+func (p *Portal) setLastLoginRedirectPath(path string) {
+	p.redirectMu.Lock()
+	defer p.redirectMu.Unlock()
+	p.lastRedirectPath = path
+}
 
 // clientFor returns a copy of the client with redirect following disabled.
 func (p *Portal) clientFor() *http.Client {

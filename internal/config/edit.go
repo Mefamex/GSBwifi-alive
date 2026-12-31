@@ -21,6 +21,12 @@ func SetConfigKey(path, key, value string) (string, error) {
 		return "", errors.New("kimlik bilgileri config.yaml içine yazılmaz; ayarlamak için: gsbwifi-alive settings set")
 	}
 
+	data, readErr := os.ReadFile(path)
+	fileExists := readErr == nil
+	if readErr != nil && !errors.Is(readErr, fs.ErrNotExist) {
+		return "", fmt.Errorf("config.yaml okunamadı: %w", readErr)
+	}
+
 	fc, err := loadOrDefaultFileConfig(path)
 	if err != nil {
 		return "", err
@@ -34,7 +40,12 @@ func SetConfigKey(path, key, value string) (string, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return "", fmt.Errorf("config dizini oluşturulamadı: %w", err)
 	}
-	out, err := yaml.Marshal(&fc)
+	var out []byte
+	if fileExists {
+		out, err = updateYAMLNode(data, key, normalized, fc)
+	} else {
+		out, err = yaml.Marshal(&fc)
+	}
 	if err != nil {
 		return "", fmt.Errorf("config.yaml oluşturulamadı: %w", err)
 	}
