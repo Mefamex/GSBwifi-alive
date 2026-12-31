@@ -1,8 +1,8 @@
 @echo off
 rem Double-click this file. The console window stays open while the program runs.
-chcp 65001 >nul
+"%SystemRoot%\System32\chcp.com" 65001 >nul
 title GSBWIFI Alive
-cd /d "%~dp0"
+pushd "%~dp0" || exit /b 1
 
 echo GSBWIFI Alive
 echo.

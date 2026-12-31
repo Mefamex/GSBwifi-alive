@@ -79,9 +79,9 @@ Files:
 - `internal/config/dotenv.go` # the only `.env` parser/writer: `ParseDotEnv`, `UpsertDotEnv`, quoting.
 - `internal/config/config_file.go` # `config.yaml` reading; `internal/config/validate.go` # `Validate`, `Secrets`, placeholders.
 - `internal/config/edit.go`, `internal/config/edit_node.go`, `internal/config/edit_keys.go` # atomic non-secret `config.yaml` key editing (AST preserves comments/order) and key metadata (`EditableKeys`, `SetConfigKey`).
-- `internal/fsutil/atomic.go` # atomic write; `rename_other.go` / `rename_windows.go` replace; `acl{,_windows,_other}.go` `.env` ACL hardening.
+- `internal/fsutil/atomic.go` # atomic write; `read.go`, `nofollow_{unix,windows}.go` # bounded regular-file read and no-follow open; `rename_other.go` / `rename_windows.go` replace; `acl{,_windows,_other}.go` `.env` ACL hardening.
 - `internal/cli/cmd_update.go` # `update` (`--apply`, `--json`); `internal/cli/cmd_update_auto.go` # background check, restart and rollback messages of `run`; `internal/cli/cmd_selftest.go` # `self-test`.
-- `internal/update/check.go` # GitHub Releases request, 24 h cache; `release.go` # release files; `apply.go`, `archive.go`, `download.go`, `swap.go` # verified install; `auto.go` # 72 h wait; `pending.go` # way back; `reason.go` # safe error classification; `semver.go` # `Newer`.
+- `internal/update/check.go` # GitHub Releases request, 24 h cache; `release.go` # release files; `apply.go`, `archive.go`, `download.go`, `swap.go` # verified install; `auto.go` # 72 h wait; `pending.go` # way back; `reason.go` # safe error classification; `override_{default,testupdate}.go` # build-gated test URL; `semver.go` # `Newer`.
 - `internal/cli/terminal_pause.go` # no-args pause + conditions.
 - `internal/cli/terminal_pause_windows.go` # Windows `GetConsoleProcessList`.
 - `internal/cli/terminal_pause_other.go` # non-Windows no-op.

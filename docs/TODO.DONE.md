@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-31 19:20 +03:00 - Security hardening
+- **Done:** pinned GitHub update hosts/HTTPS, build-gated `GSBWIFI_UPDATE_URL`, pending backup/checksum/candidate caps, same-origin portal redirects and HTML control-char scrub; added `fsutil.ReadFileBounded` + `OpenNoFollow` + dir `fsync` + hardened `icacls`; bounded config/state/log reads, `MaxCheckInterval` (86400s) and backoff overflow guard; hardened lock/PID/history/stale-status/supervisor/stop/open/`StripANSI`/XDG paths; hardened launchers, CI/release workflows (`persist-credentials: false`, `concurrency`), and `.goreleaser.yaml`.
+- **Verification:** `make verify`, `make staticcheck`, `desktop-file-validate launchers/gsbwifi-alive.desktop`, `GOOS=windows go vet ./...` exit 0.
+
 ### 2026-12-31 18:41 +03:00 - Audit hardening
 - **Done:** fixed interactive setup `--config` drop, `stop`/`--replace` vs update handoff race, escaped Windows user path redaction, rollback log raw error leak, `slog.KindAny` TC masking, `cyclelog` SSID sanitization/escaping via `logx.SafeSSID`, EndSession 403/CAPTCHA, quota web-login false `invalid_credentials`, uppercase Turkish quota labels, `LockFree` TOCTOU, Windows `ProcessAlive` access-denied/exit-code handling, atomic zip/swap rename, rotate reopen on failure, Winsock error mapping, CAPTCHA backoff after connected, backward clock jumps, Turkish config errors/fix commands, quoted dotenv inline comments, log file filter, `paths --config` help, `writeJSON` in `update`, and `WriteMeta` warning.
 - **Verification:** `make verify`, `make staticcheck`, `GOOS=windows go vet` exit 0.
@@ -67,8 +71,4 @@
 ### 2026-12-28 01:26 +03:00 - Linux launcher of v0.1.13 in a terminal
 - **Changes:** released linux_amd64 archive, empty temporary HOME, portal and test URLs on a closed local port: `gsbwifi-alive-launcher.sh` asked for the credentials on the first start without echoing the password, kept `run` open, ended with Ctrl+C and Enter (exit 0, `running: false`), and asked nothing on the second start. Raw `WARN` log lines appear beside the progress lines (`ASK.md` Q-1).
 - **Verification:** scripted pseudo-terminal run, both starts; no desktop double-click, Windows or macOS.
-
-### 2026-12-28 01:16 +03:00 - Support bundle no longer repeats the log
-- **Changes:** `summary.txt` keeps header and settings only.
-- **Verification:** `go test ./internal/logx/` → ok.
 
