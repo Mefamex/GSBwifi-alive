@@ -3,7 +3,7 @@
 > **What It Does:** Gives terminal users one binary with Turkish help and output, stable exit codes, and small helper commands (`open`, `paths`, `version`).  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-31, branch `fix/backlog-items`  
+> **Last verified:** 2026-12-31, commit `aff5eff`  
 > **Verification command:** `go test -count=1 ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->

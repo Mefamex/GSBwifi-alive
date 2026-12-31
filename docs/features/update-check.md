@@ -3,7 +3,7 @@
 > **What It Does:** Finds newer GitHub releases; `run` installs them by itself after 72 hours, `update --apply` at once, both only when the SHA-256 and the new version's self-test are fine.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-31, commit `bfee28b`; on Linux (tests and a scripted terminal) and Windows 11 (VM, test builds, double-click window); macOS only compiled  
+> **Last verified:** 2026-12-31, commit `aff5eff`; on Linux (tests and a scripted terminal) and Windows 11 (VM, test builds, double-click window); macOS only compiled  
 > **Verification command:** `go test -race -count=1 ./internal/update/ ./internal/supervisor/ ./internal/selftest/ ./internal/plugin/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -73,7 +73,7 @@ The verification command above builds real programs and updates them over loopba
 
 ## 6. Related Files
 
-- `internal/update/check.go`, `semver.go` - query and comparison; `release.go`, `download.go`, `archive.go` - verified download; `auto.go` - wait; `apply.go`, `candidate.go`, `swap.go` - install; `pending.go` - way back; `official.go` - build flag; `testhooks.go` - test build only.
+- `internal/update/check.go`, `semver.go` - query and comparison; `release.go`, `download.go`, `archive.go` - verified download; `auto.go` - wait; `apply.go`, `candidate.go`, `swap.go` - install; `pending.go` - way back; `reason.go` - safe error classification; `official.go` - build flag; `testhooks.go` - test build only.
 - `internal/supervisor/`, `internal/selftest/`, `internal/plugin/restart.go`.
 - `internal/cli/cmd_update.go`, `cmd_update_auto.go`, `cmd_selftest.go`, `cmd_version.go`.
 

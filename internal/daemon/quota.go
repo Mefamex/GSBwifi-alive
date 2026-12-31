@@ -55,7 +55,11 @@ func (d *Daemon) timeUntilNextQuotaAttempt(now time.Time) (time.Duration, bool) 
 	if d.lastQuotaAttemptAt.IsZero() {
 		return 0, true
 	}
-	remaining := d.currentQuotaGap() - now.Sub(d.lastQuotaAttemptAt)
+	age := now.Sub(d.lastQuotaAttemptAt)
+	if age < 0 {
+		return 0, true
+	}
+	remaining := d.currentQuotaGap() - age
 	if remaining < 0 {
 		remaining = 0
 	}
@@ -167,8 +171,10 @@ func (d *Daemon) syncQuotaStatus(status *plugin.Status, now time.Time) {
 	if d.rejected || d.quotaRejected {
 		status.Details.Rejection = d.rejectionSeq + 1
 	}
+	age := now.Sub(d.lastQuotaCheckAt)
 	status.Details.QuotaStale = len(d.quotaPackages) == 0 ||
 		d.lastQuotaCheckAt.IsZero() ||
-		now.Sub(d.lastQuotaCheckAt) > plugin.QuotaRefreshInterval ||
+		age < 0 ||
+		age > plugin.QuotaRefreshInterval ||
 		d.quotaError != ""
 }

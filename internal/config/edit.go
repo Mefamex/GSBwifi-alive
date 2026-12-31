@@ -27,7 +27,7 @@ func SetConfigKey(path, key, value string) (string, error) {
 		return "", fmt.Errorf("config.yaml okunamadı: %w", readErr)
 	}
 
-	fc, err := loadOrDefaultFileConfig(path)
+	fc, err := loadOrDefaultFileConfig(data, fileExists)
 	if err != nil {
 		return "", err
 	}
@@ -55,7 +55,7 @@ func SetConfigKey(path, key, value string) (string, error) {
 	return normalized, nil
 }
 
-func loadOrDefaultFileConfig(path string) (fileConfig, error) {
+func loadOrDefaultFileConfig(data []byte, fileExists bool) (fileConfig, error) {
 	def := Defaults()
 	updateCheck, autoUpdate := def.UpdateCheck, def.AutoUpdate
 	fc := fileConfig{
@@ -74,12 +74,8 @@ func loadOrDefaultFileConfig(path string) (fileConfig, error) {
 		},
 	}
 
-	data, err := os.ReadFile(path)
-	if err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			return fc, nil
-		}
-		return fc, fmt.Errorf("config.yaml okunamadı: %w", err)
+	if !fileExists {
+		return fc, nil
 	}
 
 	var existing fileConfig

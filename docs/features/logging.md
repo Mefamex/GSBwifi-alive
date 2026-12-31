@@ -3,7 +3,7 @@
 > **What It Does:** Defines the local structured log format, rotation, phase/error/reason schema, `logs inspect` diagnosis workflow, and safe anonymized sharing (`logs export` / `logs --export`).  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-31, branch `fix/audit-hardening`  
+> **Last verified:** 2026-12-31, commit `aff5eff`  
 > **Verification command:** `go test -count=1 ./internal/logx/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -101,6 +101,8 @@ gsbwifi-alive logs inspect --max-bytes 10000000
 If a friend sends only `gsbwifi-alive.log`, include rotated `.1`...`.4` when the problem may have rotated. If `--file` points to `gsbwifi-alive.log`, rotated siblings are included. A single custom `.log` file is read alone.
 
 Skipped quota refreshes (`quota refresh skipped`, normal away from GSBWIFI) are not listed as problems.
+
+When no log file exists yet on the default path, `logs inspect` prints `(henüz log dosyası yok)` (or an empty JSON object with `--json`) and exits with 0. An explicit missing `--file` (including `gsbwifi-alive.log`) prints a Turkish error and exits with 1.
 
 ---
 

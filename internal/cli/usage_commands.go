@@ -106,7 +106,7 @@ var commandHelps = map[string]commandHelp{
 	"paths": {
 		Summary: "Platform standardı yolları göster",
 		Flags: []flagHelp{
-			{Name: "config", Description: "Özel config.yaml yolu"},
+			{Name: "config", Value: "dosya", Description: "config.yaml yolu (veya GSBWIFI_CONFIG)"},
 			{Name: "json", Description: "Yolları JSON olarak yazdır"},
 		},
 		Examples: []string{

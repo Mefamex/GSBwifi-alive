@@ -3,7 +3,7 @@
 > **What It Does:** Produces logs a friend can send and the maintainer can read to find where a problem is, without leaking credentials or personal data.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-31, commit `bfee28b`  
+> **Last verified:** 2026-12-31, commit `aff5eff`  
 > **Verification command:** `go test -count=1 ./internal/logx/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -38,8 +38,8 @@
 
 - [`./logging.md`](./logging.md) is the full reference (schema, phases, error table, workflow).
 - `logs --tail` prints the raw local log (it can contain Wi-Fi names); share only `logs inspect --json` or an export.
-- `logs inspect` does not say that a log file is missing: it prints an empty report and exits with 0 (also for a missing `--file` named `gsbwifi-alive.log`; other missing names are an error).
-- Exception to the fixed labels: `update not installed` and `update rolled back` lines carry the error text in `detail`.
+- `logs inspect` reports `(henüz log dosyası yok)` on the default path (empty JSON with `--json`, exit 0); an explicit missing `--file` (including `gsbwifi-alive.log`) prints a Turkish error and exits with 1.
+- `update not installed` and `update rolled back` lines log classified `reason` tokens instead of raw error text.
 - `logs export` reads at most the newest 10 MB, writes `gsbwifi-alive-support-<time>.zip` into the current folder unless `--out` is given, and shows a preview before asking; without a terminal it needs `--yes`.
 
 ---

@@ -48,14 +48,14 @@ func SafeReason(err error) string {
 		return "too_large"
 	case strings.Contains(msg, "not found in archive"):
 		return "missing_binary"
-	case strings.Contains(msg, "tar") || strings.Contains(msg, "gzip") || strings.Contains(msg, "zip"):
-		return "archive_error"
 	case strings.Contains(msg, "backup") || strings.Contains(msg, "replace binary") || strings.Contains(msg, "stage update"):
 		return "replace_error"
 	case strings.Contains(msg, "geri alın") || strings.Contains(msg, "rollback"):
 		return "previously_rolled_back"
 	case strings.Contains(msg, "diskteki program"):
 		return "binary_changed"
+	case strings.Contains(msg, "read tar") || strings.Contains(msg, "gzip") || strings.Contains(msg, "zip"):
+		return "archive_error"
 	case strings.Contains(msg, "status "):
 		return "http_error"
 	case strings.Contains(msg, "no such host") || strings.Contains(msg, "connection refused") ||

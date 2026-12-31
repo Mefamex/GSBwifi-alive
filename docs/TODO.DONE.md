@@ -12,8 +12,8 @@
 
 ---
 
-### 2026-12-31 18:41 +03:00 - Audit hardening (16 items)
-- **Done:** fixed interactive setup `--config` drop, `stop`/`--replace` vs update handoff race, escaped Windows user path redaction, rollback log raw error leak, `slog.KindAny` TC masking, `cyclelog` SSID masking, EndSession 403/CAPTCHA, quota web-login false `invalid_credentials`, uppercase Turkish quota labels, `LockFree` TOCTOU, Windows `ProcessAlive` access-denied/exit-code handling, atomic zip/swap rename, rotate reopen on failure, Winsock error mapping, CAPTCHA backoff after connected, backward clock jumps, Turkish config errors/fix commands, quoted dotenv inline comments, log file filter, `paths --config` help, `writeJSON` in `update`, and `WriteMeta` warning.
+### 2026-12-31 18:41 +03:00 - Audit hardening
+- **Done:** fixed interactive setup `--config` drop, `stop`/`--replace` vs update handoff race, escaped Windows user path redaction, rollback log raw error leak, `slog.KindAny` TC masking, `cyclelog` SSID sanitization/escaping via `logx.SafeSSID`, EndSession 403/CAPTCHA, quota web-login false `invalid_credentials`, uppercase Turkish quota labels, `LockFree` TOCTOU, Windows `ProcessAlive` access-denied/exit-code handling, atomic zip/swap rename, rotate reopen on failure, Winsock error mapping, CAPTCHA backoff after connected, backward clock jumps, Turkish config errors/fix commands, quoted dotenv inline comments, log file filter, `paths --config` help, `writeJSON` in `update`, and `WriteMeta` warning.
 - **Verification:** `make verify`, `make staticcheck`, `GOOS=windows go vet` exit 0.
 
 ### 2026-12-31 18:27 +03:00 - Backlog sprint (6 items)
