@@ -167,7 +167,7 @@ func (c *Config) EnsureDirs() error {
 			continue
 		}
 		if err := os.MkdirAll(dir, 0o700); err != nil {
-			return fmt.Errorf("create directory %s: %w", dir, err)
+			return fmt.Errorf("dizin oluşturulamadı (%s): %w", dir, err)
 		}
 	}
 	return nil

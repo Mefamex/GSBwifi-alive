@@ -151,7 +151,7 @@ func readLogFiles(dir string, maxBytes int64) ([]logFile, error) {
 		if entry.IsDir() {
 			continue
 		}
-		if strings.HasPrefix(entry.Name(), LogFileName) {
+		if isLogFileName(entry.Name()) {
 			names = append(names, entry.Name())
 		}
 	}
@@ -190,6 +190,18 @@ func truncateUTF8(s string, maxBytes int) string {
 		end--
 	}
 	return s[:end]
+}
+
+func isLogFileName(name string) bool {
+	if name == LogFileName {
+		return true
+	}
+	suffix, ok := strings.CutPrefix(name, LogFileName+".")
+	if !ok || suffix == "" {
+		return false
+	}
+	_, err := strconv.Atoi(suffix)
+	return err == nil
 }
 
 func logOrder(name string) int {

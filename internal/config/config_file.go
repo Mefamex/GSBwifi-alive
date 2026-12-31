@@ -43,12 +43,12 @@ func applyConfigFile(cfg *Config, path string, required bool) error {
 		if errors.Is(err, fs.ErrNotExist) && !required {
 			return nil
 		}
-		return fmt.Errorf("read config file %s: %w", path, err)
+		return fmt.Errorf("ayar dosyası okunamadı (%s): %w. Düzeltmek için: gsbwifi-alive settings path", path, err)
 	}
 
 	var fc fileConfig
 	if err := yaml.Unmarshal(data, &fc); err != nil {
-		return fmt.Errorf("parse config file %s: %w", path, err)
+		return fmt.Errorf("ayar dosyası ayrıştırılamadı (%s): %w. Düzeltmek için: gsbwifi-alive settings init --force", path, err)
 	}
 
 	if fc.TargetSSID != "" {

@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 
@@ -39,9 +38,7 @@ func cmdUpdate(args []string, stdout, stderr io.Writer) int {
 	})
 
 	if *asJSON {
-		encoder := json.NewEncoder(stdout)
-		encoder.SetIndent("", "  ")
-		if err := encoder.Encode(res); err != nil {
+		if err := writeJSON(stdout, res); err != nil {
 			return exitError
 		}
 		if res.Error != "" {
@@ -85,9 +82,7 @@ func runUpdateApply(configPath string, asJSON bool, stdout, stderr io.Writer) in
 		ConfigFile:    configPath,
 	})
 	if asJSON {
-		encoder := json.NewEncoder(stdout)
-		encoder.SetIndent("", "  ")
-		if err := encoder.Encode(res); err != nil {
+		if err := writeJSON(stdout, res); err != nil {
 			return exitError
 		}
 		if res.Error != "" {
