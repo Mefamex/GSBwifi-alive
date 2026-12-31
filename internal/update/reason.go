@@ -59,6 +59,7 @@ func SafeReason(err error) string {
 	case strings.Contains(msg, "status "):
 		return "http_error"
 	case strings.Contains(msg, "no such host") || strings.Contains(msg, "connection refused") ||
+		strings.Contains(msg, "actively refused it") || strings.Contains(msg, "forcibly closed by the remote host") ||
 		strings.Contains(msg, "connection reset") || strings.Contains(msg, "network is unreachable"):
 		return "network_error"
 	default:

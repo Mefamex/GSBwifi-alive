@@ -43,5 +43,6 @@ func savedQuotaStale(packages []plugin.QuotaPackage, checkedAt, quotaError strin
 	if err != nil {
 		return true
 	}
-	return now.Sub(lastCheck) > plugin.QuotaRefreshInterval
+	age := now.Sub(lastCheck)
+	return age < 0 || age > plugin.QuotaRefreshInterval
 }

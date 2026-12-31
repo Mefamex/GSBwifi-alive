@@ -36,7 +36,8 @@ func (d *Daemon) silentPortal(ctx context.Context, c *cycle, probeErr error) boo
 	if !ok {
 		return false
 	}
-	if !d.loginSuspended() && d.silentLogins >= silentLoginLimit && c.now.Sub(d.lastSilentLoginAt) < silentLoginPause {
+	silentAge := c.now.Sub(d.lastSilentLoginAt)
+	if !d.loginSuspended() && d.silentLogins >= silentLoginLimit && silentAge >= 0 && silentAge < silentLoginPause {
 		c.debug("silent probe login paused", "portal_check",
 			"reason", "silent_login_paused",
 			"failures", d.silentLogins,

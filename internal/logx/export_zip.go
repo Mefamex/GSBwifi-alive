@@ -2,10 +2,11 @@ package logx
 
 import (
 	"archive/zip"
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
 )
 
 func writeZip(outPath, supportText string, files []logFile, redactor *Redactor) error {
@@ -49,10 +50,7 @@ func writeZip(outPath, supportText string, files []logFile, redactor *Redactor) 
 	if err := temp.Close(); err != nil {
 		return fmt.Errorf("close export archive: %w", err)
 	}
-	if err := os.Remove(outPath); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("replace existing export %s: %w", outPath, err)
-	}
-	if err := os.Rename(tempName, outPath); err != nil {
+	if err := fsutil.RenameReplace(tempName, outPath); err != nil {
 		return fmt.Errorf("write export %s: %w", outPath, err)
 	}
 	cleanup = false

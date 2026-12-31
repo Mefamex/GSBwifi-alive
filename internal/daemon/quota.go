@@ -44,7 +44,8 @@ func (d *Daemon) quotaRefreshDue(now time.Time) bool {
 	if d.lastQuotaAttemptAt.IsZero() {
 		return true
 	}
-	return now.Sub(d.lastQuotaAttemptAt) >= d.currentQuotaGap()
+	age := now.Sub(d.lastQuotaAttemptAt)
+	return age < 0 || age >= d.currentQuotaGap()
 }
 
 func (d *Daemon) timeUntilNextQuotaAttempt(now time.Time) (time.Duration, bool) {

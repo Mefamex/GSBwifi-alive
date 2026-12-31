@@ -19,7 +19,7 @@ func (d *Daemon) nextDelay(state string) time.Duration {
 		d.failures = 0
 		return base
 	}
-	if d.captchaStreak >= captchaStopAfter {
+	if d.captchaStreak >= captchaStopAfter && state == plugin.StateCaptchaRequired {
 		d.failures = 0
 		return 15 * time.Minute
 	}

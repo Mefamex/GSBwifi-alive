@@ -41,12 +41,12 @@ func swap(stateDir, exe, candidate, from, to string) error {
 func replaceProgram(exe, candidate, backup string) error {
 	if runtime.GOOS == "windows" {
 		// A running program cannot be overwritten there, but it can be renamed.
-		_ = os.Remove(backup)
-		if err := os.Rename(exe, backup); err != nil {
+		// fsutil.RenameReplace retries briefly on transient sharing violations.
+		if err := fsutil.RenameReplace(exe, backup); err != nil {
 			return fmt.Errorf("backup current binary: %w", err)
 		}
-		if err := os.Rename(candidate, exe); err != nil {
-			_ = os.Rename(backup, exe)
+		if err := fsutil.RenameReplace(candidate, exe); err != nil {
+			_ = fsutil.RenameReplace(backup, exe)
 			return fmt.Errorf("replace binary: %w", err)
 		}
 		return nil
@@ -75,10 +75,10 @@ func restore(p Pending) error {
 		return nil
 	}
 	failed := fmt.Sprintf("%s.failed-%s.%d", p.Binary, fileVersion(p.To), os.Getpid())
-	moved := os.Rename(p.Binary, failed) == nil
-	if err := os.Rename(p.Backup, p.Binary); err != nil {
+	moved := fsutil.RenameReplace(p.Binary, failed) == nil
+	if err := fsutil.RenameReplace(p.Backup, p.Binary); err != nil {
 		if moved {
-			_ = os.Rename(failed, p.Binary)
+			_ = fsutil.RenameReplace(failed, p.Binary)
 		}
 		return fmt.Errorf("önceki sürüm geri konamadı: %w", err)
 	}
