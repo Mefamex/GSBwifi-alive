@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-31 17:41 +03:00 - Publish v0.1.15 without the maintainer signature
+- **Done:** the unpublished first draft and tag were removed and v0.1.15 re-tagged at `4fcbb5c`; immutable releases turned on; published; the official Linux binary installed on the maintainer computer.
+- **Verification:** draft tried in the Windows 11 VM (`version`, `self-test`, `update`, first-run window) plus a self-update with a test build of the same commit; checksum and attestation of the Linux archive; `update` reports current. Live `once` on GSBWIFI passed at 17:21 with the previous local build (`48a7ad4`).
+
 ### 2026-12-31 - Remove the maintainer signature
 - **Done:** updates check SHA-256, the candidate's `version` and `self-test` only; signing script, public key and signature code deleted (`docs/ASKED/auto-update.md`). v0.1.15 is to be tagged again without it.
 - **Verification:** `make verify`, `make staticcheck`, `go vet ./...` for windows, darwin and linux exit 0.
@@ -67,12 +71,4 @@
 ### 2026-12-28 00:34 +03:00 - v0.1.13 published
 - **Changes:** tag `v0.1.13` on `a072b76` (PR #64); Mefamex signed the draft with `scripts/sign-release.sh`; published after the release run finished green.
 - **Verification:** `sha256sum -c checksums.txt` and `gh attestation verify` ok for the six archives (attestation also for `checksums.txt`); `ssh-keygen -Y verify` of the uploaded `checksums.txt.sig` against `release-signers` ok; Linux binary reports v0.1.13. Not tried on GSBWIFI or Windows.
-
-### 2026-12-28 00:19 +03:00 - Release v0.1.13 prepared
-- **Changes:** versions in `plugin.yaml` and `versioninfo.json`, dated CHANGELOG section (PRs #62, #63).
-- **Verification:** `make verify`, `make staticcheck`, `make vuln`, `gitleaks detect` → clean; `nerve plugins stop` ended a real `run` started outside systemd (temporary folders, fake credentials). Not tried on the real GSBWIFI network or on Windows.
-
-### 2026-12-28 00:02 +03:00 - `stop` command
-- **Changes:** `gsbwifi-alive stop` ends a running `run` through the `run --replace` stop request; exit 6 when nothing runs (requested by the NerveDispatch GUI session).
-- **Verification:** `make verify` → exit 0; a real `run` with fake credentials in temporary folders was stopped with `stop`. Not tried on Windows or on GSBWIFI.
 
