@@ -11,6 +11,16 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
+## Unreleased
+
+### Fixed
+
+- **`logs inspect` with no log file :** default `logs inspect` now reports `(henüz log dosyası yok)` (or empty JSON with `--json`) instead of an empty report; an explicit missing `--file` exits with 1.
+- **Update failure logging :** `phase=update_apply` logs a safe classified `reason` instead of raw error text.
+- **`settings set` YAML comments :** updating a key in an existing `config.yaml` preserves comments and key order.
+- **Invalid setting errors :** invalid `--log-level`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_UPDATE_CHECK` and `GSBWIFI_AUTO_UPDATE` values now return Turkish errors with a fixing command.
+- **Ineffective login diagnostics :** `reason=login_not_effective` now logs path-only `redirect_path` and `location_path` (no query, fragment, host or credentials).
+
 ## 2026-12-31 | v0.1.15 | Automatic update and first-run polish
 
 ### Added
