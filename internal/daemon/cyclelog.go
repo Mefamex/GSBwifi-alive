@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/Mefamex/GSBwifi-alive/internal/logx"
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 )
 
@@ -92,10 +93,10 @@ func (d *Daemon) logCycle(c *cycle) {
 		"probe_ms", c.probeMS,
 	}
 	if status.Details.CurrentSSID != "" {
-		attrs = append(attrs, "current_ssid", status.Details.CurrentSSID)
+		attrs = append(attrs, "current_ssid", logx.SafeSSID(status.Details.CurrentSSID))
 	}
 	if status.Details.TargetSSID != "" {
-		attrs = append(attrs, "target_ssid", status.Details.TargetSSID)
+		attrs = append(attrs, "target_ssid", logx.SafeSSID(status.Details.TargetSSID))
 	}
 	if status.LastError != "" {
 		attrs = append(attrs, "error_code", status.LastError)

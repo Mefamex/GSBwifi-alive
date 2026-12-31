@@ -69,7 +69,8 @@ func Check(ctx context.Context, opts Options) Result {
 	checkedAt := now()
 	cached := readCache(opts.CacheDir)
 
-	if !opts.Force && !cached.CheckedAt.IsZero() && checkedAt.Sub(cached.CheckedAt) < cacheTTL {
+	age := checkedAt.Sub(cached.CheckedAt)
+	if !opts.Force && !cached.CheckedAt.IsZero() && age >= 0 && age < cacheTTL {
 		return Result{
 			Current:         opts.Current,
 			Latest:          cached.Latest,

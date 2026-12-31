@@ -78,11 +78,13 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 	defer stop()
 	var cancelDaemon context.CancelFunc
 	ctx, cancelDaemon = context.WithCancel(sigCtx)
+	var stopRequested atomic.Bool
 	watchDone := make(chan struct{})
 	if instanceID != "" {
 		go func() {
 			defer close(watchDone)
 			plugin.WatchStop(ctx, env.cfg.Paths.StateDir, instanceID, 200*time.Millisecond, func() {
+				stopRequested.Store(true)
 				env.log.Info("stop request received; shutting down gracefully", "phase", "replace_stop")
 				cancelDaemon()
 			})
@@ -122,11 +124,15 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 		"duration_ms", time.Since(started).Milliseconds(),
 		"reason", "shutdown",
 	)
-	if handoff.Load() && sigCtx.Err() == nil {
+	if shouldHandoff(handoff.Load(), sigCtx.Err() != nil, stopRequested.Load()) {
 		plugin.BeginRestart(env.cfg.Paths.StateDir)
 		return supervisor.ExitHandoff
 	}
 	return exitOK
+}
+
+func shouldHandoff(handoff, sigCanceled, stopRequested bool) bool {
+	return handoff && !sigCanceled && !stopRequested
 }
 
 // onceRun executes a single cycle and prints the result.

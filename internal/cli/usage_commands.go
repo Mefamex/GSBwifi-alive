@@ -106,6 +106,7 @@ var commandHelps = map[string]commandHelp{
 	"paths": {
 		Summary: "Platform standardı yolları göster",
 		Flags: []flagHelp{
+			{Name: "config", Description: "Özel config.yaml yolu"},
 			{Name: "json", Description: "Yolları JSON olarak yazdır"},
 		},
 		Examples: []string{

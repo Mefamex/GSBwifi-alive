@@ -330,10 +330,13 @@ func TestUpdateCheckSetting(t *testing.T) {
 
 func TestParseDotEnvValue(t *testing.T) {
 	cases := map[string]string{
-		`"a b"`:         "a b",
-		`'a b'`:         "a b",
-		`plain # yorum`: "plain",
-		`"line\nnext"`:  "line\nnext",
+		`"a b"`:           "a b",
+		`'a b'`:           "a b",
+		`"abc" # note`:    "abc",
+		`'abc' # note`:    "abc",
+		`"a\"b" # quoted`: `a"b`,
+		`plain # yorum`:   "plain",
+		`"line\nnext"`:    "line\nnext",
 	}
 	for input, want := range cases {
 		if got := parseDotEnvValue(input); got != want {

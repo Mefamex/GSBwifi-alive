@@ -79,7 +79,7 @@ func isLoginRedirect(target *url.URL) bool {
 		return false
 	}
 	path := strings.ToLower(target.Path)
-	return strings.Contains(path, "login") || strings.HasSuffix(path, "/cikisSon.html") || strings.HasSuffix(strings.ToLower(path), "/cikisson.html")
+	return strings.Contains(path, "login") || strings.HasSuffix(path, "/cikisson.html")
 }
 
 func (p *Portal) webSessionLogin(ctx context.Context, client *http.Client, tcKimlik, sifre string) error {

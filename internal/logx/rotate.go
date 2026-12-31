@@ -92,6 +92,10 @@ func (w *RotateWriter) rotate() error {
 		_ = os.Rename(oldName, newName)
 	}
 	if err := os.Rename(w.path, w.path+".1"); err != nil && !os.IsNotExist(err) {
+		// Reopen the existing file so subsequent writes do not leave w.file nil.
+		if openErr := w.open(); openErr != nil {
+			return fmt.Errorf("rotate log file %s: %w (reopen failed: %v)", w.path, err, openErr)
+		}
 		return fmt.Errorf("rotate log file %s: %w", w.path, err)
 	}
 	w.size = 0

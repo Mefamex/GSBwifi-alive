@@ -68,9 +68,9 @@ func ReasonOf(err error) string {
 		switch {
 		case strings.Contains(lower, "no such host") || strings.Contains(lower, "name resolution") || strings.Contains(lower, "dns") || strings.Contains(lower, "server misbehaving"):
 			return "dns"
-		case strings.Contains(lower, "connection refused"):
+		case strings.Contains(lower, "connection refused") || strings.Contains(lower, "actively refused it"):
 			return "connection_refused"
-		case strings.Contains(lower, "connection reset"):
+		case strings.Contains(lower, "connection reset") || strings.Contains(lower, "forcibly closed by the remote host"):
 			return "connection_reset"
 		case strings.Contains(lower, "broken pipe"):
 			return "connection_reset"

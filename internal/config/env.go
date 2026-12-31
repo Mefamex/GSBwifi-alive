@@ -22,7 +22,7 @@ func readDotEnv(path string) (map[string]string, error) {
 		if errors.Is(err, fs.ErrNotExist) {
 			return map[string]string{}, nil
 		}
-		return nil, fmt.Errorf("read env file %s: %w", path, err)
+		return nil, fmt.Errorf(".env dosyası okunamadı (%s): %w. Düzeltmek için: gsbwifi-alive settings set", path, err)
 	}
 	return ParseDotEnv(string(data)), nil
 }

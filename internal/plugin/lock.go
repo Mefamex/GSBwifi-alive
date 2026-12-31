@@ -90,9 +90,12 @@ func LockFree(stateDir string) bool {
 	if err != nil {
 		return false
 	}
-	_ = file.Close()
-	_, held := LockHeld(stateDir)
-	return !held
+	defer file.Close()
+	if err := tryLockFile(file); err != nil {
+		return false
+	}
+	_ = unlockFile(file)
+	return true
 }
 
 func readLockPID(path string) int {

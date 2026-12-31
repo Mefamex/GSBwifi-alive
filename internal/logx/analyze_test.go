@@ -152,6 +152,19 @@ func TestSanitizeScrubsObviousSecretsAndProjectCredentials(t *testing.T) {
 	}
 }
 
+func TestIsLogFileNameFiltersTempAndBak(t *testing.T) {
+	for _, want := range []string{LogFileName, LogFileName + ".1", LogFileName + ".12"} {
+		if !isLogFileName(want) {
+			t.Errorf("isLogFileName(%q) = false, want true", want)
+		}
+	}
+	for _, reject := range []string{LogFileName + ".bak", LogFileName + ".tmp", LogFileName + ".", LogFileName + ".1.bak", "other.log"} {
+		if isLogFileName(reject) {
+			t.Errorf("isLogFileName(%q) = true, want false", reject)
+		}
+	}
+}
+
 func TestAnalyzeFileMissingLogReturnsNotExist(t *testing.T) {
 	dir := t.TempDir()
 	if _, err := AnalyzeFile(filepath.Join(dir, LogFileName), 10000); !errors.Is(err, os.ErrNotExist) {

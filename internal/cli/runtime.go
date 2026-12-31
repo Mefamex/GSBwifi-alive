@@ -85,7 +85,14 @@ func ensureValidConfig(cfg *config.Config, o prepareOpts) int {
 	}
 	fmt.Fprintln(o.stderr)
 	fmt.Fprintln(o.stderr, "Kimlik bilgileri ayarlı değil; şimdi ayarlayalım.")
-	return cmdConfig([]string{"set"}, o.stdout, o.stderr)
+	return cmdConfig(interactiveSetupArgs(o.configPath), o.stdout, o.stderr)
+}
+
+func interactiveSetupArgs(configPath string) []string {
+	if configPath != "" {
+		return []string{"set", "--config", configPath}
+	}
+	return []string{"set"}
 }
 
 // reloadAfterSetup re-reads the configuration after `settings set` changed the

@@ -4,6 +4,7 @@ package logx
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"strings"
 )
@@ -126,6 +127,13 @@ func maskAttr(attr slog.Attr) slog.Attr {
 	case slog.KindGroup:
 		group := attr.Value.Group()
 		attr.Value = slog.GroupValue(maskAttrs(group)...)
+	case slog.KindAny:
+		switch v := attr.Value.Any().(type) {
+		case error:
+			attr.Value = slog.StringValue(MaskTC(v.Error()))
+		case fmt.Stringer:
+			attr.Value = slog.StringValue(MaskTC(v.String()))
+		}
 	}
 	return attr
 }

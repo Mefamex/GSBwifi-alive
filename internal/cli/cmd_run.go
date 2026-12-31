@@ -75,7 +75,9 @@ func runLocked(configPath, logLevel string, replace, reask bool, started time.Ti
 		lock, lockErr = plugin.AcquireLockWait(context.Background(), env.cfg.Paths.StateDir, wait)
 		if lockErr == nil {
 			meta = plugin.NewInstanceMeta()
-			_ = plugin.WriteMeta(env.cfg.Paths.StateDir, meta)
+			if err := plugin.WriteMeta(env.cfg.Paths.StateDir, meta); err != nil {
+				env.log.Warn("instance metadata could not be written", "phase", "run_started", "error_code", "state_write", "reason", "io_error")
+			}
 		}
 	}
 	if lockErr != nil {

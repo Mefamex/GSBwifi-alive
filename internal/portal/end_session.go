@@ -160,6 +160,13 @@ func (p *Portal) EndSessionWithCredentials(ctx context.Context, tcKimlik, sifre 
 		}
 		return EndSessionRequested, nil
 	case code == http.StatusUnauthorized || code == http.StatusForbidden:
+		body, _ := readLimited(resp.Body, 64*1024)
+		if containsCaptcha(body) {
+			return EndSessionFailed, &Error{Code: CodeCaptchaRequired, Err: errors.New("portal requires human verification")}
+		}
+		if code == http.StatusForbidden {
+			return EndSessionFailed, &Error{Code: CodeLoginFailed, Err: fmt.Errorf("portal returned status %d", code)}
+		}
 		return EndSessionFailed, &Error{Code: CodeInvalidCredentials, Err: fmt.Errorf("portal returned status %d", code)}
 	default:
 		return EndSessionFailed, &Error{Code: CodeHTTPError, Err: fmt.Errorf("unexpected status %d", code)}

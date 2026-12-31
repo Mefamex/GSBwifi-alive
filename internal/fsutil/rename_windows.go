@@ -17,6 +17,12 @@ const (
 
 var procMoveFileExW = syscall.NewLazyDLL("kernel32.dll").NewProc("MoveFileExW")
 
+// RenameReplace atomically replaces newPath with oldPath, retrying briefly on
+// Windows sharing violations.
+func RenameReplace(oldPath, newPath string) error {
+	return renameReplace(oldPath, newPath)
+}
+
 func renameReplace(oldPath, newPath string) error {
 	oldPtr, err := syscall.UTF16PtrFromString(oldPath)
 	if err != nil {

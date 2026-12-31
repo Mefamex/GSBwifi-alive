@@ -44,14 +44,14 @@ func resolvePaths(goos string, getenv func(string) string, userHome func() (stri
 	case "darwin":
 		home, err := userHome()
 		if err != nil {
-			return Paths{}, fmt.Errorf("resolve home directory: %w", err)
+			return Paths{}, fmt.Errorf("kullanıcı ev dizini belirlenemedi: %w. GSBWIFI_CONFIG ile bir ayar yolu verin", err)
 		}
 		configDir := filepath.Join(home, "Library", "Application Support", "gsbwifi-alive")
 		return buildPaths(configDir, configDir, filepath.Join(home, "Library", "Logs", "gsbwifi-alive")), nil
 	default:
 		home, err := userHome()
 		if err != nil {
-			return Paths{}, fmt.Errorf("resolve home directory: %w", err)
+			return Paths{}, fmt.Errorf("kullanıcı ev dizini belirlenemedi: %w. GSBWIFI_CONFIG ile bir ayar yolu verin", err)
 		}
 		configHome := getenv("XDG_CONFIG_HOME")
 		if configHome == "" {

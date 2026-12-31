@@ -173,8 +173,8 @@ func TestLoginFormAfterAcceptedLogin(t *testing.T) {
 				t.Fatal(err)
 			}
 			if name == "form_only" {
-				if _, _, err := p.QuotaSession(context.Background(), "test-tc", "test-password"); CodeOf(err) != CodeInvalidCredentials {
-					t.Fatalf("err = %v, want invalid_credentials", err)
+				if _, _, err := p.QuotaSession(context.Background(), "test-tc", "test-password"); CodeOf(err) != CodeLoginFailed {
+					t.Fatalf("err = %v, want login_failed", err)
 				}
 				return
 			}

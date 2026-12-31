@@ -52,7 +52,7 @@ func cmdLogsInspect(args []string, stdout, stderr io.Writer) int {
 			} else {
 				fmt.Fprintf(stdout, "log_file: %s\n\n", target)
 				fmt.Fprintln(stdout, "(henüz log dosyası yok)")
-				fmt.Fprintln(stdout, "İpucu: `gsbwifi-alive run`, `once`, `check` veya `settings set` log oluşturur; `settings` ile ayarları kontrol edebilirsin.")
+				fmt.Fprintln(stdout, "İpucu: `gsbwifi-alive run`, `once`, `check` veya `logout` log oluşturur; `settings` ile ayarları kontrol edebilirsin.")
 			}
 			return exitOK
 		}

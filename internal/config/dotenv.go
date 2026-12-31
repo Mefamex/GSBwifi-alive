@@ -30,20 +30,42 @@ func ParseDotEnv(content string) map[string]string {
 }
 
 func parseDotEnvValue(value string) string {
-	if len(value) >= 2 {
-		switch {
-		case strings.HasPrefix(value, `"`) && strings.HasSuffix(value, `"`):
-			unquoted := value[1 : len(value)-1]
-			replacer := strings.NewReplacer(`\n`, "\n", `\r`, "\r", `\t`, "\t", `\"`, `"`, `\\`, `\`)
-			return replacer.Replace(unquoted)
-		case strings.HasPrefix(value, "'") && strings.HasSuffix(value, "'"):
-			return value[1 : len(value)-1]
+	if len(value) >= 1 && (value[0] == '"' || value[0] == '\'') {
+		quote := value[0]
+		if end, ok := findClosingQuote(value, quote); ok {
+			rest := strings.TrimSpace(value[end+1:])
+			if rest == "" || strings.HasPrefix(rest, "#") {
+				unquoted := value[1:end]
+				if quote == '"' {
+					replacer := strings.NewReplacer(`\n`, "\n", `\r`, "\r", `\t`, "\t", `\"`, `"`, `\\`, `\`)
+					return replacer.Replace(unquoted)
+				}
+				return unquoted
+			}
 		}
 	}
 	if idx := strings.Index(value, " #"); idx >= 0 {
 		value = value[:idx]
 	}
 	return strings.TrimSpace(value)
+}
+
+func findClosingQuote(s string, quote byte) (int, bool) {
+	escaped := false
+	for i := 1; i < len(s); i++ {
+		if quote == '"' && escaped {
+			escaped = false
+			continue
+		}
+		if quote == '"' && s[i] == '\\' {
+			escaped = true
+			continue
+		}
+		if s[i] == quote {
+			return i, true
+		}
+	}
+	return -1, false
 }
 
 // UpsertDotEnv returns original with the given keys replaced in place

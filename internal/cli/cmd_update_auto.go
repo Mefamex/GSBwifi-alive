@@ -228,6 +228,19 @@ func reportFailedUpdate(logDir string, p update.Pending, reason string, restoreE
 		return
 	}
 	logger.Warn("update rolled back", "phase", "update_apply", "error_code", "update_rolled_back",
-		"failed", p.To, "restored", p.From, "ok", restoreErr == nil, "detail", reason)
+		"failed", p.To, "restored", p.From, "ok", restoreErr == nil, "reason", safeRollbackReason(reason))
 	_ = closeLog()
+}
+
+func safeRollbackReason(reason string) string {
+	switch reason {
+	case "başlatılamadı":
+		return "exec_failed"
+	case "geçerli ayarları kabul etmedi":
+		return "config_rejected"
+	case "art arda erken kapandı":
+		return "repeated_early_exit"
+	default:
+		return "early_exit"
+	}
 }
