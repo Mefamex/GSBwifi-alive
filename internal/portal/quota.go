@@ -72,9 +72,11 @@ func (p *Portal) quotaWithClient(ctx context.Context, client *http.Client, tcKim
 }
 
 // errWebLoginRejected is for a portal that still asks for a login after it
-// seemed to accept one.
+// seemed to accept one. Because the rejection was not explicitly confirmed, it
+// reports CodeLoginFailed instead of CodeInvalidCredentials so quota login is
+// not suspended permanently on a transient redirect loop.
 func errWebLoginRejected() error {
-	return &Error{Code: CodeInvalidCredentials, Err: errors.New("portal web session login rejected")}
+	return &Error{Code: CodeLoginFailed, Err: errors.New("portal web session login did not complete")}
 }
 
 func (p *Portal) pageHasLoginForm(page string) bool {

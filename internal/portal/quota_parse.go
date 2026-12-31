@@ -64,11 +64,11 @@ func parseQuotaPackages(page string) (plugin.QuotaReport, error) {
 				}
 				current.RemainingQuotaMB = n
 				numericSeen[pkgIndex]["remaining"] = true
-			case "başlangıç tarihi", "start date":
+			case "baslangic tarihi", "start date":
 				current.StartDate = strings.TrimSpace(value)
 			case "sona erme tarihi", "son erme tarihi", "sona erme", "end date", "expiration date":
 				current.EndDate = strings.TrimSpace(value)
-			case "kalan kota zamanı", "remaining quota time", "remaining time":
+			case "kalan kota zamani", "remaining quota time", "remaining time":
 				current.RemainingTime = strings.TrimSpace(value)
 			}
 		}
@@ -109,7 +109,7 @@ func cleanHTMLText(value string) string {
 }
 
 func normalizeLabel(value string) string {
-	value = strings.TrimSpace(strings.ToLower(value))
+	value = strings.TrimSpace(fold(value))
 	value = strings.TrimSuffix(value, ":")
 	return strings.TrimSpace(value)
 }

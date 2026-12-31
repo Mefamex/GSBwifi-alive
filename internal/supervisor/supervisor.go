@@ -108,7 +108,7 @@ func Run(opts Options) int {
 			reason = "geçerli ayarları kabul etmedi"
 		}
 		if err != nil {
-			reason = fmt.Sprintf("başlatılamadı: %v", err)
+			reason = "başlatılamadı"
 		}
 		plugin.BeginRestart(opts.StateDir)
 		restoreErr := update.Rollback(stopCtx, opts.StateDir, pending, reason)
