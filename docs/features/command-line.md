@@ -3,7 +3,7 @@
 > **What It Does:** Gives terminal users one binary with Turkish help and output, stable exit codes, and small helper commands (`open`, `paths`, `version`).  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-27, commit `0aea0a4`  
+> **Last verified:** 2026-12-31, commit `bfee28b`  
 > **Verification command:** `go test -count=1 ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -44,6 +44,7 @@
 - A legacy line without an action, such as `--config x`, runs `once`, as the Python client did.
 - `status` exits with 0 whenever it can read the state; use the JSON fields, not the exit code. `once` and `check` have meaningful exit codes.
 - `open` needs `xdg-open` on Linux.
+- Known gaps in the rules of section 1: a wrong `--log-level`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_UPDATE_CHECK` or `GSBWIFI_AUTO_UPDATE` value gives an English message without a fixing command.
 
 ---
 

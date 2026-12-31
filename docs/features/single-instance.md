@@ -3,7 +3,7 @@
 > **What It Does:** Makes sure only one `run` works at a time, and lets a new one take over cleanly with `run --replace`; `stop` ends it.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-27, commit `0aea0a4`  
+> **Last verified:** 2026-12-31, commit `bfee28b`  
 > **Verification command:** `go test -race -count=1 -run 'Lock|Replace|Stop|Login' ./internal/plugin/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->

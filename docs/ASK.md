@@ -10,7 +10,7 @@
 
 | No | Question | Options / Proposal | Blocking? |
 | :--- | :--- | :--- | :--- |
-| Q-1 | (closed 2026-12-31: B, signature removed) Every install (automatic and `--apply`) requires the maintainer signature `checksums.txt.sig`; an unsigned release cannot be installed. Keep it? | A: keep (recommended, implemented) / B: SHA-256 only, as in wifiSentinel | Closed |
+| - | *Empty.* | | |
 
 ---
 
@@ -45,11 +45,11 @@ Mefamex kararları (2026-12-09): V-1 ... V-10 önerildiği gibi onaylandı. The 
 | D-12 | `quota` | Read-only `gsbwifi-alive quota` (+ `--json`): both packages, numeric MB, raw dates and remaining time, no PII; never ends the session. | Mefamex: "kota onaylıyorum". |
 | D-13 | Persistent quota | Quota in `status` / `check` / `plugin.Status` as additive fields (`quota_packages`, `last_quota_check_at`, `quota_stale`, `quota_error`), `schema_version` stays 1; refreshed every 5 minutes only while `run` is open; last known values kept on failure. Revision 2026-12-11: random 15-30 minute gap ([portal-quota](./ASKED/portal-quota.md)). | Approved by Mefamex (persistent quota integration). |
 | D-14 | Service / autostart | Never. The app does its job only while it is open. | Mefamex: never start it as a service; it works whenever the app is open. |
-| D-15 | Update check | Notify only by default (`update` and healthy-only background notice in `run`), plus explicit `gsbwifi-alive update --apply` self-update verified against `checksums.txt` SHA-256 over HTTPS; on by default, opt-out setting. | Agent (2026-12-09), revised by Mefamex (2026-12-13) to allow explicit verified self-update. Revision 2026-12-31 (Mefamex: "aynı wifiSentinel'deki gibi"): official builds update themselves after 72 h, on by default (`auto_update`). Revision 2026-12-31 (Mefamex): no signature check; SHA-256, candidate self-test, 72 h wait and way back stay (Q-1 closed). |
+| D-15 | Update check | Official builds update themselves 72 h after a release is first seen, on by default (`auto_update`); `update` only reports, `update --apply` installs at once. SHA-256 over HTTPS, candidate `self-test`, way back; no signature check. | Agent (2026-12-09): notify only. Mefamex (2026-12-13): explicit verified self-update. Mefamex (2026-12-31): automatic, "aynı wifiSentinel'deki gibi", and no maintainer signature. |
 | D-16 | Go minimum | Go 1.25 (x/sys v0.44.0 for GO-2026-5024); x/term not bumped (needs Go 1.26). Revision 2026-12-19: minimum Go 1.26, all dependencies raised by hand instead of merging the Dependabot PRs; release binaries are built with the newest stable Go. | Agent; security fix with the smallest toolchain jump. Revision: asked for by Mefamex. |
 | D-17 | Community PRs #1, #2 | Squash-merged. | Mefamex: "Evet, merge et". |
-| D-19 | Older Python implementation (was Q-2) | Removed from the developer machine (moved to the trash) on 2026-12-11; it never had a GitHub repository. Legacy Python-style CLI flags stay as aliases. | Mefamex: "bunu repodan da silebilirsin bilgisayarimdan da". |
 | D-18 | Push / release | The agent may push to `main` without asking; tag and GitHub release are done together with Mefamex at the end of the day. Revision 2026-12-11: v0.1.3 may be published before the live test ("hatta release bile yayınlayabiliriz"). Revision 2026-12-16: larger work goes through pull requests so it stays visible in the history; Mefamex decides on merge and release. | Mefamex (2026-12-09); "evet hepsini yap ama pr açarak yap ki geçmiş kayıtlarda da görünsün ne yaptığımız." (2026-12-16). |
+| D-19 | Older Python implementation (was Q-2) | Removed from the developer machine (moved to the trash) on 2026-12-11; it never had a GitHub repository. Legacy Python-style CLI flags stay as aliases. | Mefamex: "bunu repodan da silebilirsin bilgisayarimdan da". |
 | D-20 | Quota forecast and daily totals | `run` keeps quota reads and 31 days of totals in `history.json` on the computer; additive JSON fields, `schema_version` stays 1. | Approved by Mefamex with the 2026-12-16 proposal list. |
 | D-21 | Code signing | No paid certificate and no maintainer signature: releases carry `checksums.txt` and the build attestation. | Mefamex (2026-12-27): "ücretli sertifika alınmasın. imza olarak sadece benim imzam atılsın o kadar".  Revision 2026-12-31 (Mefamex): the maintainer signature is removed completely; a lost or far-away private key must not block releases or updates. Releases carry `checksums.txt` and the build attestation only. |
 
@@ -64,4 +64,4 @@ One line per decided topic; details in `docs/ASKED/`.
 - **Credential re-ask:** the double-click window tries new credentials once after first setup and asks again in place whenever they are rejected. ([credential-reask](./ASKED/credential-reask.md))
 - **No OS service:** never a service or autostart. ([no-os-service](./ASKED/no-os-service.md))
 - **Console output:** warnings stay on screen in a short, one-value-per-line form; the log file is unchanged. ([console-output](./ASKED/console-output.md))
-- **Automatic update:** as in wifiSentinel: on by default, 72 hours after first sight, way back if the new version fails; no maintainer signature (Q-1 closed). ([auto-update](./ASKED/auto-update.md))
+- **Automatic update:** as in wifiSentinel: on by default, 72 hours after first sight, way back if the new version fails; no maintainer signature. ([auto-update](./ASKED/auto-update.md))

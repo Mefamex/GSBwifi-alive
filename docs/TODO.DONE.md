@@ -12,11 +12,15 @@
 
 ---
 
+### 2026-12-31 17:52 +03:00 - Audit of the documents after v0.1.15
+- **Done:** two agents checked the tracked `.md` files; fixed stale text in ASK, ASKED, TODO, READMEs, STRUCTURE and feature documents, and ran the due continuous checks.
+- **Verification:** `make verify` exit 0; `sha256sum -c` and `gh attestation verify` for all v0.1.15 assets; no broken relative link.
+
 ### 2026-12-31 17:41 +03:00 - Publish v0.1.15 without the maintainer signature
 - **Done:** the unpublished first draft and tag were removed and v0.1.15 re-tagged at `4fcbb5c`; immutable releases turned on; published; the official Linux binary installed on the maintainer computer.
 - **Verification:** draft tried in the Windows 11 VM (`version`, `self-test`, `update`, first-run window) plus a self-update with a test build of the same commit; checksum and attestation of the Linux archive; `update` reports current. Live `once` on GSBWIFI passed at 17:21 with the previous local build (`48a7ad4`).
 
-### 2026-12-31 - Remove the maintainer signature
+### 2026-12-31 17:04 +03:00 - Remove the maintainer signature
 - **Done:** updates check SHA-256, the candidate's `version` and `self-test` only; signing script, public key and signature code deleted (`docs/ASKED/auto-update.md`). v0.1.15 is to be tagged again without it.
 - **Verification:** `make verify`, `make staticcheck`, `go vet ./...` for windows, darwin and linux exit 0.
 
@@ -67,8 +71,4 @@
 ### 2026-12-28 01:02 +03:00 - status `running` needs the run lock
 - **Changes:** `status` reports `running: false` for a state file whose PID was reused after a killed `run` (found in the review of PR #63).
 - **Verification:** `make verify` → exit 0; new test fails without the check. Not tried on Windows.
-
-### 2026-12-28 00:34 +03:00 - v0.1.13 published
-- **Changes:** tag `v0.1.13` on `a072b76` (PR #64); Mefamex signed the draft with `scripts/sign-release.sh`; published after the release run finished green.
-- **Verification:** `sha256sum -c checksums.txt` and `gh attestation verify` ok for the six archives (attestation also for `checksums.txt`); `ssh-keygen -Y verify` of the uploaded `checksums.txt.sig` against `release-signers` ok; Linux binary reports v0.1.13. Not tried on GSBWIFI or Windows.
 

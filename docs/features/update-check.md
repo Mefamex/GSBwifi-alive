@@ -3,7 +3,7 @@
 > **What It Does:** Finds newer GitHub releases; `run` installs them by itself after 72 hours, `update --apply` at once, both only when the SHA-256 and the new version's self-test are fine.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-31 on Linux (tests and a scripted terminal; Windows and macOS only compiled)  
+> **Last verified:** 2026-12-31 on Linux (tests and a scripted terminal) and Windows 11 (VM, test builds, double-click window); macOS only compiled  
 > **Verification command:** `go test -race -count=1 ./internal/update/ ./internal/supervisor/ ./internal/selftest/ ./internal/plugin/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->

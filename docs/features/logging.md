@@ -10,7 +10,20 @@
 
 ---
 
-## Where logs live
+## 1. Invariants (DO NOT)
+
+Never logged:
+
+- `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`, portal password, generated form bodies, session cookies, `JSESSIONID`, `Authorization`, tokens, API keys, private keys.
+- Portal response bodies; login/logout response bodies; CAPTCHA/OTP challenges are detected, not printed or solved.
+- Checksum-valid T.C. Kimlik No values are masked. Obvious `password`, `sifre`, `secret`, `token`, `authorization`, `cookie`, `jsessionid`, `sessionid`, `api_key`, `private_key`, `GSBWIFI_SIFRE`, `GSBWIFI_TC_KIMLIK` key=value forms are redacted in `logs inspect`.
+- Application logs do not print raw `portal.Error.Err`; they print classified `error_code`, `reason`, `http_status`, `phase`, host-only fields.
+
+---
+
+## 2. How It Works
+
+### Where logs live
 
 ```bash
 gsbwifi-alive paths --json
@@ -23,23 +36,7 @@ The active file is `gsbwifi-alive.log`. Rotated siblings are `gsbwifi-alive.log.
 
 The console (stderr) shows warnings and errors only, in a short form: time, level and message, then one value per line. Fields that only matter in the file (app, version, OS, cycle ids, durations) are left out, and so is the repeated `connectivity cycle` summary. `-v` or `--log-level debug` shows every record with every field. In a `run` window the quota warnings are left to the Turkish notice. The file keeps every record on one `key=value` line.
 
-To set detail:
-
-```yaml
-log_level: debug   # debug | info | warn | error
-```
-
-or:
-
-```bash
-GSBWIFI_LOG_LEVEL=debug gsbwifi-alive run
-gsbwifi-alive check --log-level debug
-gsbwifi-alive once --log-level debug
-```
-
-`debug` adds source file/line. `warn` + `error` reduce output; `debug` is best for diagnosing a reproducible issue.
-
-## Common log fields
+### Common log fields
 
 Every `logx.Setup` record has `app`, `version`, `os`, `arch`, `component`, `time`, `level`, `msg`. `component` is the command that writes the log: `run`, `once`, `check` or `logout` (other commands write no log).
 
@@ -71,30 +68,7 @@ Cycle fields:
 
 A healthy check writes one INFO line (`connectivity cycle`). `cycle started`, `connectivity check completed` and `next cycle scheduled` are DEBUG for healthy checks; the last two stay INFO when something is wrong. A check cut off because the program is stopping is neither logged as a problem nor counted as an outage; `state.json` keeps the last real result.
 
-## What happens on common problems
-
-| Problem | What to look for | Typical fix |
-| :--- | :--- | :--- |
-| `invalid_credentials` / `reason=portal_rejected_credentials` | `phase=login`, `http_status=401`, failure redirect or rejection text, `portal_host` | Check `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`, `settings show`, re-save `settings set`; never share `.env`. |
-| `login_failed` / `reason=unrecognized_login_response` | `phase=login`, `http_status=200` (no success text) or `403` | Not a confirmed password rejection, so automatic login keeps retrying with backoff. If it repeats, check `portal.success_text` and the portal page; send `logs inspect --json`. |
-| `quota_error` in `status` / `check` | `phase=quota`, `quota_stale=true`, `last_quota_check_at` | Quota is refreshed every 15-30 minutes (random) only while `run` is open; last known packages are kept. `quota_unsupported` means the running build has no quota provider. Run `gsbwifi-alive quota` for a live read. |
-| `http_error` / `reason=quota_page_unrecognized` | `phase=quota`, `http_status=0`, `quota_error=http_error` | The portal quota page or a value on it was not understood (changed layout, or wording such as "unlimited"); no page text is logged. Login and internet are not affected and the last known quota is kept. Run `gsbwifi-alive quota`; if it repeats, report the page wording without personal data. |
-| `quota_error=invalid_credentials` while `connected` / `reason=credentials_rejected` | `phase=quota`: one `quota refresh failed`, one stop notice, then `quota refresh skipped: login is suspended` (debug) | The portal rejected the credentials for the quota read, or automatic login was already stopped; the internet still works. No credentials are sent for the quota until they change. Re-save `settings set`; `run` picks it up on the next check. If the credentials are correct, restart `run` to try again. `reason=config_reload_failed` (debug, `phase=login`, once per change) means the changed configuration could not be loaded: check `config.yaml` and `.env`. |
-| `quota_error=captcha_required` while `connected` / `reason=captcha_repeated` | `phase=quota`, stop notice after 3 CAPTCHA answers in a row | Open the portal in a browser, complete the verification, then restart `run`. The internet connection is not affected. |
-| `captcha_required` / `reason=captcha_or_otp` | `phase=login`, `check_status=portal_login_needed`, backoff | Open portal manually; complete CAPTCHA/OTP; no auto-solving. Do not retry aggressively. |
-| `timeout` | `phase`, `duration_ms`, `reason=timeout` | Check Wi-Fi/router, test_url + portal reachability, portal slowness; check `check_interval`. |
-| `timeout`, then `reason=silent_probe_portal_reachable` | `phase=portal_check`, `portal_host` | Normal after a logout: the network drops HTTP instead of redirecting, the portal is up, so a login follows. `reason=silent_login_paused` (debug) means 3 such logins did not help; the next one is at most 15 minutes away. |
-| `network_error` | `reason=dns|connection_refused|connection_reset|network_unreachable|connection_closed`, `phase`, `check_status` | DNS/router, IPv4/IPv6, VPN/proxy, captive portal interception, portal host. |
-| `tls_error` | `reason=tls_certificate|tls_hostname`, `portal_host` | System clock, certificate chain, hostname, corporate TLS inspection. Never disable TLS verification. |
-| `cross_host_redirect` | `location_host`, `portal_host`, `login_url`, `test_url` | Correct `login_url` to configured portal host; investigate redirects; cross-host redirects are not followed. |
-| `http_error` | `http_status`, `reason=http_4xx|http_5xx`, `phase`, `check_status`, `location_host` | Compare portal/test URLs in browser; inspect server/portal status; invalid portal responses. |
-| `login_failed` + `verify_status` | `phase=verify`, `verify_status`, `location_host`, `error_code`, `reason=login_not_effective` | Login POST may be accepted but internet check still portal/disconnected; verify portal session, success_text, captive portal. |
-| `not_on_target_network` | `on_target_network=false`, `current_ssid`, `target_ssid`, `error_code`, `reason` | Correct `target_ssid`, Wi-Fi permission, SSID name; or remove `target_ssid`. Portal detection does not require SSID. |
-| `status_write` | `phase=status_write`, `reason=permission_denied|disk_full|file_locked|io_error`, `state_path` | Check `paths`, directory permissions, disk, antivirus/locks. |
-| `disconnected` | `check_status`, `check_stage`, `reason`, `on_target_network`, `internet_online` | Determine offline vs portal vs filter; run `check`. |
-| `captive portal detected` | `check_status=portal_login_needed`, `portal_host`, `location_host`, `cycle_id` | Follow `phase=login` + `phase=verify`. |
-
-## Diagnostic command
+### Diagnostic command
 
 ```bash
 # Local rotated logs
@@ -127,7 +101,54 @@ If a friend sends only `gsbwifi-alive.log`, include rotated `.1`...`.4` when the
 
 Skipped quota refreshes (`quota refresh skipped`, normal away from GSBWIFI) are not listed as problems.
 
-## Safe sharing
+---
+
+## 3. Settings and Environment Variables
+
+To set detail:
+
+```yaml
+log_level: debug   # debug | info | warn | error
+```
+
+or:
+
+```bash
+GSBWIFI_LOG_LEVEL=debug gsbwifi-alive run
+gsbwifi-alive check --log-level debug
+gsbwifi-alive once --log-level debug
+```
+
+`debug` adds source file/line. `warn` + `error` reduce output; `debug` is best for diagnosing a reproducible issue.
+
+---
+
+## 4. Limits and Gotchas
+
+### What happens on common problems
+
+| Problem | What to look for | Typical fix |
+| :--- | :--- | :--- |
+| `invalid_credentials` / `reason=portal_rejected_credentials` | `phase=login`, `http_status=401`, failure redirect or rejection text, `portal_host` | Check `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`, `settings show`, re-save `settings set`; never share `.env`. |
+| `login_failed` / `reason=unrecognized_login_response` | `phase=login`, `http_status=200` (no success text) or `403` | Not a confirmed password rejection, so automatic login keeps retrying with backoff. If it repeats, check `portal.success_text` and the portal page; send `logs inspect --json`. |
+| `quota_error` in `status` / `check` | `phase=quota`, `quota_stale=true`, `last_quota_check_at` | Quota is refreshed every 15-30 minutes (random) only while `run` is open; last known packages are kept. `quota_unsupported` means the running build has no quota provider. Run `gsbwifi-alive quota` for a live read. |
+| `http_error` / `reason=quota_page_unrecognized` | `phase=quota`, `http_status=0`, `quota_error=http_error` | The portal quota page or a value on it was not understood (changed layout, or wording such as "unlimited"); no page text is logged. Login and internet are not affected and the last known quota is kept. Run `gsbwifi-alive quota`; if it repeats, report the page wording without personal data. |
+| `quota_error=invalid_credentials` while `connected` / `reason=credentials_rejected` | `phase=quota`: one `quota refresh failed`, one stop notice, then `quota refresh skipped: login is suspended` (debug) | The portal rejected the credentials for the quota read, or automatic login was already stopped; the internet still works. No credentials are sent for the quota until they change. Re-save `settings set`; `run` picks it up on the next check. If the credentials are correct, restart `run` to try again. `reason=config_reload_failed` (debug, `phase=login`, once per change) means the changed configuration could not be loaded: check `config.yaml` and `.env`. |
+| `quota_error=captcha_required` while `connected` / `reason=captcha_repeated` | `phase=quota`, stop notice after 3 CAPTCHA answers in a row | Open the portal in a browser, complete the verification, then restart `run`. The internet connection is not affected. |
+| `captcha_required` / `reason=captcha_or_otp` | `phase=login`, `check_status=portal_login_needed`, backoff | Open portal manually; complete CAPTCHA/OTP; no auto-solving. Do not retry aggressively. |
+| `timeout` | `phase`, `duration_ms`, `reason=timeout` | Check Wi-Fi/router, test_url + portal reachability, portal slowness; check `check_interval`. |
+| `timeout`, then `reason=silent_probe_portal_reachable` | `phase=portal_check`, `portal_host` | Normal after a logout: the network drops HTTP instead of redirecting, the portal is up, so a login follows. `reason=silent_login_paused` (debug) means 3 such logins did not help; the next one is at most 15 minutes away. |
+| `network_error` | `reason=dns|connection_refused|connection_reset|network_unreachable|connection_closed`, `phase`, `check_status` | DNS/router, IPv4/IPv6, VPN/proxy, captive portal interception, portal host. |
+| `tls_error` | `reason=tls_certificate|tls_hostname`, `portal_host` | System clock, certificate chain, hostname, corporate TLS inspection. Never disable TLS verification. |
+| `cross_host_redirect` | `location_host`, `portal_host`, `login_url`, `test_url` | Correct `login_url` to configured portal host; investigate redirects; cross-host redirects are not followed. |
+| `http_error` | `http_status`, `reason=http_4xx|http_5xx`, `phase`, `check_status`, `location_host` | Compare portal/test URLs in browser; inspect server/portal status; invalid portal responses. |
+| `login_failed` + `verify_status` | `phase=verify`, `verify_status`, `location_host`, `error_code`, `reason=login_not_effective` | Login POST may be accepted but internet check still portal/disconnected; verify portal session, success_text, captive portal. |
+| `not_on_target_network` | `on_target_network=false`, `current_ssid`, `target_ssid`, `error_code`, `reason` | Correct `target_ssid`, Wi-Fi permission, SSID name; or remove `target_ssid`. Portal detection does not require SSID. |
+| `status_write` | `phase=status_write`, `reason=permission_denied|disk_full|file_locked|io_error`, `state_path` | Check `paths`, directory permissions, disk, antivirus/locks. |
+| `disconnected` | `check_status`, `check_stage`, `reason`, `on_target_network`, `internet_online` | Determine offline vs portal vs filter; run `check`. |
+| `captive portal detected` | `check_status=portal_login_needed`, `portal_host`, `location_host`, `cycle_id` | Follow `phase=login` + `phase=verify`. |
+
+### Safe sharing
 
 1. Prefer:
 
@@ -147,17 +168,26 @@ gsbwifi-alive logs --export --redact-level standard
 
 `logs inspect` removes obvious passwords/tokens/cookies/authorization values and checksum-valid T.C. Kimlik No values, and replaces Wi-Fi names, user folder names, IP/MAC and e-mail addresses with per-report codes. `logs --export` additionally applies strict/standard anonymization for SSID/BSSID/MAC/IP/email/hostname/user/local literals + known secrets. **Do not send `.env`, `config.yaml` secrets, screenshots of credentials, raw portal responses, or raw logs if leakage is suspected.**
 
-## What is never logged
+---
 
-- `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`, portal password, generated form bodies, session cookies, `JSESSIONID`, `Authorization`, tokens, API keys, private keys.
-- Portal response bodies; login/logout response bodies; CAPTCHA/OTP challenges are detected, not printed or solved.
-- Checksum-valid T.C. Kimlik No values are masked. Obvious `password`, `sifre`, `secret`, `token`, `authorization`, `cookie`, `jsessionid`, `sessionid`, `api_key`, `private_key`, `GSBWIFI_SIFRE`, `GSBWIFI_TC_KIMLIK` key=value forms are redacted in `logs inspect`.
-- Application logs do not print raw `portal.Error.Err`; they print classified `error_code`, `reason`, `http_status`, `phase`, host-only fields.
+## 5. How to Test
 
-## Source pointers
+Verification command above; manual: `gsbwifi-alive logs inspect`.
+
+---
+
+## 6. Related Files
 
 - `internal/logx/logger.go`, `console.go`, `secret.go`, `rotate.go`, `export.go`, `export_zip.go`, `redact.go`
 - `internal/logx/analyze*.go` (`analyze_outages.go`), `internal/cli/cmd_logs.go`, `internal/cli/cmd_logs_inspect.go`
 - `internal/daemon/cyclelog.go`, `portal_steps.go`, `events.go`, `outage.go`, `history.go`
 - `internal/portal/check.go`, `login.go`, `reason.go`
 - `internal/cli/cmd_check.go`, `cmd_once.go`, `cmd_run.go`, `cmd_logout.go`, `settings*.go`
+
+---
+
+## 7. Links
+
+- **Decisions:** `docs/ASK.md` V-9, V-10, [`docs/ASKED/console-output.md`](../ASKED/console-output.md)
+- **Open tasks:** None
+- **History:** `docs/TODO.DONE.md` and `docs/archive/todo.done/2026-12.md`
