@@ -12,11 +12,15 @@
 
 ---
 
+### 2026-12-31 04:03 +03:00 - Update, Windows and GSBWIFI checks of the night
+- **Done:** automatic update tried in the Windows 11 VM with a throwaway key (double-click window: v0.9.1 to v0.9.2 in the same window, previous binary kept, closing the window ended both processes); Ctrl+C and lone Esc in the password prompt; live `check`, `once`, `quota`, `logout`, `run`, `stop` on GSBWIFI from Linux with `48a7ad4`.
+- **Found:** the live login was accepted by the portal but not effective (open item in `TODO.md`); `run`, `status` and `stop` behaved as expected.
+
 ### 2026-12-31 03:01 +03:00 - Automatic update with signature check
 - **Changes:** design of wifiSentinel ported: 72 h wait, candidate `self-test`, supervisor in the same terminal, way back, `auto_update`; every install verifies `checksums.txt.sig`. Signature check awaits approval (`docs/ASK.md` Q-1).
 - **Verification:** `make verify`, `make staticcheck`, `go vet` for windows, darwin, linux; real builds updated over loopback (`TestRealProgramUpdatesItself`) and in a scripted Linux terminal (Ctrl+C, SIGTERM, SIGINT, SIGHUP: exit 0, no process left). Windows and macOS not run.
 
-### 2026-12-30 22:25 +03:00 - Windows live test and first-run polish (not committed)
+### 2026-12-30 22:25 +03:00 - Windows live test and first-run polish
 - **Changes:** on Windows 11 (VMware, USB Wi-Fi, GSBWIFI) v0.1.14 passed first-run setup, offline SmartScreen, login, quota, second-`run` refusal, logout and automatic re-login, close and reopen, log export with no T.C. number; a local mock portal covered wrong password and `stop`. Fixed: `*` on password entry, the "next step" line in the first run, the doubled quota warning, `logs inspect` noise, pid in `status`; READMEs describe the offline SmartScreen window.
 - **Verification:** `make verify` exit 0; `go vet` for windows, darwin, linux; `*` entry tried on Linux and Windows terminals.
 
@@ -68,6 +72,3 @@
 - **Changes:** the T.C. number can be read from stdin, so it stays out of the process list; a UTF-8 BOM before piped input is skipped (PR #62).
 - **Verification:** `make verify` → exit 0. A second agent reviewed it (test gap and BOM case fixed); not tried on Windows or on GSBWIFI.
 
-### 2026-12-27 18:25 +03:00 - v0.1.12 published
-- **Changes:** tag `v0.1.12` on `642c517` (PR #60); the draft was signed with `scripts/sign-release.sh` (first real use) and published after the release run finished green.
-- **Verification:** `sha256sum -c checksums.txt` and `gh attestation verify` ok for the six archives (attestation also for `checksums.txt`); `ssh-keygen -Y verify` of the uploaded `checksums.txt.sig` against `release-signers` ok; Linux binary reports v0.1.12; `govulncheck -mode=binary` → no vulnerabilities. Not tried on the real GSBWIFI network.
