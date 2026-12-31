@@ -5,10 +5,13 @@
 package supervisor
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"os/signal"
+	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 	"github.com/Mefamex/GSBwifi-alive/internal/update"
@@ -19,7 +22,22 @@ import (
 const (
 	ExitHandoff        = 75 // a newer version is installed, start it
 	ExitAlreadyRunning = 76 // another run holds the lock; not a failure
+	ExitConfig         = 77 // the user's settings are invalid; not a failure
 )
+
+// healthWindow is a variable for the tests.
+var healthWindow = update.HealthWindow()
+
+// PublicCode turns an exit code of `run` into the one the user sees.
+func PublicCode(code int) int {
+	switch code {
+	case ExitHandoff: // only left over when the user stopped the restart
+		return 0
+	case ExitAlreadyRunning, ExitConfig:
+		return 1
+	}
+	return code
+}
 
 // envSupervised marks the program started by a supervisor.
 const envSupervised = "GSBWIFI_SUPERVISED"
@@ -44,6 +62,8 @@ func Run(opts Options) int {
 	signals := make(chan os.Signal, 4)
 	signal.Notify(signals, opts.Signals...)
 	defer signal.Stop(signals)
+	stopCtx, cancel := signal.NotifyContext(context.Background(), opts.Signals...)
+	defer cancel()
 	defer plugin.EndRestart(opts.StateDir)
 
 	for {
@@ -55,21 +75,23 @@ func Run(opts Options) int {
 		// Only the version started now can be blamed for its exit: a later
 		// `update --apply` may leave another update pending.
 		started, unproven := update.LoadPending(opts.StateDir)
+		start := time.Now()
 		code, stopped, err := runChild(opts, signals)
 		switch {
 		case err != nil:
 		case stopped:
-			return max(code, 0) // -1: ended by the signal itself
+			return PublicCode(max(code, 0)) // -1: ended by the signal itself
 		case code == 0:
 			return 0
-		case code == ExitAlreadyRunning:
-			return 1
+		case code == ExitAlreadyRunning, code == ExitConfig:
+			return PublicCode(code)
 		case code == ExitHandoff:
 			continue
 		}
 
 		pending, still := update.LoadPending(opts.StateDir)
-		if !unproven || !still || pending.To != started.To {
+		late := err == nil && time.Since(start) >= healthWindow
+		if !unproven || !still || pending.To != started.To || late {
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "program başlatılamadı: %v\n", err)
 			}
@@ -83,7 +105,13 @@ func Run(opts Options) int {
 			reason = fmt.Sprintf("başlatılamadı: %v", err)
 		}
 		plugin.BeginRestart(opts.StateDir)
-		restoreErr := update.Rollback(opts.StateDir, pending, reason)
+		restoreErr := update.Rollback(stopCtx, opts.StateDir, pending, reason)
+		if errors.Is(restoreErr, update.ErrSuperseded) {
+			continue // start the version installed meanwhile
+		}
+		if stopCtx.Err() != nil && restoreErr != nil {
+			return 0
+		}
 		opts.OnFailure(pending, reason, restoreErr)
 		if restoreErr != nil {
 			return 1

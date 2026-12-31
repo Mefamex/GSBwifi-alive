@@ -1,6 +1,7 @@
 package update
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -23,8 +24,15 @@ const (
 	maxStarts = 2
 )
 
+// healthPoll is how often a version waiting for a connection looks again; a
+// variable for the tests.
+var healthPoll = time.Second
+
 // ErrBusy means another process is installing an update.
 var ErrBusy = errors.New("başka bir güncelleme sürüyor")
+
+// ErrSuperseded means another update replaced the one to undo.
+var ErrSuperseded = errors.New("bu arada başka bir sürüm kuruldu")
 
 // Pending describes an installed update that has not proven itself yet. It is
 // written before the program file changes, so an interrupted update can always
@@ -55,22 +63,33 @@ func removePending(stateDir string) { _ = os.Remove(filepath.Join(stateDir, pend
 // RecordStart counts a start of a new version that no supervisor watches (for
 // example after a reboot), before anything else can fail. When the version
 // already failed maxStarts times it is undone; undone reports that, and the
-// caller must exit. err means it had to be undone and could not.
+// caller must exit. err means it had to be undone and could not. While another
+// process installs an update the record belongs to that one and stays as it is.
 func RecordStart(stateDir, current string) (p Pending, undone bool, err error) {
+	if _, ok := LoadPending(stateDir); !ok {
+		return Pending{}, false, nil
+	}
+	lock, err := lockApply(context.Background(), stateDir, time.Second)
+	if err != nil {
+		return Pending{}, false, nil
+	}
+	defer func() { _ = lock.Release() }()
 	p, ok := LoadPending(stateDir)
-	if !ok {
+	switch {
+	case !ok:
 		return p, false, nil
-	}
-	if p.From == current {
-		// The swap never happened, or the user put the old file back.
-		removePending(stateDir)
+	case p.From == current:
+		// The swap never happened, or the user put the old file back. But this
+		// process may also have started just before the swap: then the record
+		// is the only way back.
+		if !p.swapped() {
+			removePending(stateDir)
+		}
 		return p, false, nil
-	}
-	if p.To != current {
+	case p.To != current:
 		return p, false, nil
-	}
-	if p.Starts >= maxStarts {
-		err = Rollback(stateDir, p, fmt.Sprintf("%d kez açılıp %s dolmadan kapandı", p.Starts, healthWindow))
+	case p.Starts >= maxStarts:
+		err = rollbackLocked(stateDir, p, fmt.Sprintf("%d kez açılıp %s dolmadan kapandı", p.Starts, healthWindow))
 		return p, err == nil, err
 	}
 	p.Starts++
@@ -78,26 +97,58 @@ func RecordStart(stateDir, current string) (p Pending, undone bool, err error) {
 	return p, false, nil
 }
 
-// ForgetStart takes back one RecordStart after a clean exit, so closing the
-// program early never counts against a healthy version.
+// swapped reports whether the program file differs from its backup.
+func (p Pending) swapped() bool {
+	backup, err := os.ReadFile(p.Backup)
+	if err != nil {
+		return !errors.Is(err, os.ErrNotExist)
+	}
+	program, err := os.ReadFile(p.Binary)
+	return err != nil || !bytes.Equal(program, backup)
+}
+
+// ForgetStart takes back one RecordStart after an exit that says nothing
+// against the version, such as closing the program early.
 func ForgetStart(stateDir, current string) {
-	if p, ok := LoadPending(stateDir); ok && p.To == current && p.Starts > 0 {
-		p.Starts--
+	changeStarts(stateDir, current, func(n int) int { return max(n-1, 0) })
+}
+
+func changeStarts(stateDir, current string, change func(int) int) {
+	if p, ok := LoadPending(stateDir); !ok || p.To != current {
+		return
+	}
+	lock, err := lockApply(context.Background(), stateDir, applyLockWait)
+	if err != nil {
+		return
+	}
+	defer func() { _ = lock.Release() }()
+	if p, ok := LoadPending(stateDir); ok && p.To == current && change(p.Starts) != p.Starts {
+		p.Starts = change(p.Starts)
 		_ = writeState(stateDir, pendingName, p)
 	}
 }
 
+// HealthWindow is how long a new version must stay up; an error after it is
+// not blamed on the update.
+func HealthWindow() time.Duration { return healthWindow }
+
 // ConfirmWhenHealthy blocks until this version has been up for the health
-// window, then drops the way back. It returns false when there was nothing to
-// confirm or ctx ended first.
-func ConfirmWhenHealthy(ctx context.Context, stateDir, current string) bool {
+// window and isHealthy reports a working connection, then drops the way back.
+// Without a connection the way back stays, but the start no longer counts as a
+// failed one. It returns false when there was nothing to confirm or ctx ended
+// first.
+func ConfirmWhenHealthy(ctx context.Context, stateDir, current string, isHealthy func() bool) bool {
 	if p, ok := LoadPending(stateDir); !ok || p.To != current {
 		return false
 	}
-	select {
-	case <-ctx.Done():
+	if !waitContext(ctx, healthWindow) {
 		return false
-	case <-time.After(healthWindow):
+	}
+	changeStarts(stateDir, current, func(int) int { return 0 })
+	for !isHealthy() {
+		if !waitContext(ctx, healthPoll) {
+			return false
+		}
 	}
 	lock, err := lockApply(ctx, stateDir, applyTimeout)
 	if err != nil {
@@ -114,18 +165,43 @@ func ConfirmWhenHealthy(ctx context.Context, stateDir, current string) bool {
 	return true
 }
 
-// Rollback restores the previous program and blacklists the failed version.
-// After an error the update stays pending and nothing is lost. A blacklist that
-// cannot be written does not undo the restore.
-func Rollback(stateDir string, p Pending, reason string) error {
+func waitContext(ctx context.Context, d time.Duration) bool {
+	select {
+	case <-ctx.Done():
+		return false
+	case <-time.After(d):
+		return true
+	}
+}
+
+// Rollback restores the previous program and blacklists the failed version. It
+// waits for a running installation; when that one replaced p, nothing is
+// restored and the error is ErrSuperseded. After any error the update stays
+// pending and nothing is lost.
+func Rollback(ctx context.Context, stateDir string, p Pending, reason string) error {
+	lock, err := lockApply(ctx, stateDir, applyTimeout)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = lock.Release() }()
+	if now, ok := LoadPending(stateDir); !ok || now.To != p.To || now.From != p.From {
+		return ErrSuperseded
+	}
+	return rollbackLocked(stateDir, p, reason)
+}
+
+// rollbackLocked needs the apply lock. The record goes last, so an interruption
+// never leaves a changed program without it. A blacklist that cannot be written
+// does not undo the restore.
+func rollbackLocked(stateDir string, p Pending, reason string) error {
 	if err := restore(p); err != nil {
 		return err
 	}
-	removePending(stateDir)
 	var list []failedUpdate
 	readState(stateDir, blacklistName, &list)
 	list = append(list, failedUpdate{Version: p.To, FailedAt: time.Now().UTC(), Reason: reason})
 	_ = writeState(stateDir, blacklistName, list)
+	removePending(stateDir)
 	return nil
 }
 

@@ -124,6 +124,20 @@ func TestAutoIgnoresUnsignedDeletedAndBlacklisted(t *testing.T) {
 	assertTargetUnchanged(t, f.opts.TargetPath)
 }
 
+func TestAutoAsksAgainBeforeInstalling(t *testing.T) {
+	f := newAutoFixture(t)
+	f.check(t)
+	f.server = f.server.Add(73 * time.Hour)
+	f.opts.Wanted = func() bool { return false } // switched off during the download
+	if res, err := Auto(context.Background(), f.opts); !errors.Is(err, ErrNotWanted) || res.Installed {
+		t.Fatalf("%+v %v", res, err)
+	}
+	assertTargetUnchanged(t, f.opts.TargetPath)
+	if _, ok := LoadPending(f.opts.StateDir); ok {
+		t.Fatal("record written for an update that was not installed")
+	}
+}
+
 func TestAutoDue(t *testing.T) {
 	dir := t.TempDir()
 	now := time.Date(2027, 1, 10, 0, 0, 0, 0, time.UTC)

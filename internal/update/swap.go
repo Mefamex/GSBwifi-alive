@@ -22,12 +22,17 @@ func fileVersion(v string) string {
 // <exe>.old-X.Y.Z. The version in the name matters on Windows: a backup that is
 // still running cannot be overwritten by the next update.
 func swap(stateDir, exe, candidate, from, to string) error {
+	previous, hadPrevious := LoadPending(stateDir)
 	p := Pending{From: from, To: to, Binary: exe, Backup: exe + ".old-" + fileVersion(from)}
 	if err := writeState(stateDir, pendingName, p); err != nil {
 		return fmt.Errorf("güncelleme kaydı yazılamadı: %w", err)
 	}
 	err := replaceProgram(exe, candidate, p.Backup)
-	if err != nil {
+	switch {
+	case err == nil:
+	case hadPrevious: // the installed version still needs its own way back
+		_ = writeState(stateDir, pendingName, previous)
+	default:
 		removePending(stateDir)
 	}
 	return err

@@ -28,44 +28,60 @@ func autoUpdates(cfg *config.Config) bool {
 
 func installTime(at time.Time) string { return at.Local().Format("2006-01-02 15:04") }
 
+// validConfig loads the settings as `run` would at its next start.
+func validConfig(configPath string) (*config.Config, error) {
+	cfg, err := config.Load(config.LoadOptions{ConfigFile: configPath})
+	if err != nil {
+		return nil, err
+	}
+	return cfg, cfg.Validate()
+}
+
 // watchUpdates looks for a new release once a day while the connection is
 // healthy. It returns true when a newer version was installed and run must
-// restart into it. Where automatic updates are off it prints one notice.
-func watchUpdates(ctx context.Context, env *runtimeEnv, stdout io.Writer, isHealthy func() bool) bool {
+// restart into it. Where automatic updates are off it prints one notice per
+// release. The settings are read again each time, so a change counts at once;
+// while they are invalid nothing is checked, installed or restarted.
+func watchUpdates(ctx context.Context, env *runtimeEnv, configPath string, stdout io.Writer, isHealthy func() bool) bool {
 	if version == "" || version == "dev" {
 		return false
 	}
-	auto := autoUpdates(env.cfg)
 	stateDir := env.cfg.Paths.StateDir
-	announced := ""
+	wanted := func() bool {
+		cfg, err := validConfig(configPath)
+		return err == nil && autoUpdates(cfg)
+	}
+	announced, notified := "", ""
 	for wait := updateFirstLook; sleepContext(ctx, wait); wait = updateLook {
 		for !isHealthy() {
 			if !sleepContext(ctx, updateRetry) {
 				return false
 			}
 		}
-		if !auto {
+		cfg, err := validConfig(configPath)
+		if err != nil || !cfg.UpdateCheck {
+			continue
+		}
+		if !autoUpdates(cfg) {
 			res := update.Check(ctx, update.Options{Current: version, CacheDir: stateDir})
-			if res.UpdateAvailable {
+			if res.UpdateAvailable && notified != res.Latest {
+				notified = res.Latest
 				env.log.Info("update available", "phase", "update_check", "latest", res.Latest, "url", res.URL)
 				fmt.Fprintf(stdout, "Yeni sürüm var: %s (kurulu: %s) - %s (kurmak için: gsbwifi-alive update --apply)\n", res.Latest, version, res.URL)
-				return false
 			}
 			continue
 		}
 		if !update.AutoDue(stateDir, time.Now()) {
 			continue
 		}
-		res, err := update.Auto(ctx, update.ApplyOptions{Current: version, StateDir: stateDir})
+		res, err := update.Auto(ctx, update.ApplyOptions{Current: version, StateDir: stateDir, Wanted: wanted})
 		switch {
 		case err != nil:
 			logUpdateError(env.log, res.Latest, err)
 		case res.Installed:
 			env.log.Info("update installed", "phase", "update_apply", "from", version, "latest", res.Latest)
-			for !isHealthy() {
-				if !sleepContext(ctx, time.Second) {
-					return false
-				}
+			if !waitForRestart(ctx, configPath, isHealthy) {
+				continue
 			}
 			fmt.Fprintf(stdout, "Güncelleniyor: %s -> %s. Program bu pencerede yeniden başlıyor.\n", version, res.Latest)
 			return true
@@ -82,6 +98,25 @@ func watchUpdates(ctx context.Context, env *runtimeEnv, stdout io.Writer, isHeal
 		}
 	}
 	return false
+}
+
+// waitForRestart waits for a moment in which the next version can start: a
+// healthy connection and valid settings. It returns false when the user
+// switched automatic updates off or ctx ended.
+func waitForRestart(ctx context.Context, configPath string, isHealthy func() bool) bool {
+	for {
+		if cfg, err := validConfig(configPath); err == nil {
+			if !autoUpdates(cfg) {
+				return false
+			}
+			if isHealthy() {
+				return true
+			}
+		}
+		if !sleepContext(ctx, time.Second) {
+			return false
+		}
+	}
 }
 
 // logUpdateError keeps network trouble out of the window; a release that fails
@@ -107,8 +142,8 @@ func sleepContext(ctx context.Context, d time.Duration) bool {
 }
 
 // confirmUpdate drops the way back once a new version has proven itself.
-func confirmUpdate(ctx context.Context, env *runtimeEnv, stdout io.Writer) {
-	if update.ConfirmWhenHealthy(ctx, env.cfg.Paths.StateDir, version) {
+func confirmUpdate(ctx context.Context, env *runtimeEnv, stdout io.Writer, isHealthy func() bool) {
+	if update.ConfirmWhenHealthy(ctx, env.cfg.Paths.StateDir, version, isHealthy) {
 		env.log.Info("update confirmed", "phase", "update_apply", "latest", version)
 		fmt.Fprintf(stdout, "Güncelleme tamamlandı: %s\n", version)
 	}
@@ -117,8 +152,18 @@ func confirmUpdate(ctx context.Context, env *runtimeEnv, stdout io.Writer) {
 // guardUpdate wraps everything `run` does. A new version that keeps failing is
 // undone at its start, and when body asks for a restart into a newer version,
 // this process becomes the supervisor. It turns the internal exit codes of
-// body into public ones.
-func guardUpdate(body func() int, stdout, stderr io.Writer) int {
+// body into public ones. An error exit with invalid settings is the user's to
+// fix and never counts against a new version.
+func guardUpdate(configPath string, run func() int, stdout, stderr io.Writer) int {
+	body := func() int {
+		code := run()
+		if code == exitError {
+			if _, err := validConfig(configPath); err != nil {
+				return supervisor.ExitConfig
+			}
+		}
+		return code
+	}
 	if supervisor.Supervised() {
 		return body() // the supervisor counts and translates
 	}
@@ -137,15 +182,12 @@ func guardUpdate(body func() int, stdout, stderr io.Writer) int {
 	switch code {
 	case supervisor.ExitHandoff:
 		return superviseUpdate(paths.StateDir, stderr)
-	case exitOK, supervisor.ExitAlreadyRunning:
+	case exitOK, supervisor.ExitAlreadyRunning, supervisor.ExitConfig:
 		if pathErr == nil {
 			update.ForgetStart(paths.StateDir, version)
 		}
 	}
-	if code == supervisor.ExitAlreadyRunning {
-		return exitError
-	}
-	return code
+	return supervisor.PublicCode(code)
 }
 
 func superviseUpdate(stateDir string, stderr io.Writer) int {

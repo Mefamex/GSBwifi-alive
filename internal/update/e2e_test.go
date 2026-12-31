@@ -293,6 +293,42 @@ func TestRealProgramUpdatesItself(t *testing.T) {
 		e.waitFor("the new version to end", func() bool { return plugin.LockFree(e.stateDir) })
 	})
 
+	t.Run("settings changed while running", func(t *testing.T) {
+		e := newE2E(t, v1)
+		e.publish("v0.9.1", v1)
+		e.startRun()
+		e.waitFor("v0.9.1 running", e.running("v0.9.1"))
+		checked := func() bool { _, err := os.Stat(filepath.Join(e.stateDir, soakName)); return err == nil }
+		e.waitFor("a check", checked)
+
+		e.command("settings", "set", "auto_update", "false")
+		time.Sleep(time.Second) // a check under way ends
+		e.publish("v0.9.2", v2)
+		time.Sleep(3 * time.Second)
+		if checked() || !e.running("v0.9.1")() {
+			t.Fatalf("opt-out ignored by the running program:\n%s", e.out.String())
+		}
+
+		// Invalid settings must neither end the session nor blame v0.9.2.
+		var paths plugin.Paths
+		if err := json.Unmarshal([]byte(e.command("paths", "--json")), &paths); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(paths.ConfigFile, []byte("check_interval: soon\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(2 * time.Second)
+		if !e.running("v0.9.1")() || isBlacklisted(e.stateDir, "v0.9.2") {
+			t.Fatalf("invalid settings hurt the session:\n%s", e.out.String())
+		}
+
+		if err := os.WriteFile(paths.ConfigFile, []byte("auto_update: true\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		e.waitFor("v0.9.2 running", e.running("v0.9.2"))
+		e.stopAndExpectExit0()
+	})
+
 	t.Run("setting off only tells", func(t *testing.T) {
 		e := newE2E(t, v1)
 		e.env = append(e.env, "GSBWIFI_AUTO_UPDATE=false", "GSBWIFI_UPDATE_CHECK=false")

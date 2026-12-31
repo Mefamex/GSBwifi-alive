@@ -2,6 +2,7 @@ package update
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -50,6 +51,9 @@ func TestCleanExitsNeverUndoTheUpdate(t *testing.T) {
 
 func TestRecordStartOfOldVersionDropsRecord(t *testing.T) {
 	stateDir, p := installed(t)
+	if err := os.Rename(p.Backup, p.Binary); err != nil { // the user went back by hand
+		t.Fatal(err)
+	}
 	if _, undone, err := RecordStart(stateDir, p.From); undone || err != nil {
 		t.Fatal(undone, err)
 	}
@@ -63,7 +67,7 @@ func TestRollbackWithoutBackupKeepsRecord(t *testing.T) {
 	if err := os.Remove(p.Backup); err != nil {
 		t.Fatal(err)
 	}
-	if err := Rollback(stateDir, p, "test"); err == nil {
+	if err := Rollback(context.Background(), stateDir, p, "test"); err == nil {
 		t.Fatal("want an error")
 	}
 	if _, ok := LoadPending(stateDir); !ok || readFile(t, p.Binary) != "new" {
@@ -77,7 +81,7 @@ func TestConfirmRemovesOnlyOwnLeftovers(t *testing.T) {
 	healthWindow = 10 * time.Millisecond
 
 	stateDir, p := installed(t)
-	if ConfirmWhenHealthy(context.Background(), stateDir, p.From) {
+	if ConfirmWhenHealthy(context.Background(), stateDir, p.From, online) {
 		t.Fatal("confirmed for another version")
 	}
 	drop := []string{".old-0.1.2", ".old.123", ".new-0.2.0.77", ".failed-0.2.0.77"}
@@ -91,7 +95,7 @@ func TestConfirmRemovesOnlyOwnLeftovers(t *testing.T) {
 	if err := os.WriteFile(other, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if !ConfirmWhenHealthy(context.Background(), stateDir, p.To) {
+	if !ConfirmWhenHealthy(context.Background(), stateDir, p.To, online) {
 		t.Fatal("not confirmed")
 	}
 	if _, ok := LoadPending(stateDir); ok {
@@ -106,6 +110,95 @@ func TestConfirmRemovesOnlyOwnLeftovers(t *testing.T) {
 		if _, err := os.Stat(path); err != nil {
 			t.Errorf("removed a file that is not ours: %v", err)
 		}
+	}
+}
+
+func online() bool { return true }
+
+func TestUnhealthyVersionKeepsWayBack(t *testing.T) {
+	origWindow, origPoll := healthWindow, healthPoll
+	t.Cleanup(func() { healthWindow, healthPoll = origWindow, origPoll })
+	healthWindow, healthPoll = 10*time.Millisecond, 10*time.Millisecond
+
+	stateDir, p := installed(t)
+	// Offline and killed again and again after the window: neither confirmed
+	// nor undone.
+	for range 2 * maxStarts {
+		if _, undone, err := RecordStart(stateDir, p.To); undone || err != nil {
+			t.Fatalf("an offline computer undid the update: %v %v", undone, err)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+		if ConfirmWhenHealthy(ctx, stateDir, p.To, func() bool { return false }) {
+			t.Fatal("confirmed without a healthy connection")
+		}
+		cancel()
+	}
+	if _, ok := LoadPending(stateDir); !ok || readFile(t, p.Backup) != "old" {
+		t.Fatal("the way back is gone")
+	}
+	looks := 0
+	if !ConfirmWhenHealthy(context.Background(), stateDir, p.To, func() bool { looks++; return looks > 3 }) {
+		t.Fatal("not confirmed after the connection came back")
+	}
+}
+
+func TestStartDuringInstallKeepsRecord(t *testing.T) {
+	stateDir, p := installed(t)
+	lock, err := lockApply(context.Background(), stateDir, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The installer has written the record but not swapped the files yet.
+	if err := os.WriteFile(p.Binary, []byte("old"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, undone, err := RecordStart(stateDir, p.From); undone || err != nil {
+		t.Fatal(undone, err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	if err := Rollback(ctx, stateDir, p, "test"); err == nil {
+		t.Fatal("rollback must wait for the installer")
+	}
+	if _, ok := LoadPending(stateDir); !ok {
+		t.Fatal("a start during the installation deleted the way back")
+	}
+	_ = lock.Release()
+
+	// An old process that got the lock only after the swap must keep it too.
+	if err := os.WriteFile(p.Binary, []byte("new"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := RecordStart(stateDir, p.From); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := LoadPending(stateDir); !ok {
+		t.Fatal("a start right after the swap deleted the way back")
+	}
+}
+
+func TestRollbackOfReplacedUpdate(t *testing.T) {
+	stateDir, p := installed(t)
+	next := p
+	next.From, next.To = p.To, "v0.3.0"
+	if err := writeState(stateDir, pendingName, next); err != nil {
+		t.Fatal(err)
+	}
+	if err := Rollback(context.Background(), stateDir, p, "test"); !errors.Is(err, ErrSuperseded) {
+		t.Fatalf("want ErrSuperseded, got %v", err)
+	}
+	if got, _ := LoadPending(stateDir); got.To != next.To || readFile(t, p.Binary) != "new" {
+		t.Fatal("the newer update was touched")
+	}
+}
+
+func TestFailedSwapKeepsPreviousRecord(t *testing.T) {
+	stateDir, p := installed(t)
+	if err := swap(stateDir, p.Binary, filepath.Join(t.TempDir(), "missing"), p.To, "v0.3.0"); err == nil {
+		t.Fatal("want an error")
+	}
+	if got, ok := LoadPending(stateDir); !ok || got.To != p.To {
+		t.Fatalf("record of the installed version lost: %+v", got)
 	}
 }
 

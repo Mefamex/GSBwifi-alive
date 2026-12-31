@@ -24,6 +24,9 @@ const (
 // ErrRejected means a downloaded release failed a check and was not installed.
 var ErrRejected = errors.New("indirilen sürüm doğrulanamadı")
 
+// ErrNotWanted means ApplyOptions.Wanted said no; nothing was changed.
+var ErrNotWanted = errors.New("otomatik güncelleme kapatıldı")
+
 // ApplyOptions configures a verified self-update.
 type ApplyOptions struct {
 	Current              string
@@ -35,6 +38,9 @@ type ApplyOptions struct {
 	GOOS                 string
 	GOARCH               string
 	AllowInsecureForTest bool
+	// Wanted is asked right before the program is replaced; nil -> yes. The
+	// user may have switched updates off during the download.
+	Wanted func() bool
 }
 
 func (o ApplyOptions) withDefaults() ApplyOptions {
@@ -156,6 +162,9 @@ func install(ctx context.Context, src source, opts ApplyOptions, rel releaseWith
 	defer func() { _ = os.Remove(candidate) }()
 	if err := checkCandidate(ctx, candidate, rel.TagName); err != nil {
 		return ApplyResult{}, err
+	}
+	if opts.Wanted != nil && !opts.Wanted() {
+		return ApplyResult{}, ErrNotWanted
 	}
 	if err := swap(opts.StateDir, exe, candidate, opts.Current, rel.TagName); err != nil {
 		return ApplyResult{}, err

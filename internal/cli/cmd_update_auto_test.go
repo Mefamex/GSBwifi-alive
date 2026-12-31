@@ -2,28 +2,72 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 	"github.com/Mefamex/GSBwifi-alive/internal/supervisor"
+	"github.com/Mefamex/GSBwifi-alive/internal/update"
 )
 
 func TestGuardUpdateTranslatesInternalCodes(t *testing.T) {
 	isolateEnvironment(t)
 	var stdout, stderr bytes.Buffer
 	for internal, public := range map[int]int{
-		exitOK: exitOK, exitError: exitError, supervisor.ExitAlreadyRunning: exitError,
+		exitOK: exitOK, exitError: exitError, supervisor.ExitAlreadyRunning: exitError, supervisor.ExitConfig: exitError,
 	} {
-		if got := guardUpdate(func() int { return internal }, &stdout, &stderr); got != public {
+		if got := guardUpdate("", func() int { return internal }, &stdout, &stderr); got != public {
 			t.Errorf("code %d became %d, want %d", internal, got, public)
 		}
 	}
 	t.Setenv("GSBWIFI_SUPERVISED", "1")
-	if got := guardUpdate(func() int { return supervisor.ExitAlreadyRunning }, &stdout, &stderr); got != supervisor.ExitAlreadyRunning {
+	if got := guardUpdate("", func() int { return supervisor.ExitAlreadyRunning }, &stdout, &stderr); got != supervisor.ExitAlreadyRunning {
 		t.Errorf("a supervised run must pass its code to the supervisor, got %d", got)
+	}
+}
+
+func TestInvalidSettingsNeverCountAgainstUpdate(t *testing.T) {
+	configPath, stateDir := setupRunEnvironment(t, "")
+	withVersion(t, "v0.9.2")
+	pending := filepath.Join(stateDir, "update-pending.json")
+	if err := os.MkdirAll(stateDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(pending, []byte(`{"from_version":"v0.9.1","to_version":"v0.9.2","binary":"x","backup":"x.old-0.9.1"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(configPath, []byte("check_interval: soon\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	for range 4 {
+		if code := cmdRun([]string{"--config", configPath}, &stdout, &stderr); code != exitError {
+			t.Fatalf("exit %d", code)
+		}
+	}
+	if p, ok := update.LoadPending(stateDir); !ok || p.Starts != 0 {
+		t.Fatalf("invalid settings counted as failed starts: %+v %v", p, ok)
+	}
+	t.Setenv("GSBWIFI_SUPERVISED", "1")
+	if code := cmdRun([]string{"--config", configPath}, &stdout, &stderr); code != supervisor.ExitConfig {
+		t.Fatalf("supervised run: exit %d", code)
+	}
+}
+
+func TestRestartNeedsValidSettings(t *testing.T) {
+	configPath, _ := setupRunEnvironment(t, "")
+	if err := os.WriteFile(configPath, []byte("check_interval: soon\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	if waitForRestart(ctx, configPath, func() bool { return true }) || ctx.Err() == nil {
+		t.Fatal("must keep waiting while the settings are invalid")
 	}
 }
 

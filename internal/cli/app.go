@@ -37,7 +37,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	args = extractVerbose(args)
 	if len(args) == 0 {
 		if isInteractiveTerminal() {
-			return guardUpdate(func() int { return cmdInteractiveLaunch(stdout, stderr) }, stdout, stderr)
+			return guardUpdate("", func() int { return cmdInteractiveLaunch(stdout, stderr) }, stdout, stderr)
 		}
 		// No args + no terminal (piped/CI/desktop without TTY): the protection
 		// loop needs a real terminal; point the user at the launchers.

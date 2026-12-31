@@ -4,7 +4,7 @@
 > **Status:** Active  
 > **Private notes:** No  
 > **Last verified:** 2026-12-31 on Linux (tests and a scripted terminal; Windows and macOS only compiled)  
-> **Verification command:** `go test -race -count=1 ./internal/update/ ./internal/selftest/ ./internal/plugin/ ./internal/cli/` -> `ok`
+> **Verification command:** `go test -race -count=1 ./internal/update/ ./internal/supervisor/ ./internal/selftest/ ./internal/plugin/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
@@ -17,13 +17,16 @@
 - Never a service, a detached process or more than one supervisor: the new version runs as a child in the same terminal and ends with it.
 - `gsbwifi-alive <tag>` as the first line of `version` and `ok` in `self-test --json` are read by older versions. Never change them.
 - The background check asks GitHub at most once per 24 h (a failed check counts too; one more when the wait ends) and only while the connection is healthy. `update` and `version --check` are typed by the user, always ask GitHub, and report an error with exit code 1.
+- Remove the way back only after the new version had a healthy connection. No connection and invalid settings are never a reason to go back.
+- Change `update-pending.json` only while holding `update.lock`.
+- The exit codes 75 (restart), 76 (another run) and 77 (invalid settings) stay between `run` and its supervisor; `supervisor.PublicCode` translates them.
 - Tests never reach the real network.
 
 ---
 
 ## 2. How It Works
 
-**Check.** `run` looks 2 minutes after its start, then every 10 minutes at a local file that says whether the daily check is due. Versions are compared as semver; `git describe` suffixes count as at or ahead of their base tag; pre-releases are never offered.
+**Check.** `run` looks 2 minutes after its start, then every 10 minutes at a local file that says whether the daily check is due. The settings are read again before each check, before the program is replaced and before the restart, so a change counts without restarting `run`; while they are invalid nothing is checked, installed or restarted. Versions are compared as semver; `git describe` suffixes count as at or ahead of their base tag; pre-releases are never offered.
 
 **Wait.** The first sight of a release is stored with the SHA-256 of its `checksums.txt` in `update-soak.json`, using GitHub's `Date` header, so a wrong local clock does not matter. A newer release, or a changed `checksums.txt`, starts a new 72 hours. A deleted release is not installed.
 
@@ -36,14 +39,14 @@
 
 **Restart** (automatic only). `run` finishes as after Ctrl+C and becomes the supervisor: it starts the new version with the same arguments in the same terminal, and passes signals and the exit code on. For the next update the child exits with the internal code 75 and the supervisor starts the newer one, so there are never more than two processes.
 
-**Way back.** If the new version ends with an error within 90 seconds, the supervisor restores the old program, writes the release to `failed-updates.json` and starts the old version. That release is never installed again, also not by `--apply`. If the program was started normally after an update (for example after `--apply`), two early failures in a row have the same effect at the next start. After 90 seconds of running the update is final and the `.old-X.Y.Z` file is removed.
+**Way back.** If the new version ends with an error within 90 seconds, the supervisor restores the old program, writes the release to `failed-updates.json` and starts the old version. That release is never installed again, also not by `--apply`. If the program was started normally after an update (for example after `--apply`), two early failures in a row have the same effect at the next start. An error after the 90 seconds is not blamed on the update. The update is final, and the `.old-X.Y.Z` file is removed, once the new version has run for 90 seconds and has a healthy connection; without a connection both versions stay.
 
 ---
 
 ## 3. Settings and Environment Variables
 
 - `update_check` / `GSBWIFI_UPDATE_CHECK` (default true): the background check.
-- `auto_update` / `GSBWIFI_AUTO_UPDATE` (default true): install by itself. No effect while `update_check` is false. When it is off, `run` prints one notice and stops checking.
+- `auto_update` / `GSBWIFI_AUTO_UPDATE` (default true): install by itself. No effect while `update_check` is false. When it is off, `run` prints one notice per release.
 - `GSBWIFI_UPDATE_URL`: other release address, for tests; ignored by official builds.
 
 ---
@@ -64,7 +67,7 @@
 
 ## 5. How to Test
 
-The verification command above builds real programs and updates them over loopback: two updates in a row, a crashing version, a killed supervisor, `--apply` beside an open `run`. `-short` skips that part. Manual: `gsbwifi-alive update`, `gsbwifi-alive self-test`.
+The verification command above builds real programs and updates them over loopback: two updates in a row, a crashing version, a killed supervisor, settings changed or broken while running, `--apply` beside an open `run`. `-short` skips that part. Manual: `gsbwifi-alive update`, `gsbwifi-alive self-test`.
 
 ---
 

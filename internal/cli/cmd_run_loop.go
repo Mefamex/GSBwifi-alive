@@ -97,15 +97,13 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 	supervisor.WatchParent(cancelDaemon)
 	var handoff atomic.Bool
 	var updates sync.WaitGroup
-	updates.Go(func() { confirmUpdate(ctx, env, safeOut) })
-	if env.cfg.UpdateCheck {
-		updates.Go(func() {
-			if watchUpdates(ctx, env, safeOut, healthy.Load) {
-				handoff.Store(true)
-				cancelDaemon()
-			}
-		})
-	}
+	updates.Go(func() { confirmUpdate(ctx, env, safeOut, healthy.Load) })
+	updates.Go(func() {
+		if watchUpdates(ctx, env, configPath, safeOut, healthy.Load) {
+			handoff.Store(true)
+			cancelDaemon()
+		}
+	})
 	defer func() {
 		cancelDaemon()
 		updates.Wait()

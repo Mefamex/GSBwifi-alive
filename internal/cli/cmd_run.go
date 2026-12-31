@@ -35,7 +35,7 @@ func runForeground(args []string, stdout, stderr io.Writer, reask bool) int {
 	if reask {
 		return body() // the double-click flow is guarded as a whole
 	}
-	return guardUpdate(body, stdout, stderr)
+	return guardUpdate(*configPath, body, stdout, stderr)
 }
 
 // runLocked prepares and runs the daemon while holding run.lock. It returns the
