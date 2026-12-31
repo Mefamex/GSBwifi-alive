@@ -23,7 +23,7 @@ You may delete this comment block in copied files.
 ### [YYYY-MM-DD] - [Question title]
 - **Question:** [Exact question from ASK.md with brief context]
 - **Options:** A: [Option 1] / B: [Option 2] (or "Open-ended question")
-- **Decision:** [Clear 1–2 sentence statement understandable without reading the question]
+- **Decision:** [Clear 1-2 sentence statement understandable without reading the question]
 - **Rationale:** [Why this path was chosen; "Not specified" if none given]
 - **Raw Answer:** "[Developer's exact words verbatim]" (source: ASK.md / chat)
 - **Decided By:** Developer | Agent (developer approved) | Agent (developer rejected)

@@ -3,7 +3,7 @@
 > **What It Does:** Lets the user save the T.C. Kimlik No and password once (`settings set`, or automatically on first double click) and inspect the configuration safely.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-31, branch `fix/backlog-items`  
+> **Last verified:** 2026-12-31, commit `aff5eff`  
 > **Verification command:** `go test -count=1 ./internal/config/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -23,7 +23,7 @@
 ## 2. How It Works
 
 1. Precedence: `GSBWIFI_*` environment > `config_dir/.env` > `config.yaml` > defaults.
-2. `settings set` prompts (or takes `--tc` / `--tc-stdin`, `--password-stdin`, `--password`; with both stdin flags the number is the first line), validates the TC checksum, keeps unrelated `.env` keys, writes atomically with `0600` (`config_dir` `0700`).
+2. `settings set` prompts (or takes `--tc` / `--tc-stdin`, `--password-stdin`, `--password`; with both stdin flags the number is the first line), validates the TC checksum, keeps unrelated `.env` keys (and supports inline `#` comments after quoted values), writes atomically with `0600` (`config_dir` `0700`).
 3. `settings set <key> <value>` and `settings set <key>=<value>` atomically update non-secret keys in `config.yaml` (including `portal.test_urls`), rejecting invalid values and secret keys without touching the file; `settings keys [--json]` lists all editable keys.
 4. `settings show [--json] [--defaults]` prints masked values, problems and the next command; `settings init` writes a `config.yaml` template; `settings path` prints locations; `open [config|logs|state]` opens the directory in the OS file manager.
 5. Double click without credentials runs the same setup, tries the credentials once on the portal (asks again if rejected, continues if the portal is unreachable), then `run` ([`double-click-launch`](./double-click-launch.md)).

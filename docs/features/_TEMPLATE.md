@@ -1,6 +1,6 @@
 # [Feature Name]
 
-> **What It Does:** [1–2 sentences from the user's perspective: who it serves and what it provides]  
+> **What It Does:** [1-2 sentences from the user's perspective: who it serves and what it provides]  
 > **Status:** [Active / Experimental / Paused]  
 > **Private notes:** [No / Yes → `docs/features/<feature-name>.local.md`, read by full path]  
 > **Last verified:** [YYYY-MM-DD, commit `abc1234` - last date and commit when this doc was verified against reality]  
