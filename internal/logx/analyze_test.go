@@ -158,7 +158,7 @@ func TestIsLogFileNameFiltersTempAndBak(t *testing.T) {
 			t.Errorf("isLogFileName(%q) = false, want true", want)
 		}
 	}
-	for _, reject := range []string{LogFileName + ".bak", LogFileName + ".tmp", LogFileName + ".", LogFileName + ".1.bak", "other.log"} {
+	for _, reject := range []string{LogFileName + ".bak", LogFileName + ".tmp", LogFileName + ".", LogFileName + ".1.bak", LogFileName + ".0", LogFileName + ".-1", LogFileName + ".+1", "other.log"} {
 		if isLogFileName(reject) {
 			t.Errorf("isLogFileName(%q) = true, want false", reject)
 		}

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"sync"
+
+	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
 )
 
 const (
@@ -87,11 +89,9 @@ func (w *RotateWriter) rotate() error {
 			continue
 		}
 		newName := fmt.Sprintf("%s.%d", w.path, i+1)
-		// os.Rename cannot replace an existing file on Windows.
-		_ = os.Remove(newName)
-		_ = os.Rename(oldName, newName)
+		_ = fsutil.RenameReplace(oldName, newName)
 	}
-	if err := os.Rename(w.path, w.path+".1"); err != nil && !os.IsNotExist(err) {
+	if err := fsutil.RenameReplace(w.path, w.path+".1"); err != nil && !os.IsNotExist(err) {
 		// Reopen the existing file so subsequent writes do not leave w.file nil.
 		if openErr := w.open(); openErr != nil {
 			return fmt.Errorf("rotate log file %s: %w (reopen failed: %v)", w.path, err, openErr)

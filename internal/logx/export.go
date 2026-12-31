@@ -200,8 +200,13 @@ func isLogFileName(name string) bool {
 	if !ok || suffix == "" {
 		return false
 	}
-	_, err := strconv.Atoi(suffix)
-	return err == nil
+	for i := 0; i < len(suffix); i++ {
+		if suffix[i] < '0' || suffix[i] > '9' {
+			return false
+		}
+	}
+	n, err := strconv.Atoi(suffix)
+	return err == nil && n >= 1
 }
 
 func logOrder(name string) int {
