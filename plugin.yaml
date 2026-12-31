@@ -72,7 +72,7 @@ config_schema:
   GSBWIFI_AUTO_UPDATE:
     type: boolean
     default: true
-    label: "Otomatik Güncelleme (72 saat sonra, imza doğrulamalı)"
+    label: "Otomatik Güncelleme (72 saat sonra, SHA-256 doğrulamalı)"
 
 actions:
   - id: login-now

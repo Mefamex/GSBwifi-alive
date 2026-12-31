@@ -38,8 +38,7 @@
     - portal/            # Hardened captive-portal HTTP client (multi-URL check, login, quota, End Session)
     - selftest/          # Offline checks of `self-test`
     - supervisor/        # Runs the updated version as a child in the same terminal, undoes a failed update
-    - update/            # GitHub Releases check + signature and SHA-256 verified self-update (automatic, `update --apply`), semver + git-describe compare
-- scripts/               # `sign-release.sh`: maintainer signature of a release's `checksums.txt` (public key: `release-signers`)
+    - update/            # GitHub Releases check + SHA-256 verified self-update (automatic, `update --apply`), semver + git-describe compare
 - launchers/             # Double-click launcher templates (`gsbwifi-alive.cmd`, `.command`, `.desktop`, `-launcher.sh`)
 - docs/                  # TODO, NOTES, STRUCTURE, ASK + ASKED/ decisions, features/ (one file per feature), completion log, archive/ (older completion log, first plan)
 - dist/                  # (generated) Builds + release artifacts
@@ -76,7 +75,7 @@
 - `internal/config/edit.go`, `internal/config/edit_keys.go` # atomic non-secret `config.yaml` key editing and key metadata (`EditableKeys`, `SetConfigKey`).
 - `internal/fsutil/atomic.go` # atomic write; `rename_other.go` / `rename_windows.go` replace; `acl{,_windows,_other}.go` `.env` ACL hardening.
 - `internal/cli/cmd_update.go` # `update` (`--apply`, `--json`); `internal/cli/cmd_update_auto.go` # background check, restart and rollback messages of `run`; `internal/cli/cmd_selftest.go` # `self-test`.
-- `internal/update/check.go` # GitHub Releases request, 24 h cache; `release.go`, `sshsig.go` # signed release; `apply.go`, `archive.go`, `download.go`, `swap.go` # verified install; `auto.go` # 72 h wait; `pending.go` # way back; `semver.go` # `Newer`.
+- `internal/update/check.go` # GitHub Releases request, 24 h cache; `release.go` # release files; `apply.go`, `archive.go`, `download.go`, `swap.go` # verified install; `auto.go` # 72 h wait; `pending.go` # way back; `semver.go` # `Newer`.
 - `internal/cli/terminal_pause.go` # no-args pause + conditions.
 - `internal/cli/terminal_pause_windows.go` # Windows `GetConsoleProcessList`.
 - `internal/cli/terminal_pause_other.go` # non-Windows no-op.
@@ -105,7 +104,6 @@
 - `.goreleaser.yaml` # single release path: per-OS builds + archives with launchers, checksums, draft release.
 - `.github/workflows/release.yml` # on `v*` tag: test + GoReleaser draft release.
 - `Makefile` # `test`, `test-race`, `lint`, `staticcheck`, `vuln`, `build`, `dist`, `snapshot`; pinned analyzer versions.
-- `release-signers`, `scripts/sign-release.sh` # maintainer SSH signature of a release's `checksums.txt`: public key and signing script.
 - `CHANGELOG.md` # release notes.
 - `README.md` # install, usage, configuration, launchers, security, integrations, release.
 - `docs/archive/plan-2026-12-08.md` # original Go migration + contract plan (archived, V-6).

@@ -125,7 +125,7 @@ func waitForRestart(ctx context.Context, configPath string, isHealthy func() boo
 // a check is shown.
 func logUpdateError(log *slog.Logger, latest string, err error) {
 	level, reason := slog.LevelInfo, "update_failed"
-	if errors.Is(err, update.ErrSignature) || errors.Is(err, update.ErrRejected) {
+	if errors.Is(err, update.ErrRejected) {
 		level, reason = slog.LevelWarn, "update_rejected"
 	}
 	log.Log(context.Background(), level, "update not installed",

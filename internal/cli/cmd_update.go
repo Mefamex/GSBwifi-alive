@@ -12,12 +12,12 @@ import (
 )
 
 // cmdUpdate checks GitHub Releases for a newer version, and when --apply is
-// passed, installs it after checking the signature, SHA-256 and self-test.
+// passed, installs it after checking SHA-256 and self-test.
 func cmdUpdate(args []string, stdout, stderr io.Writer) int {
 	fs := newFlagSet("update", stderr)
 	configPath := addConfigFlag(fs)
 	asJSON := fs.Bool("json", false, "JSON olarak yazdır")
-	apply := fs.Bool("apply", false, "Yeni sürümü imza ve SHA-256 doğrulayarak şimdi kur")
+	apply := fs.Bool("apply", false, "Yeni sürümü SHA-256 doğrulayarak şimdi kur")
 	if err := fs.Parse(args); err != nil {
 		return flagExit(err)
 	}
@@ -103,7 +103,7 @@ func runUpdateApply(configPath string, asJSON bool, stdout, stderr io.Writer) in
 		fmt.Fprintf(stdout, "gsbwifi-alive %s güncel.\n", res.Current)
 		return exitOK
 	}
-	fmt.Fprintf(stdout, "Güncellendi: %s -> %s (imza ve SHA-256 doğrulandı)\n", res.Current, res.Latest)
+	fmt.Fprintf(stdout, "Güncellendi: %s -> %s (SHA-256 doğrulandı)\n", res.Current, res.Latest)
 	fmt.Fprintf(stdout, "Dosya: %s\n", res.Path)
 	if _, held := plugin.LockHeld(paths.StateDir); held {
 		fmt.Fprintln(stdout, "Çalışan oturumu yeni sürümle yenilemek için: gsbwifi-alive run --replace")

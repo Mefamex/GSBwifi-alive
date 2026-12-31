@@ -11,7 +11,7 @@
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
 
-## 2026-12-31 | v0.1.15 | Signed automatic update and first-run polish
+## 2026-12-31 | v0.1.15 | Automatic update and first-run polish
 
 ### Added
 
@@ -20,9 +20,13 @@
 - **Password entry :** every typed character shows as `*`, and Backspace erases it.
 - **NerveDispatch settings :** `plugin.yaml` declares `settings_cmd`, so `nerve plugins settings gsbwifi-alive` shows the configuration.
 
+### Removed
+
+- **Maintainer signature :** releases from v0.1.15 no longer carry `checksums.txt.sig`. Downloads can still be checked with the SHA-256 in `checksums.txt` and the GitHub build attestation.
+
 ### Security
 
-- **Signed updates only :** `update --apply` and the automatic update verify the maintainer's signature of `checksums.txt` and refuse a release without it.
+- **What an update checks :** the archive's SHA-256 and the new version's own `self-test`. Someone who took over the GitHub account could publish a release that installs itself after 72 hours; `auto_update` set to `false` turns the automatic install off.
 
 ### Fixed
 

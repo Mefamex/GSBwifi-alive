@@ -39,7 +39,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 
 - **Kota tahmini ve günlük özet:** `run` en az 12 saatlik veri toplayınca `status`, `quota` ve `run` penceresi günlük ortalama kullanımı gösterir, kota yenilenmeden bitecekse uyarır (JSON'da `daily_usage_mb`, `estimated_empty_at`); biten kota "kota bitti" olarak yazılır. `status` ayrıca bugünü ve dünü gösterir: kesinti, çevrimdışı süre, giriş, kullanılan kota.
 
-- **Otomatik güncelleme:** `run` açık ve bağlıyken günde bir kez yeni sürüme bakar; ilk gördüğü andan 72 saat sonra, yalnızca geliştirici imzası, SHA-256 özeti ve yeni sürümün kendi çevrimdışı `self-test` denetimi sorunsuzsa kurar. Program aynı pencerede yeniden başlar. Yeni sürüm 90 saniye içinde hata verirse eski sürüme dönülür ve o sürüm bir daha denenmez. Kapatmak için `auto_update: false`; `update --apply` beklemeden kurar.
+- **Otomatik güncelleme:** `run` açık ve bağlıyken günde bir kez yeni sürüme bakar; ilk gördüğü andan 72 saat sonra, yalnızca SHA-256 özeti ve yeni sürümün kendi çevrimdışı `self-test` denetimi sorunsuzsa kurar. Program aynı pencerede yeniden başlar. Yeni sürüm 90 saniye içinde hata verirse eski sürüme dönülür ve o sürüm bir daha denenmez. Kapatmak için `auto_update: false`; `update --apply` beklemeden kurar.
 
 ## 3. Teknoloji Yığını ve Gereksinimler
 
@@ -76,7 +76,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 
 **İndirmeyi doğrulama (v0.1.9 sonrası sürümler):** her arşiv ve `checksums.txt` GitHub derleme kaynağı kanıtı (build provenance) taşır; bu repodaki release iş akışından çıktığını `gh attestation verify <dosya> --repo Mefamex/GSBwifi-alive` ile kontrol edebilirsiniz. Eski sürümlerde yoktur. SmartScreen veya Gatekeeper uyarılarını kaldırmaz; kod imzalama değildir.
 
-**Geliştirici imzası (v0.1.12'den itibaren):** `checksums.txt.sig`, `checksums.txt` dosyasının geliştirici tarafından SSH anahtarıyla atılmış imzasıdır; açık anahtar [`release-signers`](https://github.com/Mefamex/GSBwifi-alive/blob/main/release-signers) dosyasındadır. `checksums.txt`, `checksums.txt.sig` ve `release-signers` aynı klasördeyken, Linux veya Git Bash'te (macOS'ta `sha256sum` yerine `shasum -a 256`): `ssh-keygen -Y verify -f release-signers -I mefamex -n file -s checksums.txt.sig < checksums.txt`, ardından `sha256sum -c checksums.txt --ignore-missing`. Windows PowerShell'de: `cmd /c "ssh-keygen -Y verify -f release-signers -I mefamex -n file -s checksums.txt.sig < checksums.txt"`, ardından `Get-FileHash <dosya>` sonucunu `checksums.txt` içindeki satırıyla karşılaştırın. Bu, Windows veya macOS kod imzalaması değildir; `update --apply` ve otomatik güncelleme bu imzayı programın içindeki anahtarla denetler, imzasız sürümü kurmaz (v0.1.14 ve öncesi yalnızca SHA-256 özetini denetler).
+**SHA-256 özeti:** arşiv ve `checksums.txt` aynı klasördeyken, Linux veya Git Bash'te: `sha256sum -c checksums.txt --ignore-missing` (macOS'ta `sha256sum` yerine `shasum -a 256`). Windows PowerShell'de `Get-FileHash <dosya>` sonucunu `checksums.txt` içindeki satırıyla karşılaştırın. `update --apply` ve otomatik güncelleme bu SHA-256 özetini denetler, derleme kanıtını denetlemez. Sürümlerde geliştirici imzası yoktur; bu yüzden repo sahibinin GitHub hesabını veya token'ını ele geçiren biri, 72 saat sonra kendiliğinden kurulan bir sürüm yayınlayabilir; `auto_update: false` bunu kapatır.
 
 ## 5. Yapılandırma
 
@@ -167,7 +167,6 @@ Program yalnızca terminal penceresi açıkken çalışır. Pencereyi kapatmak v
 - [`cmd/`](./cmd/); [`cmd/gsbwifi-alive/`](./cmd/gsbwifi-alive/) ince giriş noktası, `internal/cli` paketini çağırır.
 - [`internal/`](./internal/): `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `open`, `plugin`, `portal`, `selftest`, `supervisor`, `update`.
 - [`launchers/`](./launchers/) Windows, macOS, Linux çift tıklama dosyaları.
-- [`scripts/`](./scripts/) sürüm imzalama; [`release-signers`](./release-signers) geliştirici imzasının açık anahtarı.
 - [`docs/`](./docs/): `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `ASK` + `ASKED/`, [`docs/features/`](./docs/features/) (`command-line`, `double-click-launch`, `keep-alive`, `single-instance`, `settings`, `status-contract`, `diagnostics`, `logging`, `quota-logout`, `usage-history`, `update-check`, `release-verification`).
 - `dist/` üretilen çıktılar, izlenmez; [`config.example.yaml`](./config.example.yaml); [`.env.example`](./.env.example).
 - [`plugin.yaml`](./plugin.yaml); [`Makefile`](./Makefile); [`CHANGELOG.md`](./CHANGELOG.md); [`LICENSE`](./LICENSE); [`docs/archive/plan-2026-12-08.md`](./docs/archive/plan-2026-12-08.md).

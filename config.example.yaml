@@ -20,7 +20,7 @@ log_level: info
 # Günde en fazla bir kez yeni sürüm var mı diye bakar.
 update_check: true
 
-# Yeni sürümü yayımlandıktan 72 saat sonra imzasını doğrulayarak kendiliğinden kurar;
+# Yeni sürümü yayımlandıktan 72 saat sonra SHA-256 özetini doğrulayarak kendiliğinden kurar;
 # çalışmazsa eski sürüme döner. update_check: false iken etkisizdir.
 auto_update: true
 

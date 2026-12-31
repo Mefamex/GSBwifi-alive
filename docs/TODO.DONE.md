@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-31 - Remove the maintainer signature
+- **Done:** updates check SHA-256, the candidate's `version` and `self-test` only; signing script, public key and signature code deleted (`docs/ASKED/auto-update.md`). v0.1.15 is to be tagged again without it.
+- **Verification:** `make verify`, `make staticcheck`, `go vet ./...` for windows, darwin and linux exit 0.
+
 ### 2026-12-31 07:52 +03:00 - Prepare v0.1.15
 - **Done:** `CHANGELOG.md` heading, `plugin.yaml` and `versioninfo.json` set to 0.1.15; the tag produces a draft that Mefamex signs and publishes.
 - **Verification:** `make verify`, `make staticcheck`, `make vuln` exit 0.

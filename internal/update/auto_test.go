@@ -95,16 +95,8 @@ func TestAutoCorrectsFirstSightInTheFuture(t *testing.T) {
 	}
 }
 
-func TestAutoIgnoresUnsignedDeletedAndBlacklisted(t *testing.T) {
+func TestAutoIgnoresDeletedAndBlacklisted(t *testing.T) {
 	f := newAutoFixture(t)
-	f.rel.signature = func([]byte) []byte { return nil }
-	if _, err := Auto(context.Background(), f.opts); !errors.Is(err, ErrSignature) {
-		t.Fatalf("unsigned release: %v", err)
-	}
-	if _, ok := readSoak(f.opts.StateDir); ok {
-		t.Fatal("an unsigned release must not start the wait")
-	}
-	f.rel.signature = nil
 	f.check(t)
 	f.server = f.server.Add(80 * time.Hour)
 	f.rel.tag = "v0.1.5" // v0.2.0 was deleted, the previous one is the latest again
