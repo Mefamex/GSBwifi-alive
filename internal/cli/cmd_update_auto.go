@@ -169,11 +169,11 @@ func guardUpdate(configPath string, run func() int, stdout, stderr io.Writer) in
 	if supervisor.Supervised() {
 		return body() // the supervisor counts and translates
 	}
-	paths, pathErr := resolvePaths("")
+	paths, pathErr := resolvePaths(configPath)
 	if pathErr == nil {
 		p, undone, err := update.RecordStart(paths.StateDir, version)
 		if undone || err != nil {
-			reportFailedUpdate(p, "art arda erken kapandı", err, stderr)
+			reportFailedUpdate(paths.LogDir, p, "art arda erken kapandı", err, stderr)
 		}
 		if undone {
 			fmt.Fprintln(stderr, "Programı yeniden başlatın.")
@@ -183,7 +183,7 @@ func guardUpdate(configPath string, run func() int, stdout, stderr io.Writer) in
 	code := body()
 	switch code {
 	case supervisor.ExitHandoff:
-		return superviseUpdate(configPath, paths.StateDir, stderr)
+		return superviseUpdate(configPath, paths, stderr)
 	case exitOK, supervisor.ExitAlreadyRunning, supervisor.ExitConfig:
 		if pathErr == nil {
 			update.ForgetStart(paths.StateDir, version)
@@ -192,7 +192,7 @@ func guardUpdate(configPath string, run func() int, stdout, stderr io.Writer) in
 	return supervisor.PublicCode(code)
 }
 
-func superviseUpdate(configPath, stateDir string, stderr io.Writer) int {
+func superviseUpdate(configPath string, paths config.Paths, stderr io.Writer) int {
 	exe, err := update.ExecutablePath("")
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -201,32 +201,28 @@ func superviseUpdate(configPath, stateDir string, stderr io.Writer) int {
 	return supervisor.Run(supervisor.Options{
 		Binary:   exe,
 		Args:     startArgs,
-		StateDir: stateDir,
+		StateDir: paths.StateDir,
 		Signals:  shutdownSignals(),
 		SettingsValid: func() bool {
 			_, err := validConfig(configPath)
 			return err == nil
 		},
 		OnFailure: func(p update.Pending, reason string, restoreErr error) {
-			reportFailedUpdate(p, reason, restoreErr, stderr)
+			reportFailedUpdate(paths.LogDir, p, reason, restoreErr, stderr)
 		},
 	})
 }
 
 // reportFailedUpdate tells the user and the log file about an undone update.
-func reportFailedUpdate(p update.Pending, reason string, restoreErr error, stderr io.Writer) {
+func reportFailedUpdate(logDir string, p update.Pending, reason string, restoreErr error, stderr io.Writer) {
 	if restoreErr != nil {
 		fmt.Fprintf(stderr, "%s çalışmadı (%s) ve geri alınamadı: %v\nElle düzeltmek için %s dosyasını %s olarak adlandırın.\n",
 			p.To, reason, restoreErr, p.Backup, p.Binary)
 	} else {
 		fmt.Fprintf(stderr, "%s çalışmadı (%s); %s sürümüne dönüldü. Bu sürüm bir daha kurulmayacak.\n", p.To, reason, p.From)
 	}
-	cfg, err := config.Load(config.LoadOptions{})
-	if err != nil {
-		return
-	}
 	logger, closeLog, err := logx.Setup(logx.SetupOptions{
-		Dir: cfg.Paths.LogDir, Version: version, Component: "run", Level: slog.LevelInfo, Stderr: io.Discard,
+		Dir: logDir, Version: version, Component: "run", Level: slog.LevelInfo, Stderr: io.Discard,
 	})
 	if err != nil {
 		return

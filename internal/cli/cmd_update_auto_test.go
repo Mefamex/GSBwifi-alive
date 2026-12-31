@@ -80,6 +80,50 @@ func TestMistypedFlagNeverCountsAgainstUpdate(t *testing.T) {
 	}
 }
 
+// The rollback record, the undo and its log line must work with --config, also
+// when the default config.yaml is broken.
+func TestRollbackWithOtherConfigFile(t *testing.T) {
+	defaultConfig, _ := setupRunEnvironment(t, "")
+	withVersion(t, "v0.9.2")
+	dir := t.TempDir()
+	other := filepath.Join(dir, "other.yaml")
+	program := filepath.Join(dir, "program")
+	text, err := os.ReadFile(defaultConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	paths, err := resolvePaths(other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(paths.StateDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	record, err := json.Marshal(update.Pending{From: "v0.9.1", To: "v0.9.2", Binary: program, Backup: program + ".old-0.9.1", Starts: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, data := range map[string]string{
+		other: string(text), defaultConfig: "check_interval: soon\n", program: "new", program + ".old-0.9.1": "old",
+		filepath.Join(paths.StateDir, "update-pending.json"): string(record),
+	} {
+		if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var stdout, stderr bytes.Buffer
+	if code := cmdRun([]string{"--config", other}, &stdout, &stderr); code != exitError || !strings.Contains(stderr.String(), "v0.9.1 sürümüne dönüldü") {
+		t.Fatalf("exit %d: %s", code, stderr.String())
+	}
+	if got, _ := os.ReadFile(program); string(got) != "old" {
+		t.Fatalf("program is %q", got)
+	}
+	log, err := os.ReadFile(filepath.Join(paths.LogDir, "gsbwifi-alive.log"))
+	if err != nil || !strings.Contains(string(log), "update_rolled_back") {
+		t.Fatalf("rollback is not in the log: %v %s", err, log)
+	}
+}
+
 func TestSelfTestSettings(t *testing.T) {
 	configPath, _ := setupRunEnvironment(t, "")
 	var stdout, stderr bytes.Buffer
