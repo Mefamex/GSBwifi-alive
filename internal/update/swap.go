@@ -99,14 +99,23 @@ func copyProgram(src, dst string) error {
 // (~/.local/bin), so nothing else may match.
 var leftover = regexp.MustCompile(`^\.(old-\d+\.\d+\.\d+|old\.\d+|(new|failed)-\d+\.\d+\.\d+\.\d+)$`)
 
+// The newest backup stays until the next update: 90 healthy seconds do not prove
+// that the portal login of the new version works.
 func removeLeftovers(exe string) {
 	entries, err := os.ReadDir(filepath.Dir(exe))
 	if err != nil {
 		return
 	}
+	newest := ""
+	for _, e := range entries {
+		ver, ok := strings.CutPrefix(e.Name(), filepath.Base(exe)+".old-")
+		if ok && leftover.MatchString(".old-"+ver) && (newest == "" || Newer("v"+newest, "v"+ver)) {
+			newest = ver
+		}
+	}
 	for _, e := range entries {
 		suffix, ok := strings.CutPrefix(e.Name(), filepath.Base(exe))
-		if ok && e.Type().IsRegular() && leftover.MatchString(suffix) {
+		if ok && e.Type().IsRegular() && leftover.MatchString(suffix) && suffix != ".old-"+newest {
 			_ = os.Remove(filepath.Join(filepath.Dir(exe), e.Name()))
 		}
 	}

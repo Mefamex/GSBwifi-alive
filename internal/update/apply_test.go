@@ -8,7 +8,9 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -92,13 +94,41 @@ func TestApplyRejectsBadChecksumAndNonHTTPS(t *testing.T) {
 func TestApplyRejectsFailingCandidate(t *testing.T) {
 	orig := checkCandidate
 	t.Cleanup(func() { checkCandidate = orig })
-	checkCandidate = func(context.Context, string, string) error { return ErrRejected }
+	checkCandidate = func(context.Context, string, string, ...string) error { return ErrRejected }
 	srv := (&fakeRelease{archive: goodArchive(t)}).serve(t)
 	target := writeTarget(t)
 	if res := applyAgainst(srv, target); res.Updated || res.Error == "" {
 		t.Fatalf("candidate that fails its self-test must be refused: %+v", res)
 	}
 	assertTargetUnchanged(t, target)
+}
+
+func TestApplyLetsCandidateCheckSettings(t *testing.T) {
+	orig := checkCandidate
+	t.Cleanup(func() { checkCandidate = orig })
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("FAKE_CANDIDATE_VERSION", testTag)
+	t.Setenv("FAKE_CANDIDATE_OK", "rejects settings")
+	var got []string
+	checkCandidate = func(ctx context.Context, _, tag string, args ...string) error {
+		got = args
+		return runCandidate(ctx, exe, tag, args...)
+	}
+	srv := (&fakeRelease{archive: goodArchive(t)}).serve(t)
+	target := writeTarget(t)
+	opts := testOptions(srv, target, t.TempDir())
+	opts.CheckSettings, opts.ConfigFile = true, "my.yaml"
+	if res := Apply(context.Background(), opts); res.Updated || res.Error == "" || !slices.Equal(got, []string{"--settings", "--config", "my.yaml"}) {
+		t.Fatalf("a version that rejects valid settings was installed: %+v %v", res, got)
+	}
+	assertTargetUnchanged(t, target)
+	opts.CheckSettings = false // nothing set up yet
+	if res := Apply(context.Background(), opts); !res.Updated {
+		t.Fatalf("%+v", res)
+	}
 }
 
 func TestParseChecksumRejectsNonHex(t *testing.T) {

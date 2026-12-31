@@ -95,6 +95,8 @@ var commandHelps = map[string]commandHelp{
 		Summary: "Programı çevrimdışı dene; ağa, ayarlara ve kayıtlara dokunmaz (güncelleme öncesi de çalışır)",
 		Flags: []flagHelp{
 			{Name: "json", Description: "Sonucu JSON olarak yazdır"},
+			{Name: "settings", Description: "Kayıtlı ayarların kabul edildiğini de denetle"},
+			{Name: "config", Value: "dosya", Description: "config.yaml yolu (--settings ile)"},
 		},
 		Examples: []string{
 			"gsbwifi-alive self-test",

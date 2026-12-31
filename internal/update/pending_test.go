@@ -101,7 +101,10 @@ func TestConfirmRemovesOnlyOwnLeftovers(t *testing.T) {
 	if _, ok := LoadPending(stateDir); ok {
 		t.Fatal("still pending")
 	}
-	for _, suffix := range append(drop, ".old-0.1.5") {
+	if readFile(t, p.Backup) != "old" {
+		t.Fatal("the newest backup must stay until the next update")
+	}
+	for _, suffix := range drop {
 		if _, err := os.Stat(p.Binary + suffix); !os.IsNotExist(err) {
 			t.Errorf("%s not removed", suffix)
 		}

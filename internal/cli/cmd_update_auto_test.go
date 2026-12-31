@@ -59,6 +59,42 @@ func TestInvalidSettingsNeverCountAgainstUpdate(t *testing.T) {
 	}
 }
 
+func TestMistypedFlagNeverCountsAgainstUpdate(t *testing.T) {
+	configPath, stateDir := setupRunEnvironment(t, "")
+	withVersion(t, "v0.9.2")
+	if err := os.MkdirAll(stateDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	record := `{"from_version":"v0.9.1","to_version":"v0.9.2","binary":"x","backup":"x.old-0.9.1"}`
+	if err := os.WriteFile(filepath.Join(stateDir, "update-pending.json"), []byte(record), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	for _, args := range [][]string{{"--log-level", "inof"}, {"--log-levle", "info"}, {"--log-level", "inof"}} {
+		if code := cmdRun(append(args, "--config", configPath), &stdout, &stderr); code != exitError {
+			t.Fatalf("%v: exit %d", args, code)
+		}
+	}
+	if p, ok := update.LoadPending(stateDir); !ok || p.Starts != 0 {
+		t.Fatalf("typing errors counted as failed starts: %+v %v", p, ok)
+	}
+}
+
+func TestSelfTestSettings(t *testing.T) {
+	configPath, _ := setupRunEnvironment(t, "")
+	var stdout, stderr bytes.Buffer
+	args := []string{"self-test", "--json", "--settings", "--config", configPath}
+	if code := run(args, &stdout, &stderr); code != exitOK || !strings.Contains(stdout.String(), `"settings"`) {
+		t.Fatalf("exit %d: %s%s", code, stdout.String(), stderr.String())
+	}
+	if err := os.WriteFile(configPath, []byte("check_interval: soon\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code := run(args, &stdout, &stderr); code != exitError {
+		t.Fatalf("invalid settings accepted: exit %d", code)
+	}
+}
+
 func TestRestartNeedsValidSettings(t *testing.T) {
 	configPath, _ := setupRunEnvironment(t, "")
 	if err := os.WriteFile(configPath, []byte("check_interval: soon\n"), 0o600); err != nil {

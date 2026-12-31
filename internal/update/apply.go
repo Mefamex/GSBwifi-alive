@@ -41,6 +41,10 @@ type ApplyOptions struct {
 	// Wanted is asked right before the program is replaced; nil -> yes. The
 	// user may have switched updates off during the download.
 	Wanted func() bool
+	// CheckSettings: the settings of ConfigFile (empty -> default) are valid
+	// here, so the new program must accept them too.
+	CheckSettings bool
+	ConfigFile    string
 }
 
 func (o ApplyOptions) withDefaults() ApplyOptions {
@@ -160,7 +164,11 @@ func install(ctx context.Context, src source, opts ApplyOptions, rel releaseWith
 		return ApplyResult{}, fmt.Errorf("stage update: %w", err)
 	}
 	defer func() { _ = os.Remove(candidate) }()
-	if err := checkCandidate(ctx, candidate, rel.TagName); err != nil {
+	var selfTestArgs []string
+	if opts.CheckSettings {
+		selfTestArgs = []string{"--settings", "--config", opts.ConfigFile}
+	}
+	if err := checkCandidate(ctx, candidate, rel.TagName, selfTestArgs...); err != nil {
 		return ApplyResult{}, err
 	}
 	if opts.Wanted != nil && !opts.Wanted() {

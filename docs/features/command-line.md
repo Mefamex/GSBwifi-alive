@@ -27,7 +27,7 @@
 - `once` does one check, logs in if the portal asks, and prints the status (`--json`). In a terminal it asks for missing credentials, except with `--json`.
 - `open [config|logs|state]` creates the folder if needed and opens it in the file manager (default `config`).
 - `paths` prints the folders and files; `version` prints version, commit, build date and Go version; `version --json` and `version --check` add JSON and an update check.
-- `self-test` (`--json`) checks the program offline in a temporary folder and exits with 0 or 1; it does not read settings or credentials.
+- `self-test` (`--json`) checks the program offline in a temporary folder and exits with 0 or 1; it reads the settings only with `--settings`.
 - **Exit codes:** 0 success or connected; 1 configuration, I/O, unknown command or general error; 2 `login_failed` or `captcha_required`; 3 not connected; 6 `stop` found nothing running.
 
 ---

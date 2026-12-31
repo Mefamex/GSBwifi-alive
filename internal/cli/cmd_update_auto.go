@@ -74,7 +74,9 @@ func watchUpdates(ctx context.Context, env *runtimeEnv, configPath string, stdou
 		if !update.AutoDue(stateDir, time.Now()) {
 			continue
 		}
-		res, err := update.Auto(ctx, update.ApplyOptions{Current: version, StateDir: stateDir, Wanted: wanted})
+		res, err := update.Auto(ctx, update.ApplyOptions{
+			Current: version, StateDir: stateDir, Wanted: wanted, CheckSettings: true, ConfigFile: configPath,
+		})
 		switch {
 		case err != nil:
 			logUpdateError(env.log, res.Latest, err)
@@ -181,7 +183,7 @@ func guardUpdate(configPath string, run func() int, stdout, stderr io.Writer) in
 	code := body()
 	switch code {
 	case supervisor.ExitHandoff:
-		return superviseUpdate(paths.StateDir, stderr)
+		return superviseUpdate(configPath, paths.StateDir, stderr)
 	case exitOK, supervisor.ExitAlreadyRunning, supervisor.ExitConfig:
 		if pathErr == nil {
 			update.ForgetStart(paths.StateDir, version)
@@ -190,7 +192,7 @@ func guardUpdate(configPath string, run func() int, stdout, stderr io.Writer) in
 	return supervisor.PublicCode(code)
 }
 
-func superviseUpdate(stateDir string, stderr io.Writer) int {
+func superviseUpdate(configPath, stateDir string, stderr io.Writer) int {
 	exe, err := update.ExecutablePath("")
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -201,6 +203,10 @@ func superviseUpdate(stateDir string, stderr io.Writer) int {
 		Args:     startArgs,
 		StateDir: stateDir,
 		Signals:  shutdownSignals(),
+		SettingsValid: func() bool {
+			_, err := validConfig(configPath)
+			return err == nil
+		},
 		OnFailure: func(p update.Pending, reason string, restoreErr error) {
 			reportFailedUpdate(p, reason, restoreErr, stderr)
 		},

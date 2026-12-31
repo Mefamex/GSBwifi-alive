@@ -63,6 +63,7 @@ func newFixture(t *testing.T, script string, pending bool) *fixture {
 	}
 	f := &fixture{script: filepath.Join(dir, "script")}
 	f.opts = Options{Binary: filepath.Join(dir, "program.exe"), StateDir: dir, Signals: stopSignals}
+	f.opts.SettingsValid = func() bool { return false }
 	f.opts.OnFailure = func(p update.Pending, reason string, err error) {
 		if err != nil {
 			t.Errorf("rollback: %v", err)
@@ -108,6 +109,20 @@ func TestRunExitCodes(t *testing.T) {
 				t.Fatalf("not every start happened: %q left", left)
 			}
 		})
+	}
+}
+
+func TestRejectingValidSettingsGoesBack(t *testing.T) {
+	f := newFixture(t, "77 0", true)
+	f.opts.SettingsValid = func() bool { return true }
+	if got := Run(f.opts); got != 0 || len(f.failures) != 1 {
+		t.Fatalf("exit %d, rollbacks %v", got, f.failures)
+	}
+	// A proven version is not undone, and its code stays internal.
+	f = newFixture(t, "77", false)
+	f.opts.SettingsValid = func() bool { return true }
+	if got := Run(f.opts); got != 1 || len(f.failures) != 0 {
+		t.Fatalf("exit %d, rollbacks %v", got, f.failures)
 	}
 }
 

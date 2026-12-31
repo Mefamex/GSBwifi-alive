@@ -75,10 +75,14 @@ func runUpdateApply(configPath string, asJSON bool, stdout, stderr io.Writer) in
 		fmt.Fprintln(stderr, err)
 		return exitError
 	}
+	_, configErr := validConfig(configPath)
 	res := update.Apply(context.Background(), update.ApplyOptions{
 		Current:  version,
 		StateDir: paths.StateDir,
 		URL:      update.EndpointOverride(),
+		// Before the first setup there is nothing the new version could reject.
+		CheckSettings: configErr == nil,
+		ConfigFile:    configPath,
 	})
 	if asJSON {
 		encoder := json.NewEncoder(stdout)

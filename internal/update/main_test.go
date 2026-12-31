@@ -9,6 +9,7 @@ import (
 	"encoding/pem"
 	"fmt"
 	"os"
+	"slices"
 	"testing"
 )
 
@@ -44,7 +45,11 @@ func TestMain(m *testing.M) {
 		if os.Args[1] == "version" {
 			fmt.Printf("gsbwifi-alive %s\ncommit: x\n", ver)
 		} else {
-			fmt.Printf("{\"ok\": %s}\n", os.Getenv("FAKE_CANDIDATE_OK"))
+			ok := os.Getenv("FAKE_CANDIDATE_OK")
+			if ok == "rejects settings" {
+				ok = fmt.Sprint(!slices.Contains(os.Args, "--settings"))
+			}
+			fmt.Printf("{\"ok\": %s}\n", ok)
 		}
 		os.Exit(0)
 	}
@@ -54,7 +59,7 @@ func TestMain(m *testing.M) {
 	}
 	trustedSigners = append(trustedSigners, base64.StdEncoding.EncodeToString(testPublicBlob()))
 	// The archives of these tests hold text, not a program.
-	checkCandidate = func(context.Context, string, string) error { return nil }
+	checkCandidate = func(context.Context, string, string, ...string) error { return nil }
 	os.Exit(m.Run())
 }
 

@@ -20,14 +20,15 @@ const (
 // one. Tests replace it when their "program" is not executable.
 var checkCandidate = runCandidate
 
-// runCandidate requires the exact version line and a passing offline self-test.
-func runCandidate(ctx context.Context, path, tag string) error {
+// runCandidate requires the exact version line and a passing offline self-test
+// with selfTestArgs.
+func runCandidate(ctx context.Context, path, tag string, selfTestArgs ...string) error {
 	if got := binaryVersion(ctx, path); got != tag {
 		return fmt.Errorf("%w: sürüm satırı %q, beklenen %q", ErrRejected, got, tag)
 	}
 	ctx, cancel := context.WithTimeout(ctx, candidateTimeout)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, path, "self-test", "--json").Output()
+	out, err := exec.CommandContext(ctx, path, append([]string{"self-test", "--json"}, selfTestArgs...)...).Output()
 	if err != nil {
 		return fmt.Errorf("%w: self-test: %v", ErrRejected, err)
 	}

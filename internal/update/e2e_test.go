@@ -26,9 +26,9 @@ import (
 
 const crashingProgram = `package main
 
-import ("fmt"; "os")
+import ("fmt"; "os"; "strconv")
 
-var version string
+var version, code string
 
 func main() {
 	switch os.Args[1] {
@@ -37,7 +37,8 @@ func main() {
 	case "self-test":
 		fmt.Println("{\"ok\": true}")
 	default:
-		os.Exit(2)
+		n, _ := strconv.Atoi(code)
+		os.Exit(n)
 	}
 }
 `
@@ -88,12 +89,13 @@ func buildReal(t *testing.T, version string) []byte {
 		"../../cmd/gsbwifi-alive")
 }
 
-func buildCrashing(t *testing.T, version string) []byte {
+// buildCrashing makes a version that passes every check and ends `run` with code.
+func buildCrashing(t *testing.T, version, code string) []byte {
 	src := filepath.Join(t.TempDir(), "main.go")
 	if err := os.WriteFile(src, []byte(crashingProgram), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	return goBuild(t, "-ldflags", "-X main.version="+version, src)
+	return goBuild(t, "-ldflags", "-X main.version="+version+" -X main.code="+code, src)
 }
 
 func newE2E(t *testing.T, program []byte) *e2e {
@@ -265,7 +267,7 @@ func TestRealProgramUpdatesItself(t *testing.T) {
 
 	t.Run("crashing version is undone", func(t *testing.T) {
 		e := newE2E(t, v1)
-		e.publish("v0.9.2", buildCrashing(t, "v0.9.2"))
+		e.publish("v0.9.2", buildCrashing(t, "v0.9.2", "2"))
 		e.startRun()
 		e.waitFor("rollback", func() bool { return strings.Contains(e.out.String(), "v0.9.1 sürümüne dönüldü") })
 		e.waitFor("v0.9.1 running again", e.running("v0.9.1"))
@@ -278,6 +280,18 @@ func TestRealProgramUpdatesItself(t *testing.T) {
 		time.Sleep(time.Second)
 		if !e.running("v0.9.1")() || strings.Count(e.out.String(), "Güncelleniyor") != 1 {
 			t.Fatalf("blacklisted version was tried again:\n%s", e.out.String())
+		}
+		e.stopAndExpectExit0()
+	})
+
+	t.Run("version that rejects valid settings is undone", func(t *testing.T) {
+		e := newE2E(t, v1)
+		e.publish("v0.9.2", buildCrashing(t, "v0.9.2", "77"))
+		e.startRun()
+		e.waitFor("rollback", func() bool { return strings.Contains(e.out.String(), "v0.9.1 sürümüne dönüldü") })
+		e.waitFor("v0.9.1 running again", e.running("v0.9.1"))
+		if !isBlacklisted(e.stateDir, "v0.9.2") {
+			t.Fatal("v0.9.2 must be blacklisted")
 		}
 		e.stopAndExpectExit0()
 	})

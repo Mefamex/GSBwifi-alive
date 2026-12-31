@@ -35,29 +35,31 @@ type Report struct {
 	Checks  []Check `json:"checks"`
 }
 
+// Add records the result of one more check.
+func (r *Report) Add(name string, err error) {
+	c := Check{Name: name, OK: err == nil}
+	if err != nil {
+		c.Detail = err.Error()
+		r.OK = false
+	}
+	r.Checks = append(r.Checks, c)
+}
+
 // Run executes every check.
 func Run(version string) Report {
 	report := Report{Version: version, OS: runtime.GOOS, Arch: runtime.GOARCH, OK: true}
-	add := func(name string, err error) {
-		c := Check{Name: name, OK: err == nil}
-		if err != nil {
-			c.Detail = err.Error()
-			report.OK = false
-		}
-		report.Checks = append(report.Checks, c)
-	}
 	dir, err := os.MkdirTemp("", "gsbwifi-alive-selftest-*")
 	if err != nil {
-		add("temp_dir", err)
+		report.Add("temp_dir", err)
 		return report
 	}
 	defer func() { _ = os.RemoveAll(dir) }()
-	add("config", checkConfig(dir))
-	add("portal_client", checkPortalClient())
-	add("run_lock", checkLock(dir))
-	add("status", checkStatus(dir, version))
-	add("log_masking", checkMasking())
-	add("update_signature", update.SelfCheck())
+	report.Add("config", checkConfig(dir))
+	report.Add("portal_client", checkPortalClient())
+	report.Add("run_lock", checkLock(dir))
+	report.Add("status", checkStatus(dir, version))
+	report.Add("log_masking", checkMasking())
+	report.Add("update_signature", update.SelfCheck())
 	return report
 }
 

@@ -15,9 +15,9 @@
 - Never install anything whose `checksums.txt` is not signed by a key in `trustedSigners` (`internal/update/sshsig.go`). There is no flag or setting to skip it.
 - Only official release builds (`update.official=true`, set by `.goreleaser.yaml`) replace themselves without being asked. No setting or environment variable shortens the 72 hours or the 90 seconds; only the build tag `gsbwifi_testupdate` does, and releases never use it.
 - Never a service, a detached process or more than one supervisor: the new version runs as a child in the same terminal and ends with it.
-- `gsbwifi-alive <tag>` as the first line of `version` and `ok` in `self-test --json` are read by older versions. Never change them.
+- `gsbwifi-alive <tag>` as the first line of `version`, the `self-test` flags `--json`, `--settings`, `--config`, and `ok` in its JSON are used by older versions. Never change them.
 - The background check asks GitHub at most once per 24 h (a failed check counts too; one more when the wait ends) and only while the connection is healthy. `update` and `version --check` are typed by the user, always ask GitHub, and report an error with exit code 1.
-- Remove the way back only after the new version had a healthy connection. No connection and invalid settings are never a reason to go back.
+- Remove the rollback record only after the new version had a healthy connection. No connection, typing errors and settings that the old version also finds invalid are never a reason to go back.
 - Change `update-pending.json` only while holding `update.lock`.
 - The exit codes 75 (restart), 76 (another run) and 77 (invalid settings) stay between `run` and its supervisor; `supervisor.PublicCode` translates them.
 - Tests never reach the real network.
@@ -34,12 +34,12 @@
 
 1. `checksums.txt.sig` is verified: SSH signature, ed25519, namespace `file`, key built into the program.
 2. The archive must match its SHA-256 in `checksums.txt`.
-3. The new program is written beside the old one and run: first line of `version`, then `self-test --json`.
+3. The new program is written beside the old one and run: first line of `version`, then `self-test --json`, with `--settings` if the settings are valid for the running version: the new one must accept them too.
 4. The old program becomes `<program>.old-X.Y.Z`; the new one takes its place. `update-pending.json` remembers how to go back.
 
 **Restart** (automatic only). `run` finishes as after Ctrl+C and becomes the supervisor: it starts the new version with the same arguments in the same terminal, and passes signals and the exit code on. For the next update the child exits with the internal code 75 and the supervisor starts the newer one, so there are never more than two processes.
 
-**Way back.** If the new version ends with an error within 90 seconds, the supervisor restores the old program, writes the release to `failed-updates.json` and starts the old version. That release is never installed again, also not by `--apply`. If the program was started normally after an update (for example after `--apply`), two early failures in a row have the same effect at the next start. An error after the 90 seconds is not blamed on the update. The update is final, and the `.old-X.Y.Z` file is removed, once the new version has run for 90 seconds and has a healthy connection; without a connection both versions stay.
+**Way back.** If the new version ends with an error within 90 seconds, the supervisor restores the old program, writes the release to `failed-updates.json` and starts the old version. That release is never installed again, also not by `--apply`. If the program was started normally after an update (for example after `--apply`), two early failures in a row have the same effect at the next start. An error after the 90 seconds is not blamed on the update. If the new version exits with 77 (invalid settings), the supervisor checks the settings itself and goes back when they are valid. The update is final once the new version has run for 90 seconds and has a healthy connection. The `.old-X.Y.Z` file stays until the next update is final.
 
 ---
 
@@ -61,7 +61,8 @@
 - `--apply` leaves an open `run` on the old version until `run --replace`.
 - Each trial start of a new program may take 90 seconds: Windows Defender holds the first start of a new exe for 11-12 seconds.
 - On Windows a `.old-X.Y.Z` file that is still in use is removed at a later start.
-- **By hand:** if the program does not start at all, rename `<program>.old-X.Y.Z` back to its name. To let a failed release be tried again, delete `failed-updates.json` in `state_dir`.
+- **A broken portal login is not noticed:** the 90 seconds prove a working connection, not a login, because the portal session is often still open. Going back is then manual (next item).
+- **By hand:** switch the automatic update off (`gsbwifi-alive settings set auto_update false`, otherwise the same release is installed again), close the program and rename `<program>.old-X.Y.Z` over the program. To let a failed release be tried again, delete `failed-updates.json` in `state_dir`.
 
 ---
 

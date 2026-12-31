@@ -8,14 +8,20 @@ import (
 )
 
 // cmdSelfTest runs the offline checks. The updater runs it on a downloaded
-// version before installing it, so its JSON must keep the "ok" field.
+// version before installing it, so the flags and the "ok" field must stay.
 func cmdSelfTest(args []string, stdout, stderr io.Writer) int {
 	fs := newFlagSet("self-test", stderr)
 	asJSON := fs.Bool("json", false, "sonucu JSON olarak yazdır")
+	settings := fs.Bool("settings", false, "kayıtlı ayarların kabul edildiğini de denetle")
+	configPath := addConfigFlag(fs)
 	if err := fs.Parse(args); err != nil {
 		return flagExit(err)
 	}
 	report := selftest.Run(version)
+	if *settings {
+		_, err := validConfig(*configPath)
+		report.Add("settings", err)
+	}
 	if *asJSON {
 		if err := writeJSON(stdout, report); err != nil {
 			fmt.Fprintln(stderr, err)

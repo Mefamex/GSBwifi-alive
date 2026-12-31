@@ -7,6 +7,7 @@ import (
 	"io"
 	"time"
 
+	"github.com/Mefamex/GSBwifi-alive/internal/config"
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 	"github.com/Mefamex/GSBwifi-alive/internal/supervisor"
 	"github.com/Mefamex/GSBwifi-alive/internal/update"
@@ -30,6 +31,11 @@ func runForeground(args []string, stdout, stderr io.Writer, reask bool) int {
 	replace := fs.Bool("replace", false, "çalışan mevcut oturumu zarifçe durdurup yerine geç")
 	if err := fs.Parse(args); err != nil {
 		return flagExit(err)
+	}
+	// A typing error must not count as a failed start of a new version.
+	if err := applyLogLevel(&config.Config{}, *logLevel); err != nil {
+		fmt.Fprintln(stderr, err)
+		return exitError
 	}
 	body := func() int { return runLocked(*configPath, *logLevel, *replace, reask, started, stdout, stderr) }
 	if reask {

@@ -53,7 +53,7 @@ Live tests need the real GSBWIFI network and the developer's own credentials, so
   - Pass: the first start asks for the T.C. Kimlik No and the password twice, then prints one line per check; the window stays open while `run` works (`.desktop` and shell launchers pause for Enter at the end); the second start asks nothing; `./gsbwifi-alive status --json` from a normal terminal in the extracted folder shows `running: false` after the close; the README guidance matches what the OS showed (note any difference).
 - [ ] **Automatic update on Windows and macOS, live:** belongs to [`features/update-check.md`](./features/update-check.md); so far only Linux ran it.
   - Steps: `go test -count=1 -run RealProgram ./internal/update/` on each OS; then, with the first two releases that contain it, leave the older one open by double-click until the newer one installs itself.
-  - Pass: the window stays open and shows the new version; closing it ends every `gsbwifi-alive` process; a day later no `.old-` file is left beside the program.
+  - Pass: the window stays open and shows the new version; closing it ends every `gsbwifi-alive` process; one `.old-X.Y.Z` file, the previous version, stays beside the program.
 
 ---
 

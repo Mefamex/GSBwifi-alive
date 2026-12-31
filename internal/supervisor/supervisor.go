@@ -22,7 +22,7 @@ import (
 const (
 	ExitHandoff        = 75 // a newer version is installed, start it
 	ExitAlreadyRunning = 76 // another run holds the lock; not a failure
-	ExitConfig         = 77 // the user's settings are invalid; not a failure
+	ExitConfig         = 77 // the program finds the user's settings invalid
 )
 
 // healthWindow is a variable for the tests.
@@ -51,6 +51,9 @@ type Options struct {
 	Args     []string // arguments the user started the program with
 	StateDir string
 	Signals  []os.Signal // the ones that stop `run`
+	// SettingsValid is the opinion of this older version. When the new one
+	// rejects settings that are fine here, the new one is at fault.
+	SettingsValid func() bool
 	// OnFailure is told about a new version that failed; restoreErr is nil
 	// when the previous one is back.
 	OnFailure func(p update.Pending, reason string, restoreErr error)
@@ -83,7 +86,7 @@ func Run(opts Options) int {
 			return PublicCode(max(code, 0)) // -1: ended by the signal itself
 		case code == 0:
 			return 0
-		case code == ExitAlreadyRunning, code == ExitConfig:
+		case code == ExitAlreadyRunning, code == ExitConfig && !opts.SettingsValid():
 			return PublicCode(code)
 		case code == ExitHandoff:
 			continue
@@ -98,9 +101,12 @@ func Run(opts Options) int {
 			if err != nil || code < 0 {
 				return 1
 			}
-			return code
+			return PublicCode(code)
 		}
 		reason := fmt.Sprintf("çıkış kodu %d", code)
+		if code == ExitConfig {
+			reason = "geçerli ayarları kabul etmedi"
+		}
 		if err != nil {
 			reason = fmt.Sprintf("başlatılamadı: %v", err)
 		}
