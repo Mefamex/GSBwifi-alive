@@ -3,7 +3,7 @@
 > **What It Does:** Defines the local structured log format, rotation, phase/error/reason schema, `logs inspect` diagnosis workflow, and safe anonymized sharing (`logs export` / `logs --export`).  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-30, commit `9788f77`  
+> **Last verified:** 2026-12-31, commit `bfee28b`  
 > **Verification command:** `go test -count=1 ./internal/logx/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -17,7 +17,7 @@ Never logged:
 - `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`, portal password, generated form bodies, session cookies, `JSESSIONID`, `Authorization`, tokens, API keys, private keys.
 - Portal response bodies; login/logout response bodies; CAPTCHA/OTP challenges are detected, not printed or solved.
 - Checksum-valid T.C. Kimlik No values are masked. Obvious `password`, `sifre`, `secret`, `token`, `authorization`, `cookie`, `jsessionid`, `sessionid`, `api_key`, `private_key`, `GSBWIFI_SIFRE`, `GSBWIFI_TC_KIMLIK` key=value forms are redacted in `logs inspect`.
-- Application logs do not print raw `portal.Error.Err`; they print classified `error_code`, `reason`, `http_status`, `phase`, host-only fields.
+- Application logs do not print raw `portal.Error.Err`; they print classified `error_code`, `reason`, `http_status`, `phase`, host-only fields. The update lines (`phase=update_apply`) are the exception: `detail` holds the error text.
 
 ---
 
@@ -47,13 +47,13 @@ Cycle fields:
 | `cycle_id`, `cycle_seq` | Correlate all lines from one daemon check; `cycle-N`. |
 | `phase` | `cycle_started`, `ssid`, `portal_check`, `portal_check_skipped`, `login`, `verify`, `quota`, `status_write`, `cycle_finished`, `next_cycle`, `resume`, `outage`, `daily_summary`, `history`, `check_started`, `config`, `check_finished`, `test_login`, `test_logout`, `logout_started`, `logout`; start and end of a command: `run_started`, `daemon_init`, `portal_client_init`, `replace_stop`, `update_check`, `update_apply`, `run_error`, `run_returned`. |
 | `check_id` | Correlates the lines of one `check` command. |
-| `state` | `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. |
+| `state` | `connected`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. |
 | `check_status`, `verify_status`, `verify_attempts` | What `CheckInternet` saw before/after login and how many verification probes ran. |
 | `duration_ms` (every phase), `login_duration_ms` (verify) | Timing in milliseconds. |
 | `error_code` | Stable classified error (`timeout`, `network_error`, `tls_error`, `cross_host_redirect`, `invalid_credentials`, `captcha_required`, `http_error`, `ssid_lookup_failed`, `not_on_target_network`, `status_write`, `login_failed`, ...). |
 | `reason` | Safe finer-grained reason (`dns`, `connection_refused`, `connection_reset`, `network_unreachable`, `tls_certificate`, `tls_hostname`, `http_4xx`, `http_5xx`, `portal_rejected_credentials`, `captcha_or_otp`, `login_not_effective`, `unexpected_check_status`, `permission_denied`, `disk_full`, `file_locked`, `io_error`, ...). |
 | `http_status` | HTTP status number when known; response body is never logged. |
-| `portal_host`, `location_host` | Host names only; URL query/fragment/body are not logged. `logs --export` can anonymize hosts. |
+| `portal_host`, `location_host` | Host names only; URL query/fragment/body are not logged. An export keeps these host names. |
 | `current_ssid`, `target_ssid` | Optional SSID filter details; `target_ssid_filter` shows whether filtering is active. Runtime logs may contain SSID; use `logs --export` for sharing. |
 | `on_target_network`, `internet_online`, `running`, `check_interval_seconds`, `check_interval_ms` | Runtime/network state. |
 | `backoff_multiplier`, `failures`, `delay_ms`, `next_check_at` | Retry/backoff scheduling. |
@@ -62,7 +62,7 @@ Cycle fields:
 | `web_session` | `phase=quota`: `reused` (kept portal cookie still valid, no login), `relogin` (kept cookie expired or given up, new login), `login` (first read of this `run`), `none` (no login needed), `unknown` (provider cannot tell). |
 | `remaining_mb` | `phase=quota`: remaining/total MB per package, e.g. `Total 9980.81/32768.00`. |
 | `previous_ssid`, `current_ssid` | `msg="network changed"`: the Wi-Fi network changed since the last known one. |
-| `day`, `checks`, `outages`, `offline_seconds`, `logins`, `quota_used_mb` | `phase=daily_summary`: totals of a finished day, written at the first check of the next recorded day. Outages shorter than `check_interval` can be missed; sleep is not counted. |
+| `day`, `checks`, `outages`, `offline_seconds`, `logins`, `quota_used_mb` | `phase=daily_summary`: totals of a finished day, written at the first check or quota read of the next recorded day. Outages shorter than `check_interval` can be missed; sleep is not counted. |
 | `started_at`, `offline_seconds`, `failed_checks`, `first_error_code`, `logged_in` | `phase=outage`, `msg="connection restored"`: one line when the internet is back (`run` only). Sleep is not counted in `offline_seconds`. |
 | `late_seconds`, `due_at` | `phase=resume`: the check ran at least 30 s late (sleep or clock change), which explains a gap in the log. |
 
@@ -92,7 +92,7 @@ gsbwifi-alive logs inspect --max-bytes 10000000
 - time range
 - levels, components, states, error codes, reasons (`--json` also has phases and messages)
 - **outages** of `run`: start, end, duration, failed checks, first error code (`outages` in `--json`); not affected by the filters
-- **problem localization** (`component`, `phase`, `cycle_id`, `error_code`, `reason`, `state`, `msg`); the lines of one check are one entry and `satır` (`lines`) says how many they were
+- **problem localization** (`component`, `phase`, `cycle_id`, `error_code`, `reason`, `state`, `msg`); the lines of one check are one entry and `satır` (`lines`) says how many they were; the text shows the last 20, `--json` up to `--recent`
 - recent problems (`recent_errors`, `--json` only)
 - top repeated values
 - recommendations
@@ -129,8 +129,8 @@ gsbwifi-alive once --log-level debug
 
 | Problem | What to look for | Typical fix |
 | :--- | :--- | :--- |
-| `invalid_credentials` / `reason=portal_rejected_credentials` | `phase=login`, `http_status=401`, failure redirect or rejection text, `portal_host` | Check `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`, `settings show`, re-save `settings set`; never share `.env`. |
-| `login_failed` / `reason=unrecognized_login_response` | `phase=login`, `http_status=200` (no success text) or `403` | Not a confirmed password rejection, so automatic login keeps retrying with backoff. If it repeats, check `portal.success_text` and the portal page; send `logs inspect --json`. |
+| `invalid_credentials` / `reason=portal_rejected_credentials` | `phase=login`, `portal_host`; failure redirect or rejection text. A 401 answer has `http_status=401` and `reason=http_4xx` | Check `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`, `settings show`, re-save `settings set`; never share `.env`. |
+| `login_failed` / `reason=unrecognized_login_response` | `phase=login`, `http_status=0`: a 200 answer without a known text. A 403 answer has `http_status=403` and `reason=http_4xx` | Not a confirmed password rejection, so automatic login keeps retrying with backoff. If it repeats, check `portal.success_text` and the portal page; send `logs inspect --json`. |
 | `quota_error` in `status` / `check` | `phase=quota`, `quota_stale=true`, `last_quota_check_at` | Quota is refreshed every 15-30 minutes (random) only while `run` is open; last known packages are kept. `quota_unsupported` means the running build has no quota provider. Run `gsbwifi-alive quota` for a live read. |
 | `http_error` / `reason=quota_page_unrecognized` | `phase=quota`, `http_status=0`, `quota_error=http_error` | The portal quota page or a value on it was not understood (changed layout, or wording such as "unlimited"); no page text is logged. Login and internet are not affected and the last known quota is kept. Run `gsbwifi-alive quota`; if it repeats, report the page wording without personal data. |
 | `quota_error=invalid_credentials` while `connected` / `reason=credentials_rejected` | `phase=quota`: one `quota refresh failed`, one stop notice, then `quota refresh skipped: login is suspended` (debug) | The portal rejected the credentials for the quota read, or automatic login was already stopped; the internet still works. No credentials are sent for the quota until they change. Re-save `settings set`; `run` picks it up on the next check. If the credentials are correct, restart `run` to try again. `reason=config_reload_failed` (debug, `phase=login`, once per change) means the changed configuration could not be loaded: check `config.yaml` and `.env`. |

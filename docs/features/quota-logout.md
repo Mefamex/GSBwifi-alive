@@ -3,7 +3,7 @@
 > **What It Does:** Shows the portal's remaining quota (`quota`, `status`) and ends the internet session (`logout`) the same way the portal's End Session button does.  
 > **Status:** Active (verified live on GSBWIFI Linux, including long runs)  
 > **Private notes:** No  
-> **Last verified:** 2026-12-27, commit `0aea0a4` (unit tests, code read); live 2026-12-19, commit `cb8524a` (`quota --json`, `logout`, `check --test-login --test-logout`, `status --json` persistence)  
+> **Last verified:** 2026-12-31, commit `bfee28b` (unit tests, code read); live 2026-12-19, commit `cb8524a` (`quota --json`, `logout`, `check --test-login --test-logout`, `status --json` persistence)  
 > **Verification command:** `go test -count=1 -run 'Quota|EndSession' ./internal/portal/ ./internal/cli/ ./internal/daemon/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->

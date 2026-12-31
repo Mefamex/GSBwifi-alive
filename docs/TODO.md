@@ -60,6 +60,9 @@ Live tests need the real GSBWIFI network and the developer's own credentials, so
 ## 4. Backlog (Medium & Low Priority)
 
 - [ ] **English errors for invalid values:** an invalid `--log-level`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_UPDATE_CHECK` or `GSBWIFI_AUTO_UPDATE` prints an English error without a fix command ([`features/command-line.md`](./features/command-line.md) section 4).
+- [ ] **`logs inspect` without a log file:** it prints an empty report and exits 0; the "no log file" branch in `internal/cli/cmd_logs_inspect.go` is never reached for `gsbwifi-alive.log`.
+- [ ] **Raw error text in the update log:** `update not installed` writes the error into `detail` (`internal/cli/cmd_update_auto.go`), against the logging invariant.
+- [ ] **`settings set <key> <value>` drops the comments of `config.yaml`.**
 - [ ] **Flaky test on Windows CI:** `TestRunReplaceTakesOverRunningInstance` (`internal/cli/cmd_run_loop_test.go`) timed out once with "run instance did not start in time" (2026-12-31, PR 78) and passed on rerun.
 - [ ] **Log the redirect path of an ineffective login:** on 2026-12-31 at 04:00 (Linux) the portal accepted the saved credentials with a same-host redirect, yet the captive portal stayed (`login_not_effective`); at 17:21 the same credentials logged in and `once` ended `connected`. The cause is unknown (quota `Total` shows as used up in both runs); with the redirect path (no query) in the log, the next case is diagnosable.
 
@@ -97,7 +100,7 @@ Recurring work, never finished. Start with the rows that are due; "Last done" is
 | Check | When due | How to run | Pass | Last done |
 | :--- | :--- | :--- | :--- | :--- |
 | **All project `.md` files** | Before every release, and monthly | `git ls-files '*.md'`; compare every command, flag, JSON field, path, version and link with the code; then `go test -count=1 ./cmd/...`. A second agent, not the author, repeats the check. | No wrong claim left; both agents agree; tests ok | 2026-12-31 (author agent and a second agent) |
-| **Feature documents in `docs/features/`** | In the same commit as any behavior change; full pass before every release | Compare `gsbwifi-alive help` and `internal/cli/usage_commands.go` with `docs/features/README.md`; run the "Verification command" of each file and update its "Last verified". | Every command and behavior is covered, nothing outdated | 2026-12-31 (second agent; `logging.md` and `update-check.md` commands run, claims not re-read) |
+| **Feature documents in `docs/features/`** | In the same commit as any behavior change; full pass before every release | Compare `gsbwifi-alive help` and `internal/cli/usage_commands.go` with `docs/features/README.md`; run the "Verification command" of each file and update its "Last verified". | Every command and behavior is covered, nothing outdated | 2026-12-31 (second agent, all files; live-test notes not repeated) |
 | **README EN/TR parity** | With every README change | `grep -c '^#' README.md README.tr.md`; `grep -c '^- ' README.md README.tr.md`; `wc -l README.md README.tr.md`; then read the changed paragraphs side by side; both `Updated` dates | Same sections and same facts | 2026-12-31 |
 | **CI on `main`** | At session start and after every merge | `gh run list --branch main --limit 5` | Last run is green | 2026-12-31 |
 | **Open PRs and issues** | At session start | `gh pr list`; `gh issue list` | Each one is answered, merged, or has an item here | 2026-12-31 |

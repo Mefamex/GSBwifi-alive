@@ -3,7 +3,7 @@
 > **What It Does:** Finds newer GitHub releases; `run` installs them by itself after 72 hours, `update --apply` at once, both only when the SHA-256 and the new version's self-test are fine.  
 > **Status:** Active  
 > **Private notes:** No  
-> **Last verified:** 2026-12-31 on Linux (tests and a scripted terminal) and Windows 11 (VM, test builds, double-click window); macOS only compiled  
+> **Last verified:** 2026-12-31, commit `bfee28b`; on Linux (tests and a scripted terminal) and Windows 11 (VM, test builds, double-click window); macOS only compiled  
 > **Verification command:** `go test -race -count=1 ./internal/update/ ./internal/supervisor/ ./internal/selftest/ ./internal/plugin/ ./internal/cli/` -> `ok`
 
 <!-- Template: https://github.com/Mefamex/mfmx-project-conventions - latest version and other templates live there. -->
@@ -56,7 +56,7 @@
 - **No signature:** the SHA-256 comes from the same release as the archive, so it catches a damaged download, not a taken-over GitHub account or token; such a release would install itself after 72 hours. Accepted (Mefamex, 2026-12-31).
 - Versions up to v0.1.14 have no automatic update: they need one manual update.
 - Only the program file is replaced; `plugin.yaml`, launchers and READMEs beside it stay old.
-- No automatic update for `dev`, snapshot and `go install` builds, in folders that cannot be written, and in folders of package managers (`/usr/bin`, Homebrew, Scoop, `Program Files`). `--apply` refuses only `dev` builds and folders it cannot write.
+- No automatic update for `dev`, snapshot and `go install` builds, in folders that cannot be written, and in folders of package managers (`/usr/bin`, Homebrew, Scoop, `Program Files`). `--apply` works there too, except for `dev` builds and folders it cannot write.
 - `--apply` leaves an open `run` on the old version until `run --replace`.
 - Each trial start of a new program may take 90 seconds: Windows Defender holds the first start of a new exe for 11-12 seconds.
 - On Windows a `.old-X.Y.Z` file that is still in use is removed at a later start.
