@@ -2,10 +2,9 @@
 Type=Application
 Name=GSBWIFI Alive
 Comment=Keep GSBWIFI captive-portal session alive
-Exec=/bin/sh -c "D=\"\$(dirname \"\$1\")\"; exec \"\$D/gsbwifi-alive-launcher.sh\"" sh %k
+Exec=/bin/sh -c "p=\"\\$1\"; p=\"\\${p#file://}\"; [ -n \"\\$p\" ] || exit 1; D=\"\\$(dirname -- \"\\$p\")\"; exec \"\\$D/gsbwifi-alive-launcher.sh\"" sh %k
 Terminal=true
 Categories=Network;
 StartupNotify=true
-URL=https://github.com/Mefamex/GSBwifi-alive
 X-Author=Mefamex
 X-Website=https://mefamex.com

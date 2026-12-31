@@ -42,8 +42,9 @@ func (c *Config) Validate() error {
 	if isPlaceholder(c.Credentials.Sifre.Reveal()) {
 		problems = append(problems, "GSBWIFI_SIFRE ayarlı değil. Ayarlamak için: gsbwifi-alive settings set")
 	}
-	if c.CheckInterval < MinCheckInterval {
-		problems = append(problems, fmt.Sprintf("check_interval en az %d saniye olmalı. Düzeltmek için: gsbwifi-alive settings set check_interval 60", int(MinCheckInterval/time.Second)))
+	if c.CheckInterval < MinCheckInterval || c.CheckInterval > MaxCheckInterval {
+		problems = append(problems, fmt.Sprintf("check_interval %d ile %d saniye arasında olmalı. Düzeltmek için: gsbwifi-alive settings set check_interval 60",
+			int(MinCheckInterval/time.Second), int(MaxCheckInterval/time.Second)))
 	}
 	if err := validateURL("portal.login_url", c.Portal.LoginURL, true); err != nil {
 		problems = append(problems, err.Error())

@@ -53,8 +53,9 @@ func applyEditableKey(fc *fileConfig, key, value string) (string, error) {
 	switch key {
 	case "check_interval":
 		sec, err := strconv.Atoi(trimmed)
-		if err != nil || sec < int(MinCheckInterval/time.Second) {
-			return "", fmt.Errorf("check_interval en az %d tam sayı saniye olmalı (gelen: %q). Anahtarları görmek için: gsbwifi-alive settings keys", int(MinCheckInterval/time.Second), value)
+		if err != nil || sec < int(MinCheckInterval/time.Second) || sec > int(MaxCheckInterval/time.Second) {
+			return "", fmt.Errorf("check_interval %d ile %d arasında tam sayı saniye olmalı (gelen: %q). Anahtarları görmek için: gsbwifi-alive settings keys",
+				int(MinCheckInterval/time.Second), int(MaxCheckInterval/time.Second), value)
 		}
 		fc.CheckInterval = sec
 		return strconv.Itoa(sec), nil

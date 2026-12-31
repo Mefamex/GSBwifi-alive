@@ -180,6 +180,9 @@ func (p *Portal) LastLoginRedirectPath() string {
 }
 
 func (p *Portal) setLastLoginRedirectPath(path string) {
+	if i := strings.IndexAny(path, "?#;"); i >= 0 {
+		path = path[:i]
+	}
 	p.redirectMu.Lock()
 	defer p.redirectMu.Unlock()
 	p.lastRedirectPath = path

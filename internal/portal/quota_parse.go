@@ -105,6 +105,12 @@ func cleanHTMLText(value string) string {
 	value = tagRE.ReplaceAllString(value, " ")
 	value = stdhtml.UnescapeString(value)
 	value = strings.ReplaceAll(value, "\u00a0", " ")
+	value = strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) {
+			return ' '
+		}
+		return r
+	}, value)
 	return strings.Join(strings.Fields(value), " ")
 }
 

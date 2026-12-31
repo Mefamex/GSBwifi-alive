@@ -53,7 +53,7 @@ type History struct {
 // ReadHistory loads the history; a missing file is an empty history.
 func ReadHistory(stateDir string) (History, error) {
 	var h History
-	data, err := os.ReadFile(filepath.Join(stateDir, HistoryFileName))
+	data, err := fsutil.ReadFileBounded(filepath.Join(stateDir, HistoryFileName), 8*1024*1024)
 	if errors.Is(err, os.ErrNotExist) {
 		return h, nil
 	}
@@ -131,9 +131,14 @@ func (h *History) AddSample(now time.Time, packages []QuotaPackage) float64 {
 		}
 	}
 	h.Samples = append(h.Samples, sample)
-	for len(h.Samples) > 0 && now.Sub(h.Samples[0].At) > forecastWindow {
-		h.Samples = h.Samples[1:]
+	kept := make([]QuotaSample, 0, len(h.Samples))
+	for _, s := range h.Samples {
+		age := now.Sub(s.At)
+		if age >= 0 && age <= forecastWindow {
+			kept = append(kept, s)
+		}
 	}
+	h.Samples = kept
 	return used
 }
 

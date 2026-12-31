@@ -143,6 +143,7 @@ func onceRun(env *runtimeEnv, configPath string, asJSON bool, stdout, stderr io.
 		fmt.Fprintf(stderr, "uyarı: gsbwifi-alive zaten çalışıyor (pid %d); durum dosyası korunacak\n", pid)
 	}
 	endLogin := func() {}
+	defer func() { endLogin() }()
 	runner, err := daemon.New(daemon.Options{
 		Config:  env.cfg,
 		Portal:  env.portal,

@@ -455,7 +455,7 @@ func TestSafeHTTPClientDefaultsAndChaining(t *testing.T) {
 		_, _ = w.Write([]byte("ok"))
 	}))
 	defer srv.Close()
-	c = safeHTTPClient(&http.Client{Transport: srv.Client().Transport, CheckRedirect: base.CheckRedirect}, false)
+	c = safeHTTPClient(&http.Client{Transport: srv.Client().Transport, CheckRedirect: base.CheckRedirect}, true)
 	if _, err := c.Get(srv.URL + "/start"); err == nil || !called {
 		t.Fatalf("base CheckRedirect should run after the safety check: err=%v called=%v", err, called)
 	}
@@ -466,7 +466,7 @@ func TestSafeHTTPClientStopsRedirectLoop(t *testing.T) {
 		http.Redirect(w, r, r.URL.Path+"x", http.StatusFound)
 	}))
 	defer srv.Close()
-	c := safeHTTPClient(srv.Client(), false)
+	c := safeHTTPClient(srv.Client(), true)
 	_, err := c.Get(srv.URL + "/")
 	if err == nil || !strings.Contains(err.Error(), "10 redirects") {
 		t.Fatalf("want redirect limit error, got %v", err)

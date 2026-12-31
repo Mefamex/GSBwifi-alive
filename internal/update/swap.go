@@ -30,6 +30,8 @@ func swap(stateDir, exe, candidate, from, to string) error {
 	err := replaceProgram(exe, candidate, p.Backup)
 	switch {
 	case err == nil:
+	case strings.Contains(err.Error(), "rollback failed"):
+		// Keep update-pending.json so the backup record is never lost.
 	case hadPrevious: // the installed version still needs its own way back
 		_ = writeState(stateDir, pendingName, previous)
 	default:
@@ -46,7 +48,9 @@ func replaceProgram(exe, candidate, backup string) error {
 			return fmt.Errorf("backup current binary: %w", err)
 		}
 		if err := fsutil.RenameReplace(candidate, exe); err != nil {
-			_ = fsutil.RenameReplace(backup, exe)
+			if restoreErr := fsutil.RenameReplace(backup, exe); restoreErr != nil {
+				return fmt.Errorf("replace binary: %w (rollback failed: %v)", err, restoreErr)
+			}
 			return fmt.Errorf("replace binary: %w", err)
 		}
 		return nil
@@ -64,8 +68,15 @@ func replaceProgram(exe, candidate, backup string) error {
 
 // restore puts the backup of p back in place.
 func restore(p Pending) error {
-	if _, err := os.Stat(p.Backup); err != nil {
+	if !validBackupPath(p.Binary, p.Backup) {
+		return fmt.Errorf("güvensiz yedek yolu")
+	}
+	info, err := os.Lstat(p.Backup)
+	if err != nil {
 		return fmt.Errorf("önceki sürümün yedeği yok: %w", err)
+	}
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("yedek dosyası normal dosya değil")
 	}
 	if runtime.GOOS != "windows" {
 		if err := copyProgram(p.Backup, p.Binary); err != nil {
@@ -84,6 +95,16 @@ func restore(p Pending) error {
 	}
 	_ = os.Remove(failed)
 	return nil
+}
+
+func validBackupPath(binary, backup string) bool {
+	if binary == "" || backup == "" {
+		return false
+	}
+	if filepath.Dir(binary) != filepath.Dir(backup) {
+		return false
+	}
+	return strings.HasPrefix(filepath.Base(backup), filepath.Base(binary)+".old-")
 }
 
 func copyProgram(src, dst string) error {

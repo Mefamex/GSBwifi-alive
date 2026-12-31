@@ -21,7 +21,7 @@ func SetConfigKey(path, key, value string) (string, error) {
 		return "", errors.New("kimlik bilgileri config.yaml içine yazılmaz; ayarlamak için: gsbwifi-alive settings set")
 	}
 
-	data, readErr := os.ReadFile(path)
+	data, readErr := fsutil.ReadFileBounded(path, maxConfigBytes)
 	fileExists := readErr == nil
 	if readErr != nil && !errors.Is(readErr, fs.ErrNotExist) {
 		return "", fmt.Errorf("config.yaml okunamadı: %w", readErr)

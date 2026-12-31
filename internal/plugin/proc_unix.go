@@ -4,13 +4,14 @@ package plugin
 
 import (
 	"errors"
+	"math"
 	"os"
 	"syscall"
 )
 
 // ProcessAlive reports whether pid refers to a live process.
 func ProcessAlive(pid int) bool {
-	if pid <= 0 {
+	if pid <= 0 || pid > math.MaxInt32 {
 		return false
 	}
 	process, err := os.FindProcess(pid)

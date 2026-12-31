@@ -15,6 +15,9 @@ const fastPollInterval = 10 * time.Second
 // enough to keep observing connectivity but no login is attempted.
 func (d *Daemon) nextDelay(state string) time.Duration {
 	base := d.cfg.CheckInterval
+	if base <= 0 {
+		base = time.Minute
+	}
 	if d.rejected {
 		d.failures = 0
 		return base
@@ -34,14 +37,17 @@ func (d *Daemon) nextDelay(state string) time.Duration {
 		return base
 	case plugin.StateCaptchaRequired, plugin.StateLoginFailed:
 		d.failures++
-		multiplier := 1 << uint(min(d.failures, 4))
-		delay := time.Duration(multiplier) * base
+		multiplier := int64(1 << uint(min(d.failures, 4)))
+		limit := 5 * time.Minute
 		if state == plugin.StateCaptchaRequired {
-			if delay > 15*time.Minute {
-				delay = 15 * time.Minute
-			}
-		} else if delay > 5*time.Minute {
-			delay = 5 * time.Minute
+			limit = 15 * time.Minute
+		}
+		if base > limit/time.Duration(multiplier) {
+			return limit
+		}
+		delay := base * time.Duration(multiplier)
+		if delay <= 0 || delay > limit {
+			return limit
 		}
 		return delay
 	default:

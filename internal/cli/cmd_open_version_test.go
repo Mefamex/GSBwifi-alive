@@ -72,7 +72,7 @@ func TestCmdVersionJSONAndCheck(t *testing.T) {
 		_, _ = w.Write([]byte(`{"tag_name":"v0.2.0","html_url":"https://example.invalid/release/v0.2.0"}`))
 	}))
 	defer srv.Close()
-	t.Setenv("GSBWIFI_UPDATE_URL", srv.URL)
+	withUpdateServer(t, srv)
 
 	out.Reset()
 	errOut.Reset()

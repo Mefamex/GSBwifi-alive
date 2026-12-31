@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/config"
+	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
 	"github.com/Mefamex/GSBwifi-alive/internal/logx"
 	"github.com/Mefamex/GSBwifi-alive/internal/netinfo"
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
@@ -146,7 +147,7 @@ func tailLogLines(path string, count int) ([]string, error) {
 	if count <= 0 {
 		count = 20
 	}
-	data, err := os.ReadFile(path)
+	data, err := fsutil.ReadFileBounded(path, 2*1024*1024)
 	if err != nil {
 		return nil, err
 	}

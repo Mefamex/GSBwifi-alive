@@ -55,7 +55,7 @@ type failedUpdate struct {
 func LoadPending(stateDir string) (Pending, bool) {
 	var p Pending
 	ok := readState(stateDir, pendingName, &p)
-	return p, ok && p.To != "" && p.Binary != "" && p.Backup != ""
+	return p, ok && p.To != "" && p.Binary != "" && p.Backup != "" && validBackupPath(p.Binary, p.Backup)
 }
 
 func removePending(stateDir string) { _ = os.Remove(filepath.Join(stateDir, pendingName)) }

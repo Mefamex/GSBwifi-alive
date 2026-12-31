@@ -1,6 +1,7 @@
 package update
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -12,9 +13,35 @@ import (
 const (
 	// candidateTimeout is for each start of a program. Windows Defender holds
 	// the first start of a new exe for 11-12 seconds.
-	candidateTimeout = 90 * time.Second
-	versionPrefix    = "gsbwifi-alive "
+	candidateTimeout   = 90 * time.Second
+	maxCandidateOutput = 64 * 1024
+	versionPrefix      = "gsbwifi-alive "
 )
+
+type limitedBuffer struct {
+	buf bytes.Buffer
+}
+
+func (l *limitedBuffer) Write(p []byte) (int, error) {
+	rem := maxCandidateOutput - l.buf.Len()
+	if rem <= 0 {
+		return len(p), nil
+	}
+	if len(p) > rem {
+		l.buf.Write(p[:rem])
+		return len(p), nil
+	}
+	return l.buf.Write(p)
+}
+
+func runLimited(ctx context.Context, path string, args ...string) ([]byte, error) {
+	cmd := exec.CommandContext(ctx, path, args...)
+	var out limitedBuffer
+	cmd.Stdout = &out
+	cmd.Stderr = &limitedBuffer{}
+	err := cmd.Run()
+	return out.buf.Bytes(), err
+}
 
 // checkCandidate tries a downloaded program before it replaces the installed
 // one. Tests replace it when their "program" is not executable.
@@ -28,7 +55,7 @@ func runCandidate(ctx context.Context, path, tag string, selfTestArgs ...string)
 	}
 	ctx, cancel := context.WithTimeout(ctx, candidateTimeout)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, path, append([]string{"self-test", "--json"}, selfTestArgs...)...).Output()
+	out, err := runLimited(ctx, path, append([]string{"self-test", "--json"}, selfTestArgs...)...)
 	if err != nil {
 		return fmt.Errorf("%w: self-test: %v", ErrRejected, err)
 	}
@@ -46,7 +73,7 @@ func runCandidate(ctx context.Context, path, tag string, selfTestArgs ...string)
 func binaryVersion(ctx context.Context, path string) string {
 	ctx, cancel := context.WithTimeout(ctx, candidateTimeout)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, path, "version").Output()
+	out, err := runLimited(ctx, path, "version")
 	if err != nil {
 		return ""
 	}

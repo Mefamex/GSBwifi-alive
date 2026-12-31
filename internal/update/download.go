@@ -2,12 +2,22 @@ package update
 
 import (
 	"context"
+	"crypto/tls"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 )
+
+var allowedGitHubHosts = map[string]bool{
+	"api.github.com":                       true,
+	"github.com":                           true,
+	"objects.githubusercontent.com":        true,
+	"release-assets.githubusercontent.com": true,
+}
 
 func safeHTTPClient(base *http.Client, allowInsecure bool) *http.Client {
 	var c http.Client
@@ -17,8 +27,22 @@ func safeHTTPClient(base *http.Client, allowInsecure bool) *http.Client {
 			c.Timeout = applyTimeout
 		}
 	} else {
-		c = http.Client{Timeout: applyTimeout}
+		dialer := &net.Dialer{Timeout: applyTimeout, KeepAlive: 30 * time.Second}
+		c = http.Client{
+			Timeout: applyTimeout,
+			Transport: &http.Transport{
+				Proxy:                 nil,
+				DialContext:           dialer.DialContext,
+				ForceAttemptHTTP2:     true,
+				TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12},
+				TLSHandshakeTimeout:   applyTimeout,
+				ResponseHeaderTimeout: applyTimeout,
+				MaxIdleConns:          4,
+				IdleConnTimeout:       60 * time.Second,
+			},
+		}
 	}
+	c.Jar = nil
 	prev := c.CheckRedirect
 	c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 10 {
@@ -40,13 +64,25 @@ func checkDownloadURL(raw string, allowInsecure bool) error {
 	if err != nil || u.Host == "" {
 		return fmt.Errorf("invalid download URL")
 	}
-	if u.Scheme == "https" {
-		return nil
+	if u.User != nil {
+		return fmt.Errorf("refusing URL with user info")
 	}
 	if allowInsecure && u.Scheme == "http" {
 		return nil
 	}
-	return fmt.Errorf("refusing non-HTTPS URL scheme %q", u.Scheme)
+	if u.Scheme != "https" {
+		return fmt.Errorf("refusing non-HTTPS URL scheme %q", u.Scheme)
+	}
+	if !allowInsecure {
+		host := strings.ToLower(u.Hostname())
+		if !allowedGitHubHosts[host] {
+			return fmt.Errorf("refusing untrusted update host %q", host)
+		}
+		if port := u.Port(); port != "" && port != "443" {
+			return fmt.Errorf("refusing non-default HTTPS port %q", port)
+		}
+	}
+	return nil
 }
 
 func downloadBytes(ctx context.Context, client *http.Client, rawURL, current string, limit int64) ([]byte, error) {

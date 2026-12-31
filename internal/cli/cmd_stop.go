@@ -41,6 +41,7 @@ func cmdStop(args []string, stdout, stderr io.Writer) int {
 		return exitError
 	}
 	stopped := false
+	deadline := time.Now().Add(stopTimeout)
 	for {
 		if _, held := plugin.LockHeld(paths.StateDir); held {
 			if code := stopHolder(paths.StateDir, stderr); code != exitOK {
@@ -50,7 +51,7 @@ func cmdStop(args []string, stdout, stderr io.Writer) int {
 		}
 		// An update restart frees the lock for a moment before the next
 		// version takes it; wait for that one and stop it too.
-		if !plugin.Restarting(paths.StateDir) {
+		if !plugin.Restarting(paths.StateDir) || !time.Now().Before(deadline) {
 			break
 		}
 		time.Sleep(100 * time.Millisecond)

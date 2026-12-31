@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
 )
 
 // LockFileName is the single-run lock file inside StateDir.
@@ -43,7 +45,7 @@ func AcquireLock(stateDir string) (*Lock, error) {
 		return nil, fmt.Errorf("create state directory: %w", err)
 	}
 	path := LockPath(stateDir)
-	file, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
+	file, err := fsutil.OpenNoFollow(path, os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return nil, fmt.Errorf("open run lock: %w", err)
 	}
@@ -55,8 +57,9 @@ func AcquireLock(stateDir string) (*Lock, error) {
 		return nil, fmt.Errorf("lock run lock: %w", err)
 	}
 	pid := os.Getpid()
-	if err := file.Truncate(0); err == nil {
-		_, _ = file.WriteAt([]byte(strconv.Itoa(pid)+"\n"), 0)
+	pidBytes := []byte(strconv.Itoa(pid) + "\n")
+	if _, err := file.WriteAt(pidBytes, 0); err == nil {
+		_ = file.Truncate(int64(len(pidBytes)))
 	}
 	// A failed PID write is not fatal: the OS lock is what matters.
 	return &Lock{path: path, pid: pid, file: file}, nil
@@ -66,7 +69,7 @@ func AcquireLock(stateDir string) (*Lock, error) {
 // the PID recorded in the lock file (0 if unknown).
 func LockHeld(stateDir string) (int, bool) {
 	path := LockPath(stateDir)
-	file, err := os.OpenFile(path, os.O_RDWR, 0)
+	file, err := fsutil.OpenNoFollow(path, os.O_RDWR, 0)
 	if err != nil {
 		return 0, false
 	}
@@ -83,7 +86,7 @@ func LockHeld(stateDir string) (int, bool) {
 // false when the lock file cannot be opened, so "unknown" is never read as
 // "stopped".
 func LockFree(stateDir string) bool {
-	file, err := os.OpenFile(LockPath(stateDir), os.O_RDWR, 0)
+	file, err := fsutil.OpenNoFollow(LockPath(stateDir), os.O_RDWR, 0)
 	if errors.Is(err, os.ErrNotExist) {
 		return true
 	}
@@ -99,7 +102,7 @@ func LockFree(stateDir string) bool {
 }
 
 func readLockPID(path string) int {
-	data, err := os.ReadFile(path)
+	data, err := fsutil.ReadFileBounded(path, 64*1024)
 	if err != nil {
 		return 0
 	}

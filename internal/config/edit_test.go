@@ -69,8 +69,9 @@ func TestSetConfigKeyRejectsInvalidAndSecretKeysWithoutTouchingFile(t *testing.T
 		key, val string
 		wantErr  string
 	}{
-		{"check_interval", "2", "en az 5"},
-		{"check_interval", "abc", "en az 5"},
+		{"check_interval", "2", "5 ile 86400 arasında"},
+		{"check_interval", "abc", "5 ile 86400 arasında"},
+		{"check_interval", "86401", "5 ile 86400 arasında"},
 		{"log_level", "trace", "debug, info, warn veya error"},
 		{"update_check", "maybe", "true veya false"},
 		{"portal.login_url", "http://wifi.gsb.gov.tr/login", "https"},

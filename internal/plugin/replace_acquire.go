@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"time"
+
+	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
 )
 
 // AcquireLockWithReplace acquires run.lock, gracefully stopping a verified
@@ -134,7 +136,7 @@ func acquireRunLockBounded(ctx context.Context, stateDir string, deadline time.T
 
 func acquireFileLockBounded(ctx context.Context, path string, deadline time.Time) (*Lock, error) {
 	for {
-		file, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
+		file, err := fsutil.OpenNoFollow(path, os.O_CREATE|os.O_RDWR, 0o600)
 		if err != nil {
 			return nil, err
 		}

@@ -28,11 +28,22 @@ func updateTestServer(t *testing.T, status int, body string) *httptest.Server {
 	return server
 }
 
+func withUpdateServer(t *testing.T, server *httptest.Server) {
+	t.Helper()
+	origURL, origClient := updateEndpoint, updateClient
+	updateEndpoint = func() string { return server.URL }
+	updateClient = server.Client()
+	t.Cleanup(func() {
+		updateEndpoint = origURL
+		updateClient = origClient
+	})
+}
+
 func TestUpdateHumanReportsNewerRelease(t *testing.T) {
 	isolateEnvironment(t)
 	withVersion(t, "v0.1.2")
 	server := updateTestServer(t, http.StatusOK, `{"tag_name":"v0.2.0","html_url":"https://example.test/r"}`)
-	t.Setenv("GSBWIFI_UPDATE_URL", server.URL)
+	withUpdateServer(t, server)
 
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"update"}, &stdout, &stderr); code != exitOK {
@@ -41,7 +52,7 @@ func TestUpdateHumanReportsNewerRelease(t *testing.T) {
 	if !strings.Contains(stdout.String(), "Yeni sürüm var: v0.2.0") {
 		t.Fatalf("missing update notice: %s", stdout.String())
 	}
-	if !strings.Contains(stdout.String(), "İndir: https://example.test/r") {
+	if !strings.Contains(stdout.String(), "İndir: https://github.com/Mefamex/GSBwifi-alive/releases/tag/v0.2.0") {
 		t.Fatalf("missing download URL: %s", stdout.String())
 	}
 }
@@ -50,7 +61,7 @@ func TestUpdateJSONReportsUpdateAvailable(t *testing.T) {
 	isolateEnvironment(t)
 	withVersion(t, "v0.1.2")
 	server := updateTestServer(t, http.StatusOK, `{"tag_name":"v0.2.0"}`)
-	t.Setenv("GSBWIFI_UPDATE_URL", server.URL)
+	withUpdateServer(t, server)
 
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"update", "--json"}, &stdout, &stderr); code != exitOK {
@@ -69,7 +80,7 @@ func TestUpdateServerErrorIsSilentFailure(t *testing.T) {
 	isolateEnvironment(t)
 	withVersion(t, "v0.1.2")
 	server := updateTestServer(t, http.StatusInternalServerError, `boom`)
-	t.Setenv("GSBWIFI_UPDATE_URL", server.URL)
+	withUpdateServer(t, server)
 
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"update"}, &stdout, &stderr); code != exitError {
