@@ -71,7 +71,17 @@ func (d *Daemon) portalHost() string {
 	return ""
 }
 
-const maxLoggedHostLen = 64
+func (d *Daemon) lastLoginRedirectPath() string {
+	if provider, ok := d.portal.(interface{ LastLoginRedirectPath() string }); ok {
+		return sanitizeLoggedPath(provider.LastLoginRedirectPath())
+	}
+	return ""
+}
+
+const (
+	maxLoggedHostLen = 64
+	maxLoggedPathLen = 128
+)
 
 func urlHost(raw string) string {
 	raw = strings.Map(func(r rune) rune {
@@ -101,4 +111,49 @@ func urlHost(raw string) string {
 		return cleaned[:end]
 	}
 	return cleaned
+}
+
+func urlPath(raw string) string {
+	raw = stripControl(strings.TrimSpace(raw))
+	if raw == "" {
+		return ""
+	}
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	return sanitizeLoggedPath(parsed.Path)
+}
+
+func sanitizeLoggedPath(raw string) string {
+	raw = stripControl(strings.TrimSpace(raw))
+	if raw == "" {
+		return ""
+	}
+	if i := strings.IndexAny(raw, "?#"); i >= 0 {
+		raw = raw[:i]
+	}
+	cleaned := strings.Map(func(r rune) rune {
+		if unicode.IsPrint(r) && r != unicode.ReplacementChar {
+			return r
+		}
+		return -1
+	}, raw)
+	if len(cleaned) > maxLoggedPathLen {
+		end := maxLoggedPathLen
+		for end > 0 && !utf8.RuneStart(cleaned[end]) {
+			end--
+		}
+		return cleaned[:end]
+	}
+	return cleaned
+}
+
+func stripControl(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return -1
+		}
+		return r
+	}, s)
 }
