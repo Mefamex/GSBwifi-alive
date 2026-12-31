@@ -12,6 +12,10 @@
 
 ---
 
+### 2026-12-31 07:52 +03:00 - Prepare v0.1.15
+- **Done:** `CHANGELOG.md` heading, `plugin.yaml` and `versioninfo.json` set to 0.1.15; the tag produces a draft that Mefamex signs and publishes.
+- **Verification:** `make verify`, `make staticcheck`, `make vuln` exit 0.
+
 ### 2026-12-31 04:03 +03:00 - Update, Windows and GSBWIFI checks of the night
 - **Done:** automatic update tried in the Windows 11 VM with a throwaway key (double-click window: v0.9.1 to v0.9.2 in the same window, previous binary kept, closing the window ended both processes); Ctrl+C and lone Esc in the password prompt; live `check`, `once`, `quota`, `logout`, `run`, `stop` on GSBWIFI from Linux with `48a7ad4`.
 - **Found:** the live login was accepted by the portal but not effective (open item in `TODO.md`); `run`, `status` and `stop` behaved as expected.
@@ -67,8 +71,4 @@
 ### 2026-12-28 00:02 +03:00 - `stop` command
 - **Changes:** `gsbwifi-alive stop` ends a running `run` through the `run --replace` stop request; exit 6 when nothing runs (requested by the NerveDispatch GUI session).
 - **Verification:** `make verify` → exit 0; a real `run` with fake credentials in temporary folders was stopped with `stop`. Not tried on Windows or on GSBWIFI.
-
-### 2026-12-27 20:42 +03:00 - `settings set --tc-stdin`
-- **Changes:** the T.C. number can be read from stdin, so it stays out of the process list; a UTF-8 BOM before piped input is skipped (PR #62).
-- **Verification:** `make verify` → exit 0. A second agent reviewed it (test gap and BOM case fixed); not tried on Windows or on GSBWIFI.
 
