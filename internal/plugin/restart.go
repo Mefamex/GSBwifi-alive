@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
 )
 
 // restartWindow is how long a restart mark counts; an old one belongs to a
@@ -17,7 +19,7 @@ func restartPath(stateDir string) string {
 // BeginRestart marks that run.lock is about to be free for a moment because an
 // update restarts the program. `stop` must not read that gap as "stopped".
 func BeginRestart(stateDir string) {
-	_ = os.WriteFile(restartPath(stateDir), nil, 0o600)
+	_ = fsutil.WriteFileAtomic(restartPath(stateDir), nil, 0o600)
 	now := time.Now()
 	_ = os.Chtimes(restartPath(stateDir), now, now)
 }

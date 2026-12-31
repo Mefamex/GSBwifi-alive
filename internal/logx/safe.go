@@ -9,7 +9,7 @@ import (
 
 const maxSafeSSIDBytes = 32
 
-var ansiEscapeRe = regexp.MustCompile(`\x1b(?:\[[0-9;?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])`)
+var ansiEscapeRe = regexp.MustCompile(`(?:\x1b(?:\[[0-9;?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])|\x{009b}[0-9;?]*[ -/]*[@-~])`)
 
 // SafeSSID formats an untrusted Wi-Fi SSID for structured logs: empty stays
 // empty, non-empty values are truncated to 32 UTF-8 bytes, control characters
@@ -58,7 +58,13 @@ func isUnsafeSSIDRune(r rune) bool {
 	return (r >= 0x2028 && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069)
 }
 
-// StripANSI removes ANSI escape sequences from log lines before export.
+// StripANSI removes ANSI/C1 escape sequences, CR/BS, and bidi overrides from log lines before export.
 func StripANSI(s string) string {
-	return ansiEscapeRe.ReplaceAllString(s, "")
+	s = ansiEscapeRe.ReplaceAllString(s, "")
+	return strings.Map(func(r rune) rune {
+		if r == '\r' || r == '\b' || (r >= 0x2028 && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069) {
+			return -1
+		}
+		return r
+	}, s)
 }

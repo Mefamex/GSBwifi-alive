@@ -66,7 +66,7 @@ func runLocked(configPath, logLevel string, replace, reask bool, started time.Ti
 	if replace && !supervisor.Supervised() {
 		lock, meta, lockErr = plugin.AcquireLockWithReplace(context.Background(), env.cfg.Paths.StateDir, 15*time.Second)
 	} else {
-		var wait time.Duration
+		wait := 250 * time.Millisecond
 		if supervisor.Supervised() {
 			// The previous version has just released the lock. If another
 			// run took it meanwhile, that one was started later: leave it.

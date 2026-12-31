@@ -54,11 +54,11 @@ func resolvePaths(goos string, getenv func(string) string, userHome func() (stri
 			return Paths{}, fmt.Errorf("kullanıcı ev dizini belirlenemedi: %w. GSBWIFI_CONFIG ile bir ayar yolu verin", err)
 		}
 		configHome := getenv("XDG_CONFIG_HOME")
-		if configHome == "" {
+		if configHome == "" || !filepath.IsAbs(configHome) {
 			configHome = filepath.Join(home, ".config")
 		}
 		stateHome := getenv("XDG_STATE_HOME")
-		if stateHome == "" {
+		if stateHome == "" || !filepath.IsAbs(stateHome) {
 			stateHome = filepath.Join(home, ".local", "state")
 		}
 		configDir := filepath.Join(configHome, "gsbwifi-alive")

@@ -156,5 +156,6 @@ func (s Status) Stale(now time.Time, interval time.Duration) bool {
 	if threshold < StaleTolerance {
 		threshold = StaleTolerance
 	}
-	return now.Sub(checkedAt) > threshold
+	age := now.Sub(checkedAt)
+	return age < 0 || age > threshold
 }

@@ -69,6 +69,7 @@ func Run(opts Options) int {
 	defer cancel()
 	defer plugin.EndRestart(opts.StateDir)
 
+	fastHandoffs := 0
 	for {
 		select {
 		case <-signals: // between two versions
@@ -89,6 +90,14 @@ func Run(opts Options) int {
 		case code == ExitAlreadyRunning, code == ExitConfig && !opts.SettingsValid():
 			return PublicCode(code)
 		case code == ExitHandoff:
+			if time.Since(start) < healthWindow {
+				fastHandoffs++
+				if fastHandoffs > 3 {
+					break // fall through to rollback/stop instead of looping forever
+				}
+			} else {
+				fastHandoffs = 0
+			}
 			continue
 		}
 
@@ -141,11 +150,27 @@ func runChild(opts Options, signals <-chan os.Signal) (code int, stopped bool, e
 		defer close(done)
 		_ = cmd.Wait() // the exit code below says it all
 	}()
+	var killTimer *time.Timer
+	var killCh <-chan time.Time
+	defer func() {
+		if killTimer != nil {
+			killTimer.Stop()
+		}
+	}()
 	for {
 		select {
 		case sig := <-signals:
 			stopped = true
 			forward(cmd, sig)
+			if killTimer == nil {
+				killTimer = time.NewTimer(10 * time.Second)
+				killCh = killTimer.C
+			}
+		case <-killCh:
+			if cmd.Process != nil {
+				_ = cmd.Process.Kill()
+			}
+			killCh = nil
 		case <-done:
 			select {
 			case <-signals: // arrived together with the exit
