@@ -57,6 +57,7 @@ func KnownEnvKeys() []string {
 		"GSBWIFI_SUCCESS_TEXT",
 		"GSBWIFI_LOG_LEVEL",
 		"GSBWIFI_UPDATE_CHECK",
+		"GSBWIFI_AUTO_UPDATE",
 		"GSBWIFI_CONFIG",
 	}
 }
@@ -95,12 +96,16 @@ func applyKey(cfg *Config, key, value string) error {
 		cfg.Portal.SuccessText = value
 	case "GSBWIFI_LOG_LEVEL":
 		cfg.LogLevel = value
-	case "GSBWIFI_UPDATE_CHECK":
+	case "GSBWIFI_UPDATE_CHECK", "GSBWIFI_AUTO_UPDATE":
 		enabled, err := strconv.ParseBool(strings.TrimSpace(value))
 		if err != nil {
 			return fmt.Errorf("%s must be true or false: %q", key, value)
 		}
-		cfg.UpdateCheck = enabled
+		if key == "GSBWIFI_AUTO_UPDATE" {
+			cfg.AutoUpdate = enabled
+		} else {
+			cfg.UpdateCheck = enabled
+		}
 	case "GSBWIFI_CONFIG":
 		// Handled while resolving paths.
 	default:

@@ -56,8 +56,12 @@ check_interval: 60
 # debug: sorun giderme (kaynak satırı ekler)
 log_level: info
 
-# Yeni sürüm çıktığında yalnızca bildirir; hiçbir şey indirmez/kurmaz. Günde en fazla bir istek.
+# Günde en fazla bir kez yeni sürüm var mı diye bakar.
 update_check: true
+
+# Yeni sürümü yayımlandıktan 72 saat sonra imzasını doğrulayarak kendiliğinden kurar;
+# çalışmazsa eski sürüme döner. update_check: false iken etkisizdir.
+auto_update: true
 
 # İsteğe bağlı SSID filtresi. Boş bırakılırsa SSID filtresi uygulanmaz.
 # GSBWIFI dışındaki ağlarda giriş denenmesini istemiyorsanız "GSBWIFI" yazın.

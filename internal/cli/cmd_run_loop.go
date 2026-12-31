@@ -14,6 +14,7 @@ import (
 	"github.com/Mefamex/GSBwifi-alive/internal/logx"
 	"github.com/Mefamex/GSBwifi-alive/internal/netinfo"
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
+	"github.com/Mefamex/GSBwifi-alive/internal/supervisor"
 )
 
 // runDaemon builds the keep-alive daemon and blocks until the context ends.
@@ -34,6 +35,13 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 		healthy.Store(st.State == plugin.StateConnected && st.Details.InternetOnline)
 		if wrappedCycle != nil {
 			wrappedCycle(st)
+		}
+	}
+	loginStarts := onLoginStart
+	onLoginStart = func() {
+		healthy.Store(false) // no update restart in the middle of a login
+		if loginStarts != nil {
+			loginStarts()
 		}
 	}
 	var ctx context.Context
@@ -86,18 +94,19 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 		cancelDaemon()
 		<-watchDone
 	}()
-	notifyDone := make(chan struct{})
-	if env.cfg.UpdateCheck {
-		go func() {
-			defer close(notifyDone)
-			notifyUpdates(ctx, env, safeOut, healthy.Load)
-		}()
-	} else {
-		close(notifyDone)
-	}
+	supervisor.WatchParent(cancelDaemon)
+	var handoff atomic.Bool
+	var updates sync.WaitGroup
+	updates.Go(func() { confirmUpdate(ctx, env, safeOut, healthy.Load) })
+	updates.Go(func() {
+		if watchUpdates(ctx, env, configPath, safeOut, healthy.Load) {
+			handoff.Store(true)
+			cancelDaemon()
+		}
+	})
 	defer func() {
 		cancelDaemon()
-		<-notifyDone
+		updates.Wait()
 	}()
 	if err := runner.Run(ctx); err != nil {
 		env.log.Error("daemon stopped with error",
@@ -113,6 +122,10 @@ func runDaemon(env *runtimeEnv, stdout, stderr io.Writer, configPath string, sta
 		"duration_ms", time.Since(started).Milliseconds(),
 		"reason", "shutdown",
 	)
+	if handoff.Load() && sigCtx.Err() == nil {
+		plugin.BeginRestart(env.cfg.Paths.StateDir)
+		return supervisor.ExitHandoff
+	}
 	return exitOK
 }
 

@@ -26,6 +26,8 @@ builds:
       - -X main.version=v{{ .Version }}
       - -X github.com/Mefamex/GSBwifi-alive/internal/cli.buildCommit={{ .ShortCommit }}
       - -X github.com/Mefamex/GSBwifi-alive/internal/cli.buildDate={{ .Date }}
+      # Only a real release may update itself without being asked.
+      - -X github.com/Mefamex/GSBwifi-alive/internal/update.official={{ not .IsSnapshot }}
   - <<: *build
     id: darwin
     goos: [darwin]

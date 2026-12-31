@@ -68,7 +68,11 @@ config_schema:
   GSBWIFI_UPDATE_CHECK:
     type: boolean
     default: true
-    label: "Güncelleme Kontrolü (yalnızca bildirir)"
+    label: "Güncelleme Kontrolü"
+  GSBWIFI_AUTO_UPDATE:
+    type: boolean
+    default: true
+    label: "Otomatik Güncelleme (72 saat sonra, imza doğrulamalı)"
 
 actions:
   - id: login-now

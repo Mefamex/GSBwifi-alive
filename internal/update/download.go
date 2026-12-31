@@ -50,25 +50,30 @@ func checkDownloadURL(raw string, allowInsecure bool) error {
 }
 
 func downloadBytes(ctx context.Context, client *http.Client, rawURL, current string, limit int64) ([]byte, error) {
+	data, _, err := download(ctx, client, rawURL, current, limit)
+	return data, err
+}
+
+func download(ctx context.Context, client *http.Client, rawURL, current string, limit int64) ([]byte, http.Header, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	req.Header.Set("User-Agent", "gsbwifi-alive/"+current)
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("status %d", resp.StatusCode)
+		return nil, nil, fmt.Errorf("status %d", resp.StatusCode)
 	}
 	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if int64(len(data)) > limit {
-		return nil, fmt.Errorf("download exceeds %d bytes", limit)
+		return nil, nil, fmt.Errorf("download exceeds %d bytes", limit)
 	}
-	return data, nil
+	return data, resp.Header, nil
 }

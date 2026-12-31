@@ -47,6 +47,7 @@ func cmdConfigShow(args []string, stdout, stderr io.Writer) int {
 	fmt.Fprintf(stdout, "log_level    %s\n", valueOrDefault(cfg.LogLevel, "info"))
 	fmt.Fprintf(stdout, "check_interval %ds\n", int(cfg.CheckInterval.Seconds()))
 	fmt.Fprintf(stdout, "update_check %t\n", cfg.UpdateCheck)
+	fmt.Fprintf(stdout, "auto_update  %t\n", cfg.AutoUpdate)
 	if cfg.TargetSSID != "" {
 		fmt.Fprintf(stdout, "target_ssid  %s\n", cfg.TargetSSID)
 	} else {
@@ -86,6 +87,7 @@ type settingsShowJSON struct {
 	LogLevel      string   `json:"log_level"`
 	CheckInterval int      `json:"check_interval"`
 	UpdateCheck   bool     `json:"update_check"`
+	AutoUpdate    bool     `json:"auto_update"`
 	TargetSSID    string   `json:"target_ssid"`
 	LoginURL      string   `json:"login_url"`
 	LogoutURL     string   `json:"logout_url"`
@@ -107,6 +109,7 @@ func writeSettingsShowJSON(stdout, stderr io.Writer, paths config.Paths, cfg *co
 		LogLevel:      valueOrDefault(cfg.LogLevel, "info"),
 		CheckInterval: int(cfg.CheckInterval.Seconds()),
 		UpdateCheck:   cfg.UpdateCheck,
+		AutoUpdate:    cfg.AutoUpdate,
 		TargetSSID:    cfg.TargetSSID,
 		LoginURL:      cfg.Portal.LoginURL,
 		LogoutURL:     cfg.Portal.LogoutURL,

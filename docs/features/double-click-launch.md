@@ -26,7 +26,8 @@
 3. Right after this first setup the credentials are tried on the portal; a rejection asks again (at most 3 times), an unreachable portal is reported and the program continues.
 4. Then `run --replace` starts, so a second double click takes over from the first window ([`single-instance`](./single-instance.md)).
 5. The window prints one line per check. If the portal rejects the credentials later, it asks for them again in place.
-6. At the end the launchers wait for a key or Enter; `gsbwifi-alive.exe` opened from Explorer waits by itself.
+6. An automatic update restarts the program in the same window ([`update-check`](./update-check.md)).
+7. At the end the launchers wait for a key or Enter; `gsbwifi-alive.exe` opened from Explorer waits by itself.
 
 ---
 

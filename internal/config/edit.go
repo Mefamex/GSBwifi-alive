@@ -46,11 +46,12 @@ func SetConfigKey(path, key, value string) (string, error) {
 
 func loadOrDefaultFileConfig(path string) (fileConfig, error) {
 	def := Defaults()
-	updateCheck := def.UpdateCheck
+	updateCheck, autoUpdate := def.UpdateCheck, def.AutoUpdate
 	fc := fileConfig{
 		TargetSSID:    def.TargetSSID,
 		CheckInterval: int(def.CheckInterval / time.Second),
 		UpdateCheck:   &updateCheck,
+		AutoUpdate:    &autoUpdate,
 		LogLevel:      def.LogLevel,
 		Portal: &filePortal{
 			LoginURL:      def.Portal.LoginURL,
@@ -88,6 +89,10 @@ func mergeFileConfig(dst *fileConfig, src fileConfig) {
 	if src.UpdateCheck != nil {
 		val := *src.UpdateCheck
 		dst.UpdateCheck = &val
+	}
+	if src.AutoUpdate != nil {
+		val := *src.AutoUpdate
+		dst.AutoUpdate = &val
 	}
 	if strings.TrimSpace(src.LogLevel) != "" {
 		dst.LogLevel = strings.TrimSpace(src.LogLevel)

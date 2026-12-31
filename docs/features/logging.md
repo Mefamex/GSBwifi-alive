@@ -48,7 +48,7 @@ Cycle fields:
 | Field | Meaning |
 | :--- | :--- |
 | `cycle_id`, `cycle_seq` | Correlate all lines from one daemon check; `cycle-N`. |
-| `phase` | `cycle_started`, `ssid`, `portal_check`, `portal_check_skipped`, `login`, `verify`, `quota`, `status_write`, `cycle_finished`, `next_cycle`, `resume`, `outage`, `daily_summary`, `history`, `check_started`, `config`, `check_finished`, `test_login`, `test_logout`, `logout_started`, `logout`; start and end of a command: `run_started`, `daemon_init`, `portal_client_init`, `replace_stop`, `update_check`, `run_error`, `run_returned`. |
+| `phase` | `cycle_started`, `ssid`, `portal_check`, `portal_check_skipped`, `login`, `verify`, `quota`, `status_write`, `cycle_finished`, `next_cycle`, `resume`, `outage`, `daily_summary`, `history`, `check_started`, `config`, `check_finished`, `test_login`, `test_logout`, `logout_started`, `logout`; start and end of a command: `run_started`, `daemon_init`, `portal_client_init`, `replace_stop`, `update_check`, `update_apply`, `run_error`, `run_returned`. |
 | `check_id` | Correlates the lines of one `check` command. |
 | `state` | `connected`, `portal_login_needed`, `login_in_progress`, `captcha_required`, `login_failed`, `disconnected`. |
 | `check_status`, `verify_status`, `verify_attempts` | What `CheckInternet` saw before/after login and how many verification probes ran. |

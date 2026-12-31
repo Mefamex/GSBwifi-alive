@@ -11,6 +11,10 @@ import (
 // version is set by Main from the command entrypoint release metadata.
 var version string
 
+// startArgs are the arguments of this process. An update restarts the program
+// with the same ones, so a double-click window stays a double-click window.
+var startArgs []string
+
 // Exit codes shared by the CLI and documented in README.
 const (
 	exitOK         = 0
@@ -22,6 +26,7 @@ const (
 
 func Main(appVersion string, args []string, stdout, stderr io.Writer) int {
 	version = resolveVersion(appVersion, debug.ReadBuildInfo)
+	startArgs = args
 	code := run(args, stdout, stderr)
 	maybePauseBeforeExit(args, code)
 	return code
@@ -32,7 +37,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	args = extractVerbose(args)
 	if len(args) == 0 {
 		if isInteractiveTerminal() {
-			return cmdInteractiveLaunch(stdout, stderr)
+			return guardUpdate("", func() int { return cmdInteractiveLaunch(stdout, stderr) }, stdout, stderr)
 		}
 		// No args + no terminal (piped/CI/desktop without TTY): the protection
 		// loop needs a real terminal; point the user at the launchers.
@@ -66,6 +71,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdCheck(args[1:], stdout, stderr)
 	case "update":
 		return cmdUpdate(args[1:], stdout, stderr)
+	case "self-test":
+		return cmdSelfTest(args[1:], stdout, stderr)
 	case "quota":
 		return cmdQuota(args[1:], stdout, stderr)
 	case "paths":

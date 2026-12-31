@@ -264,6 +264,34 @@ func TestSecretsAndWarnings(t *testing.T) {
 	}
 }
 
+func TestAutoUpdateSetting(t *testing.T) {
+	paths := Paths{ConfigFile: filepath.Join(t.TempDir(), "config.yaml")}
+	load := func(environ ...string) bool {
+		t.Helper()
+		cfg, err := Load(LoadOptions{Paths: &paths, Environ: append([]string{}, environ...)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return cfg.AutoUpdate
+	}
+	if !load() || load("GSBWIFI_AUTO_UPDATE=false") {
+		t.Fatal("auto_update must be on by default and off with GSBWIFI_AUTO_UPDATE=false")
+	}
+	if _, err := SetConfigKey(paths.ConfigFile, "auto_update", "false"); err != nil {
+		t.Fatal(err)
+	}
+	if load() || !load("GSBWIFI_AUTO_UPDATE=true") {
+		t.Fatal("config.yaml must turn it off and the environment must win")
+	}
+	// Changing another key keeps it.
+	if _, err := SetConfigKey(paths.ConfigFile, "check_interval", "30"); err != nil {
+		t.Fatal(err)
+	}
+	if load() {
+		t.Fatal("auto_update was lost by another edit")
+	}
+}
+
 func TestUpdateCheckSetting(t *testing.T) {
 	root := t.TempDir()
 	paths := NewPathsFor(root)

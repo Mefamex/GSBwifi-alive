@@ -8,11 +8,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
-	"os"
 	"path"
-	"path/filepath"
-	"runtime"
-	"strconv"
 	"strings"
 )
 
@@ -101,61 +97,4 @@ func extractBinaryFromZip(archive []byte, binName string) ([]byte, error) {
 		return data, nil
 	}
 	return nil, fmt.Errorf("binary %s not found in archive", binName)
-}
-
-func replaceExecutable(targetPath string, binBytes []byte) error {
-	dir := filepath.Dir(targetPath)
-	tmp, err := os.CreateTemp(dir, ".gsbwifi-alive-update-*")
-	if err != nil {
-		return fmt.Errorf("stage update in %s: %w", dir, err)
-	}
-	tmpPath := tmp.Name()
-	cleanup := true
-	defer func() {
-		if cleanup {
-			_ = os.Remove(tmpPath)
-		}
-	}()
-	if _, err := tmp.Write(binBytes); err != nil {
-		_ = tmp.Close()
-		return fmt.Errorf("write update: %w", err)
-	}
-	if err := tmp.Chmod(0o755); err != nil {
-		_ = tmp.Close()
-		return fmt.Errorf("chmod update: %w", err)
-	}
-	if err := tmp.Close(); err != nil {
-		return fmt.Errorf("close update: %w", err)
-	}
-
-	if runtime.GOOS == "windows" {
-		sweepOldBackups(targetPath)
-		oldPath := targetPath + ".old." + strconv.Itoa(os.Getpid())
-		if err := os.Rename(targetPath, oldPath); err != nil && !os.IsNotExist(err) {
-			return fmt.Errorf("backup current binary: %w", err)
-		}
-		if err := os.Rename(tmpPath, targetPath); err != nil {
-			_ = os.Rename(oldPath, targetPath)
-			return fmt.Errorf("replace binary: %w", err)
-		}
-		_ = os.Remove(oldPath)
-		cleanup = false
-		return nil
-	}
-
-	if err := os.Rename(tmpPath, targetPath); err != nil {
-		return fmt.Errorf("replace binary: %w", err)
-	}
-	cleanup = false
-	return nil
-}
-
-func sweepOldBackups(targetPath string) {
-	matches, err := filepath.Glob(targetPath + ".old*")
-	if err != nil {
-		return
-	}
-	for _, m := range matches {
-		_ = os.Remove(m)
-	}
 }
