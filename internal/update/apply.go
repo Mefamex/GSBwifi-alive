@@ -4,32 +4,50 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
-	"path/filepath"
 	"runtime"
-	"strings"
 	"time"
+
+	"github.com/Mefamex/GSBwifi-alive/internal/fsutil"
 )
 
 const (
-	applyTimeout         = 60 * time.Second
+	applyTimeout         = 5 * time.Minute // slow Wi-Fi
 	maxArchiveBytes      = 64 * 1024 * 1024
 	maxDecompressedBytes = 128 * 1024 * 1024
 	maxChecksumFile      = 256 * 1024
 )
 
+// ErrRejected means a downloaded release failed a check and was not installed.
+var ErrRejected = errors.New("indirilen sürüm doğrulanamadı")
+
 // ApplyOptions configures a verified self-update.
 type ApplyOptions struct {
 	Current              string
-	TargetPath           string // empty -> os.Executable()
-	URL                  string // empty -> DefaultURL
-	Client               *http.Client
+	StateDir             string           // records needed to undo the update
+	TargetPath           string           // empty -> os.Executable()
+	URL                  string           // empty -> DefaultURL
+	Client               *http.Client     // nil -> default client
+	Now                  func() time.Time // nil -> time.Now
 	GOOS                 string
 	GOARCH               string
 	AllowInsecureForTest bool
+}
+
+func (o ApplyOptions) withDefaults() ApplyOptions {
+	if o.GOOS == "" {
+		o.GOOS = runtime.GOOS
+	}
+	if o.GOARCH == "" {
+		o.GOARCH = runtime.GOARCH
+	}
+	if o.Now == nil {
+		o.Now = time.Now
+	}
+	return o
 }
 
 // ApplyResult summarizes a self-update attempt.
@@ -43,161 +61,104 @@ type ApplyResult struct {
 	Error   string `json:"error,omitempty"`
 }
 
-type releaseWithAssets struct {
-	TagName string         `json:"tag_name"`
-	Assets  []releaseAsset `json:"assets"`
-}
-
-type releaseAsset struct {
-	Name               string `json:"name"`
-	BrowserDownloadURL string `json:"browser_download_url"`
-}
-
-// Apply downloads the latest release archive for this OS/arch, verifies its
-// SHA-256 digest against checksums.txt from the same release over HTTPS, and
-// atomically replaces the executable.
+// Apply installs the latest release now, without the waiting period of Auto.
 func Apply(ctx context.Context, opts ApplyOptions) ApplyResult {
 	if ctx == nil {
 		ctx = context.Background()
 	}
+	res := ApplyResult{Current: opts.Current}
+	fail := func(err error) ApplyResult {
+		res.Error = err.Error()
+		return res
+	}
 	if opts.Current == "" || opts.Current == "dev" {
-		return ApplyResult{Current: opts.Current, Error: "dev derlemesi sürüm karşılaştırması yapamaz"}
+		return fail(errors.New("dev derlemesi sürüm karşılaştırması yapamaz"))
 	}
-	goos := opts.GOOS
-	if goos == "" {
-		goos = runtime.GOOS
+	if opts.StateDir == "" {
+		return fail(errors.New("state klasörü bulunamadı"))
 	}
-	goarch := opts.GOARCH
-	if goarch == "" {
-		goarch = runtime.GOARCH
+	opts = opts.withDefaults()
+	src := newSource(opts)
+	rel, err := src.latest(ctx, opts.URL)
+	if err != nil {
+		return fail(err)
 	}
-	client := safeHTTPClient(opts.Client, opts.AllowInsecureForTest)
+	res.Latest = rel.TagName
+	if !rel.installable(opts.Current) {
+		return res
+	}
+	if isBlacklisted(opts.StateDir, rel.TagName) {
+		return fail(fmt.Errorf("%s bu bilgisayarda çalışmadığı için geri alınmıştı; sonraki sürümü bekleyin", rel.TagName))
+	}
+	sums, err := src.checksums(ctx, rel)
+	if err != nil {
+		return fail(err)
+	}
+	done, err := install(ctx, src, opts, rel, sums)
+	if err != nil {
+		return fail(err)
+	}
+	done.Current, done.Latest, done.Updated = opts.Current, rel.TagName, true
+	return done
+}
 
-	rel, err := fetchReleaseWithAssets(ctx, client, opts)
+// install downloads the archive of rel, checks it against the verified
+// checksums, tries the new program and swaps it in. The apply lock is held all
+// the time, so two updates never mix and cleanup never removes a file in use.
+func install(ctx context.Context, src source, opts ApplyOptions, rel releaseWithAssets, sums []byte) (ApplyResult, error) {
+	exe, err := ExecutablePath(opts.TargetPath)
 	if err != nil {
-		return ApplyResult{Current: opts.Current, Error: err.Error()}
+		return ApplyResult{}, err
 	}
-	res := ApplyResult{Current: opts.Current, Latest: rel.TagName}
-	if !Newer(opts.Current, rel.TagName) {
-		return res
+	lock, err := lockApply(ctx, opts.StateDir, applyLockWait)
+	if err != nil {
+		return ApplyResult{}, err
 	}
+	defer func() { _ = lock.Release() }()
 
-	assetName := expectedAssetName(rel.TagName, goos, goarch)
-	assetURL, checksumURL, err := findReleaseAssets(rel.Assets, assetName)
-	if err != nil {
-		res.Error = err.Error()
-		return res
-	}
-	if err := checkDownloadURL(assetURL, opts.AllowInsecureForTest); err != nil {
-		res.Error = err.Error()
-		return res
-	}
-	if err := checkDownloadURL(checksumURL, opts.AllowInsecureForTest); err != nil {
-		res.Error = err.Error()
-		return res
-	}
-
-	checksumData, err := downloadBytes(ctx, client, checksumURL, opts.Current, maxChecksumFile)
-	if err != nil {
-		res.Error = fmt.Sprintf("download checksums.txt: %v", err)
-		return res
-	}
-	expectedHash, err := parseChecksum(string(checksumData), assetName)
-	if err != nil {
-		res.Error = err.Error()
-		return res
-	}
-
-	archiveBytes, err := downloadBytes(ctx, client, assetURL, opts.Current, maxArchiveBytes)
-	if err != nil {
-		res.Error = fmt.Sprintf("download %s: %v", assetName, err)
-		return res
-	}
-	sum := sha256.Sum256(archiveBytes)
-	actualHash := hex.EncodeToString(sum[:])
-	if !strings.EqualFold(actualHash, expectedHash) {
-		res.Error = fmt.Sprintf("sha256 mismatch for %s", assetName)
-		return res
+	// Another process may have updated the file while this one kept running. Its
+	// backup must not be overwritten with a version that is already new.
+	switch disk := binaryVersion(ctx, exe); disk {
+	case rel.TagName:
+		return ApplyResult{Path: exe}, nil
+	case "", opts.Current:
+	default:
+		return ApplyResult{}, fmt.Errorf("diskteki program %s, çalışan %s; programı yeniden başlatın", disk, opts.Current)
 	}
 
+	asset := expectedAssetName(rel.TagName, opts.GOOS, opts.GOARCH)
+	want, err := parseChecksum(string(sums), asset)
+	if err != nil {
+		return ApplyResult{}, err
+	}
+	archive, err := src.asset(ctx, rel, asset, maxArchiveBytes)
+	if err != nil {
+		return ApplyResult{}, err
+	}
+	sum := sha256.Sum256(archive)
+	got := hex.EncodeToString(sum[:])
+	if got != want {
+		return ApplyResult{}, fmt.Errorf("%w: sha256 mismatch for %s", ErrRejected, asset)
+	}
 	binName := "gsbwifi-alive"
-	if goos == "windows" {
-		binName = "gsbwifi-alive.exe"
+	if opts.GOOS == "windows" {
+		binName += ".exe"
 	}
-	binBytes, err := extractBinary(archiveBytes, assetName, binName)
+	bin, err := extractBinary(archive, asset, binName)
 	if err != nil {
-		res.Error = err.Error()
-		return res
+		return ApplyResult{}, err
 	}
 
-	targetPath := opts.TargetPath
-	if targetPath == "" {
-		exe, err := os.Executable()
-		if err != nil {
-			res.Error = fmt.Sprintf("resolve executable: %v", err)
-			return res
-		}
-		targetPath = exe
+	candidate := fmt.Sprintf("%s.new-%s.%d", exe, fileVersion(rel.TagName), os.Getpid())
+	if err := fsutil.WriteFileAtomic(candidate, bin, 0o755); err != nil {
+		return ApplyResult{}, fmt.Errorf("stage update: %w", err)
 	}
-	resolvedPath, err := filepath.EvalSymlinks(targetPath)
-	if err != nil {
-		res.Error = fmt.Sprintf("resolve executable symlink: %v", err)
-		return res
+	defer func() { _ = os.Remove(candidate) }()
+	if err := checkCandidate(ctx, candidate, rel.TagName); err != nil {
+		return ApplyResult{}, err
 	}
-	if err := replaceExecutable(resolvedPath, binBytes); err != nil {
-		res.Error = err.Error()
-		return res
+	if err := swap(opts.StateDir, exe, candidate, opts.Current, rel.TagName); err != nil {
+		return ApplyResult{}, err
 	}
-
-	res.Updated = true
-	res.Asset = assetName
-	res.SHA256 = actualHash
-	res.Path = resolvedPath
-	return res
-}
-
-func fetchReleaseWithAssets(ctx context.Context, client *http.Client, opts ApplyOptions) (releaseWithAssets, error) {
-	endpoint := opts.URL
-	if endpoint == "" {
-		endpoint = DefaultURL
-	}
-	if err := checkDownloadURL(endpoint, opts.AllowInsecureForTest); err != nil {
-		return releaseWithAssets{}, err
-	}
-	data, err := downloadBytes(ctx, client, endpoint, opts.Current, maxBodyBytes)
-	if err != nil {
-		return releaseWithAssets{}, err
-	}
-	var rel releaseWithAssets
-	if err := json.Unmarshal(data, &rel); err != nil || rel.TagName == "" {
-		return releaseWithAssets{}, fmt.Errorf("invalid release JSON")
-	}
-	return rel, nil
-}
-
-func expectedAssetName(tag, goos, goarch string) string {
-	ver := strings.TrimPrefix(strings.TrimSpace(tag), "v")
-	ext := ".tar.gz"
-	if goos == "windows" {
-		ext = ".zip"
-	}
-	return fmt.Sprintf("gsbwifi-alive_%s_%s_%s%s", ver, goos, goarch, ext)
-}
-
-func findReleaseAssets(assets []releaseAsset, assetName string) (assetURL, checksumURL string, err error) {
-	for _, a := range assets {
-		switch a.Name {
-		case assetName:
-			assetURL = a.BrowserDownloadURL
-		case "checksums.txt":
-			checksumURL = a.BrowserDownloadURL
-		}
-	}
-	if checksumURL == "" {
-		return "", "", fmt.Errorf("release is missing checksums.txt")
-	}
-	if assetURL == "" {
-		return "", "", fmt.Errorf("release has no asset %s", assetName)
-	}
-	return assetURL, checksumURL, nil
+	return ApplyResult{Asset: asset, SHA256: got, Path: exe}, nil
 }

@@ -15,6 +15,7 @@ type fileConfig struct {
 	TargetSSID    string      `yaml:"target_ssid"`
 	CheckInterval int         `yaml:"check_interval"`
 	UpdateCheck   *bool       `yaml:"update_check,omitempty"`
+	AutoUpdate    *bool       `yaml:"auto_update,omitempty"`
 	LogLevel      string      `yaml:"log_level"`
 	LoginURL      string      `yaml:"login_url,omitempty"`
 	LogoutURL     string      `yaml:"logout_url,omitempty"`
@@ -58,6 +59,9 @@ func applyConfigFile(cfg *Config, path string, required bool) error {
 	}
 	if fc.UpdateCheck != nil {
 		cfg.UpdateCheck = *fc.UpdateCheck
+	}
+	if fc.AutoUpdate != nil {
+		cfg.AutoUpdate = *fc.AutoUpdate
 	}
 	if strings.TrimSpace(fc.LogLevel) != "" {
 		cfg.LogLevel = strings.TrimSpace(fc.LogLevel)

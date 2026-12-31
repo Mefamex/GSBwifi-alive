@@ -15,8 +15,14 @@
 
 ### Added
 
+- **Automatic update :** while `run` is open and connected, a new release installs itself 72 hours after it was first seen and the program restarts in the same window. If the new version fails within 90 seconds, the previous one comes back. On by default; turn it off with `gsbwifi-alive settings set auto_update false`. Versions up to v0.1.14 must be updated by hand once.
+- **`self-test` command :** checks the program offline without touching your settings; also used before an update is installed.
 - **Password entry :** every typed character shows as `*`, and Backspace erases it.
 - **NerveDispatch settings :** `plugin.yaml` declares `settings_cmd`, so `nerve plugins settings gsbwifi-alive` shows the configuration.
+
+### Security
+
+- **Signed updates only :** `update --apply` and the automatic update verify the maintainer's signature of `checksums.txt` and refuse a release without it.
 
 ### Fixed
 

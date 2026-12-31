@@ -17,6 +17,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 const (
@@ -27,10 +28,12 @@ const (
 // fakeRelease is a release server whose parts can be broken one at a time.
 type fakeRelease struct {
 	tag          string
-	assets       func(base string) []releaseAsset // nil -> asset + checksums.txt
+	assets       func(base string) []releaseAsset // nil -> asset + checksums.txt; the signature is added
 	latestBody   string                           // overrides the JSON when set
 	checksums    func(hash string) string         // nil -> valid line for testAsset
 	checksumCode int                              // 0 -> 200
+	signature    func(sums []byte) []byte         // nil -> signed by the test key; returning nil leaves it out
+	date         func() time.Time                 // nil -> now
 	archive      []byte
 	archiveCode  int // 0 -> 200
 }
@@ -39,8 +42,23 @@ func (f *fakeRelease) serve(t *testing.T) *httptest.Server {
 	t.Helper()
 	sum := sha256.Sum256(f.archive)
 	hash := hex.EncodeToString(sum[:])
+	sums := func() []byte {
+		if f.checksums != nil {
+			return []byte(f.checksums(hash))
+		}
+		return []byte(hash + "  " + testAsset + "\n")
+	}
+	sig := func() []byte {
+		if f.signature != nil {
+			return f.signature(sums())
+		}
+		return signForTest(sums())
+	}
 	var srv *httptest.Server
 	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if f.date != nil {
+			w.Header().Set("Date", f.date().UTC().Format(http.TimeFormat))
+		}
 		switch r.URL.Path {
 		case "/latest":
 			if f.latestBody != "" {
@@ -58,17 +76,18 @@ func (f *fakeRelease) serve(t *testing.T) *httptest.Server {
 			if f.assets != nil {
 				assets = f.assets(srv.URL)
 			}
+			if sig() != nil {
+				assets = append(assets, releaseAsset{Name: "checksums.txt.sig", BrowserDownloadURL: srv.URL + "/checksums.txt.sig"})
+			}
 			_ = json.NewEncoder(w).Encode(releaseWithAssets{TagName: tag, Assets: assets})
 		case "/checksums.txt":
 			if f.checksumCode != 0 {
 				w.WriteHeader(f.checksumCode)
 				return
 			}
-			if f.checksums != nil {
-				_, _ = w.Write([]byte(f.checksums(hash)))
-				return
-			}
-			_, _ = fmt.Fprintf(w, "%s  %s\n", hash, testAsset)
+			_, _ = w.Write(sums())
+		case "/checksums.txt.sig":
+			_, _ = w.Write(sig())
 		case "/pkg":
 			if f.archiveCode != 0 {
 				w.WriteHeader(f.archiveCode)
@@ -84,15 +103,20 @@ func (f *fakeRelease) serve(t *testing.T) *httptest.Server {
 }
 
 func applyAgainst(srv *httptest.Server, target string) ApplyResult {
-	return Apply(context.Background(), ApplyOptions{
+	return Apply(context.Background(), testOptions(srv, target, filepath.Join(filepath.Dir(target), "state")))
+}
+
+func testOptions(srv *httptest.Server, target, stateDir string) ApplyOptions {
+	return ApplyOptions{
 		Current:              "v0.1.5",
+		StateDir:             stateDir,
 		TargetPath:           target,
 		URL:                  srv.URL + "/latest",
 		Client:               srv.Client(),
 		GOOS:                 "linux",
 		GOARCH:               "amd64",
 		AllowInsecureForTest: true,
-	})
+	}
 }
 
 func writeTarget(t *testing.T) string {
@@ -139,19 +163,21 @@ func TestApplyErrorPaths(t *testing.T) {
 					return []releaseAsset{{Name: testAsset, BrowserDownloadURL: base + "/pkg"}}
 				}}
 			},
-			wantErr: "missing checksums.txt",
+			wantErr: "release has no asset checksums.txt",
 		},
 		{
 			name: "missing platform asset",
 			release: func(t *testing.T) *fakeRelease {
-				return &fakeRelease{assets: func(base string) []releaseAsset {
+				return &fakeRelease{checksums: func(hash string) string {
+					return hash + "  gsbwifi-alive_0.2.0_darwin_arm64.tar.gz\n"
+				}, assets: func(base string) []releaseAsset {
 					return []releaseAsset{
 						{Name: "gsbwifi-alive_0.2.0_darwin_arm64.tar.gz", BrowserDownloadURL: base + "/pkg"},
 						{Name: "checksums.txt", BrowserDownloadURL: base + "/checksums.txt"},
 					}
 				}}
 			},
-			wantErr: "release has no asset " + testAsset,
+			wantErr: "checksums.txt has no entry for " + testAsset,
 		},
 		{
 			name: "asset URL with unsafe scheme",
@@ -176,6 +202,20 @@ func TestApplyErrorPaths(t *testing.T) {
 				}}
 			},
 			wantErr: `refusing non-HTTPS URL scheme "ftp"`,
+		},
+		{
+			name: "release without a signature",
+			release: func(t *testing.T) *fakeRelease {
+				return &fakeRelease{archive: goodArchive(t), signature: func([]byte) []byte { return nil }}
+			},
+			wantErr: "sürümde checksums.txt.sig yok",
+		},
+		{
+			name: "signature of another file",
+			release: func(t *testing.T) *fakeRelease {
+				return &fakeRelease{archive: goodArchive(t), signature: func([]byte) []byte { return signForTest([]byte("other")) }}
+			},
+			wantErr: "imza dosyayla uyuşmuyor",
 		},
 		{
 			name: "checksums.txt download fails",
@@ -310,7 +350,7 @@ func TestApplyWindowsZip(t *testing.T) {
 	}
 	res := Apply(context.Background(), ApplyOptions{
 		Current: "v0.1.5", TargetPath: target, URL: srv.URL + "/latest", Client: srv.Client(),
-		GOOS: "windows", GOARCH: "amd64", AllowInsecureForTest: true,
+		GOOS: "windows", GOARCH: "amd64", AllowInsecureForTest: true, StateDir: t.TempDir(),
 	})
 	if res.Error != "" || !res.Updated || res.Asset != asset {
 		t.Fatalf("unexpected result: %+v", res)
@@ -362,57 +402,6 @@ func TestExtractBinaryFromTarGzSkipsNonRegularAndCorrupt(t *testing.T) {
 	_ = gw.Close()
 	if _, err := extractBinaryFromTarGz(bad.Bytes(), "gsbwifi-alive"); err == nil || !strings.Contains(err.Error(), "read tar") {
 		t.Fatalf("want read tar error, got %v", err)
-	}
-}
-
-func TestReplaceExecutableStageFailure(t *testing.T) {
-	missingDir := filepath.Join(t.TempDir(), "missing", "gsbwifi-alive")
-	err := replaceExecutable(missingDir, []byte("x"))
-	if err == nil || !strings.Contains(err.Error(), "stage update") {
-		t.Fatalf("want stage error, got %v", err)
-	}
-}
-
-func TestReplaceExecutableRenameFailureCleansUp(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("Windows moves the old target aside first, so a directory target does not block the rename")
-	}
-	dir := t.TempDir()
-	// A non-empty directory at the target path makes the final rename fail.
-	target := filepath.Join(dir, "gsbwifi-alive")
-	if err := os.MkdirAll(filepath.Join(target, "child"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	err := replaceExecutable(target, []byte("x"))
-	if err == nil || !strings.Contains(err.Error(), "replace binary") {
-		t.Fatalf("want replace error, got %v", err)
-	}
-	leftovers, _ := filepath.Glob(filepath.Join(dir, ".gsbwifi-alive-update-*"))
-	if len(leftovers) != 0 {
-		t.Fatalf("staged file not cleaned up: %v", leftovers)
-	}
-}
-
-func TestSweepOldBackups(t *testing.T) {
-	dir := t.TempDir()
-	target := filepath.Join(dir, "gsbwifi-alive.exe")
-	keep := []string{target, filepath.Join(dir, "other.old.1")}
-	drop := []string{target + ".old.123", target + ".old.456"}
-	for _, p := range append(append([]string{}, keep...), drop...) {
-		if err := os.WriteFile(p, []byte("x"), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	sweepOldBackups(target)
-	for _, p := range drop {
-		if _, err := os.Stat(p); !os.IsNotExist(err) {
-			t.Fatalf("%s should be removed, err=%v", p, err)
-		}
-	}
-	for _, p := range keep {
-		if _, err := os.Stat(p); err != nil {
-			t.Fatalf("%s should be kept: %v", p, err)
-		}
 	}
 }
 

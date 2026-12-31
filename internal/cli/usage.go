@@ -79,7 +79,7 @@ func cmdHelp(args []string, stdout, stderr io.Writer) int {
 func suggestCommand(input string) string {
 	commands := []string{
 		"run", "stop", "once", "status", "logout", "check", "doctor", "quota", "paths", "open",
-		"logs", "config", "settings", "update", "version", "help",
+		"logs", "config", "settings", "update", "self-test", "version", "help",
 	}
 	lower := strings.ToLower(strings.TrimSpace(input))
 	if len(lower) < 2 {
@@ -149,7 +149,8 @@ Komutlar:
   config     Kimlik bilgisi ve ayarları yönet (set, show, init, keys, path)
   settings   config için kısa kullanıcı komutu; argümansız show
   version    Sürümü yazdır (--json, --check)
-  update     Yeni sürüm var mı kontrol et (--apply: SHA-256 doğrulayarak kur)
+  update     Yeni sürüm var mı kontrol et (--apply: imzayı doğrulayıp şimdi kur)
+  self-test  Programın kendi çevrimdışı denetimi (--json)
   help       Bu metni göster; help <komut> ile komut yardımı
 
 Seçenekler (ilgili komutlarda):

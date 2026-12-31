@@ -86,6 +86,18 @@ func AcquireLockWithReplace(ctx context.Context, stateDir string, timeout time.D
 	return lock, meta, nil
 }
 
+// AcquireLockWait takes run.lock, retrying until timeout while another process
+// holds it.
+func AcquireLockWait(ctx context.Context, stateDir string, timeout time.Duration) (*Lock, error) {
+	return acquireRunLockBounded(ctx, stateDir, time.Now().Add(timeout))
+}
+
+// AcquireFile takes the same kind of OS lock on another file, retrying until
+// timeout; *AlreadyRunningError means it stayed busy.
+func AcquireFile(ctx context.Context, path string, timeout time.Duration) (*Lock, error) {
+	return acquireFileLockBounded(ctx, path, time.Now().Add(timeout))
+}
+
 func waitForReplaceMeta(ctx context.Context, stateDir string, deadline time.Time) (InstanceMeta, error) {
 	metaDeadline := time.Now().Add(500 * time.Millisecond)
 	if deadline.Before(metaDeadline) {

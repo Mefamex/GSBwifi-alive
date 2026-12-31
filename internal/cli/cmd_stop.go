@@ -40,13 +40,33 @@ func cmdStop(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "kilit dosyası okunamadı: %v\n", err)
 		return exitError
 	}
-	if _, held := plugin.LockHeld(paths.StateDir); !held {
+	stopped := false
+	for {
+		if _, held := plugin.LockHeld(paths.StateDir); held {
+			if code := stopHolder(paths.StateDir, stderr); code != exitOK {
+				return code
+			}
+			stopped = true
+		}
+		// An update restart frees the lock for a moment before the next
+		// version takes it; wait for that one and stop it too.
+		if !plugin.Restarting(paths.StateDir) {
+			break
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	if !stopped {
 		fmt.Fprintln(stdout, "gsbwifi-alive çalışmıyor")
 		return exitNotRunning
 	}
+	fmt.Fprintln(stdout, "gsbwifi-alive durduruldu")
+	return exitOK
+}
+
+func stopHolder(stateDir string, stderr io.Writer) int {
 	// Taking over the lock is how `run --replace` stops the holder; `stop`
 	// releases it again at once.
-	lock, meta, err := plugin.AcquireLockWithReplace(context.Background(), paths.StateDir, stopTimeout)
+	lock, meta, err := plugin.AcquireLockWithReplace(context.Background(), stateDir, stopTimeout)
 	switch {
 	case errors.Is(err, plugin.ErrReplaceTimeout), errors.Is(err, plugin.ErrUnverifiedInstance):
 		fmt.Fprintln(stderr, "çalışan gsbwifi-alive durdurulamadı ve çalışıyor olabilir; kendi penceresinde Ctrl+C ile durdurun")
@@ -55,8 +75,7 @@ func cmdStop(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return exitError
 	}
-	plugin.RemoveMetaIfMatch(paths.StateDir, meta.InstanceID)
+	plugin.RemoveMetaIfMatch(stateDir, meta.InstanceID)
 	_ = lock.Release()
-	fmt.Fprintln(stdout, "gsbwifi-alive durduruldu")
 	return exitOK
 }

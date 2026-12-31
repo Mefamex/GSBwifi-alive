@@ -102,7 +102,7 @@ func Check(ctx context.Context, opts Options) Result {
 func fetchLatest(ctx context.Context, opts Options) (string, string, string) {
 	endpoint := opts.URL
 	if endpoint == "" {
-		endpoint = DefaultURL
+		endpoint = releaseEndpoint
 	}
 	client := opts.Client
 	if client == nil {

@@ -51,6 +51,9 @@ Live tests need the real GSBWIFI network and the developer's own credentials, so
 - [ ] **OS verification (Windows, macOS, Linux desktop launchers):** belongs to `launchers/` and the unsigned-app guidance in both READMEs. Passed: Linux in a terminal (2026-12-28), Windows 11 by double-click on GSBWIFI (2026-12-30, `TODO.DONE.md`). Still open: macOS, and on Linux a double-click from the file manager.
   - Steps, once per OS, on a machine without a config: download the release archive for that OS, extract it (`gsbwifi-alive` is not on PATH: run commands from the extracted folder, for example `./gsbwifi-alive status --json`), double-click the launcher (`gsbwifi-alive.cmd`, `gsbwifi-alive.command`, `gsbwifi-alive.desktop` or `gsbwifi-alive-launcher.sh`). Follow the README text for SmartScreen or Gatekeeper and for `chmod +x` / desktop trust. Enter the credentials, let two checks run, close the window with Ctrl+C or its close button. Then run it again with the saved credentials.
   - Pass: the first start asks for the T.C. Kimlik No and the password twice, then prints one line per check; the window stays open while `run` works (`.desktop` and shell launchers pause for Enter at the end); the second start asks nothing; `./gsbwifi-alive status --json` from a normal terminal in the extracted folder shows `running: false` after the close; the README guidance matches what the OS showed (note any difference).
+- [ ] **Automatic update on Windows and macOS, live:** belongs to [`features/update-check.md`](./features/update-check.md); so far only Linux ran it.
+  - Steps: `go test -count=1 -run RealProgram ./internal/update/` on each OS; then, with the first two releases that contain it, leave the older one open by double-click until the newer one installs itself.
+  - Pass: the window stays open and shows the new version; closing it ends every `gsbwifi-alive` process; a day later no `.old-` file is left beside the program.
 
 ---
 

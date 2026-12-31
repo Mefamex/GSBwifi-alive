@@ -23,7 +23,8 @@ func EditableKeys() []KeySpec {
 		{Key: "check_interval", Type: "int", Default: "60", EnvVar: "GSBWIFI_CHECK_INTERVAL", Description: "kontrol aralığı (saniye, en az 5)"},
 		{Key: "target_ssid", Type: "string", Default: "", EnvVar: "GSBWIFI_TARGET_SSID", Description: "hedef Wi-Fi adı (boşsa filtre kapalı)"},
 		{Key: "log_level", Type: "string", Default: "info", EnvVar: "GSBWIFI_LOG_LEVEL", Description: "log seviyesi: debug, info, warn, error"},
-		{Key: "update_check", Type: "bool", Default: "true", EnvVar: "GSBWIFI_UPDATE_CHECK", Description: "günlük yeni sürüm kontrolü (yalnızca bildirir)"},
+		{Key: "update_check", Type: "bool", Default: "true", EnvVar: "GSBWIFI_UPDATE_CHECK", Description: "günlük yeni sürüm kontrolü"},
+		{Key: "auto_update", Type: "bool", Default: "true", EnvVar: "GSBWIFI_AUTO_UPDATE", Description: "yeni sürümü 72 saat sonra kendiliğinden kur (update_check kapalıysa etkisiz)"},
 		{Key: "portal.login_url", Type: "https-url", Default: DefaultLoginURL, EnvVar: "GSBWIFI_LOGIN_URL", Description: "portal giriş adresi (yalnızca HTTPS)"},
 		{Key: "portal.logout_url", Type: "url", Default: DefaultLogoutURL, EnvVar: "GSBWIFI_LOGOUT_URL", Description: "portal çıkış adresi"},
 		{Key: "portal.test_url", Type: "url", Default: DefaultTestURL, EnvVar: "GSBWIFI_TEST_URL", Description: "bağlantı kontrol adresi"},
@@ -69,12 +70,16 @@ func applyEditableKey(fc *fileConfig, key, value string) (string, error) {
 		default:
 			return "", fmt.Errorf("log_level debug, info, warn veya error olmalı (gelen: %q). Düzeltmek için: gsbwifi-alive settings set log_level info", value)
 		}
-	case "update_check":
+	case "update_check", "auto_update":
 		b, err := strconv.ParseBool(trimmed)
 		if err != nil {
-			return "", fmt.Errorf("update_check true veya false olmalı (gelen: %q). Düzeltmek için: gsbwifi-alive settings set update_check true", value)
+			return "", fmt.Errorf("%[1]s true veya false olmalı (gelen: %[2]q). Düzeltmek için: gsbwifi-alive settings set %[1]s true", key, value)
 		}
-		fc.UpdateCheck = &b
+		if key == "auto_update" {
+			fc.AutoUpdate = &b
+		} else {
+			fc.UpdateCheck = &b
+		}
 		return strconv.FormatBool(b), nil
 	case "portal.login_url":
 		if err := validateURL("portal.login_url", trimmed, true); err != nil {

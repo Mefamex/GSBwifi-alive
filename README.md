@@ -8,7 +8,7 @@
 | **Website**  | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **License**  | MIT                                                                             |
 | **Created**  | 2026-12-08                                                                      |
-| **Updated**  | 2026-12-30                                                                      |
+| **Updated**  | 2026-12-31                                                                      |
 | **Stack**    | Go 1.26, `go.yaml.in/yaml/v3`, `golang.org/x/term`, `CGO_ENABLED=0`             |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Status**   | Active Development                                                              |
@@ -29,7 +29,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 
 ## 2. Key Capabilities
 
-- **Continuous keep-alive:** `run`, `stop`, `once`, `check` (`doctor`), `quota`, `logout`, `status`, `settings`, `paths`, `open`, `logs`, `version`, `update`, and a one-command interactive launcher.
+- **Continuous keep-alive:** `run`, `stop`, `once`, `check` (`doctor`), `quota`, `logout`, `status`, `settings`, `paths`, `open`, `logs`, `version`, `update`, `self-test`, and a one-command interactive launcher.
 - **Secure portal login:** HTTPS only, certificate verification, no redirects, no proxy inheritance, credentials sent only to the configured portal host.
 - **Safe failure handling:** rejected credentials stop retries (a double-click window asks for them again in place); CAPTCHA backs off; errors are classified without response bodies; a single-run lock protects state.
 - **Fresh status:** `status` / `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, and PID checks. Old snapshots from a stopped process become `disconnected`, not stale portal failures.
@@ -38,6 +38,8 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 - **Double click:** Windows `.cmd`, macOS `.command`, Linux `.desktop`, and shell launchers ask for missing credentials, start foreground protection, print progress, and pause where needed.
 
 - **Quota forecast and daily summary:** once `run` has at least 12 hours of data, `status`, `quota` and the `run` window show the average daily use and warn when the quota would run out before its renewal (`daily_usage_mb`, `estimated_empty_at` in JSON); a used-up quota is shown as "kota bitti". `status` also shows today and yesterday: outages, offline time, logins, quota used.
+
+- **Automatic update:** while `run` is open and connected, it looks for a new release once a day and installs it 72 hours after it first saw it, only if the maintainer's signature, the SHA-256 and the new version's own offline `self-test` are fine. The program restarts in the same window. If the new version fails within 90 seconds, the previous one comes back and that release is not tried again. Turn it off with `auto_update: false`; `update --apply` installs at once.
 
 ## 3. Tech Stack and Requirements
 
@@ -74,7 +76,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 
 **Verify a download (releases after v0.1.9):** each archive and `checksums.txt` carries GitHub build provenance, so you can check it came from this repository's release workflow: `gh attestation verify <file> --repo Mefamex/GSBwifi-alive`. Older releases have none. This does not remove SmartScreen or Gatekeeper warnings; it is not code signing.
 
-**Maintainer signature (from v0.1.12):** `checksums.txt.sig` is the maintainer's SSH signature of `checksums.txt`; [`release-signers`](https://github.com/Mefamex/GSBwifi-alive/blob/main/release-signers) holds the public key. With `checksums.txt`, `checksums.txt.sig` and `release-signers` in one folder, on Linux or Git Bash (macOS: `shasum -a 256` instead of `sha256sum`): `ssh-keygen -Y verify -f release-signers -I mefamex -n file -s checksums.txt.sig < checksums.txt`, then `sha256sum -c checksums.txt --ignore-missing`. In Windows PowerShell: `cmd /c "ssh-keygen -Y verify -f release-signers -I mefamex -n file -s checksums.txt.sig < checksums.txt"`, then compare `Get-FileHash <file>` with its line in `checksums.txt`. This is not Windows or macOS code signing; `update --apply` checks SHA-256 only, not this signature.
+**Maintainer signature (from v0.1.12):** `checksums.txt.sig` is the maintainer's SSH signature of `checksums.txt`; [`release-signers`](https://github.com/Mefamex/GSBwifi-alive/blob/main/release-signers) holds the public key. With `checksums.txt`, `checksums.txt.sig` and `release-signers` in one folder, on Linux or Git Bash (macOS: `shasum -a 256` instead of `sha256sum`): `ssh-keygen -Y verify -f release-signers -I mefamex -n file -s checksums.txt.sig < checksums.txt`, then `sha256sum -c checksums.txt --ignore-missing`. In Windows PowerShell: `cmd /c "ssh-keygen -Y verify -f release-signers -I mefamex -n file -s checksums.txt.sig < checksums.txt"`, then compare `Get-FileHash <file>` with its line in `checksums.txt`. This is not Windows or macOS code signing; `update --apply` and the automatic update check this signature with the key built into the program and refuse a release without it (versions up to v0.1.14 check SHA-256 only).
 
 ## 5. Configuration
 
@@ -92,7 +94,8 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 target_ssid: ""            # empty disables SSID filter
 check_interval: 60         # seconds, minimum 5
 log_level: info
-update_check: true        # daily check for a newer release (notify only)
+update_check: true         # daily check for a newer release
+auto_update: true          # install it after 72 hours; no effect if update_check is false
 portal:
   login_url: "https://wifi.gsb.gov.tr/j_spring_security_check"
   logout_url: "https://wifi.gsb.gov.tr/logout"
@@ -106,7 +109,7 @@ portal:
   success_text: "giriş başarılı"
 ```
 
-Prefer interactive `settings set` or `--password-stdin`. `--password` can reach command history and `ps`; it is listed last. `--tc`, `--tc-stdin` (keeps the T.C. number out of `ps`; with `--password-stdin` it is the first line), `--password`, `--password-stdin`, `--config` are command-line forms; see `gsbwifi-alive settings set --help`. For example, `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin` is preferred over `gsbwifi-alive settings set --tc <11-haneli-tc> --password 'sifre'`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, and `GSBWIFI_SIFRE` are supported. Old `config.ini`, `--speed`, and `--full-cycle` are not.
+Prefer interactive `settings set` or `--password-stdin`. `--password` can reach command history and `ps`; it is listed last. `--tc`, `--tc-stdin` (keeps the T.C. number out of `ps`; with `--password-stdin` it is the first line), `--password`, `--password-stdin`, `--config` are command-line forms; see `gsbwifi-alive settings set --help`. For example, `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin` is preferred over `gsbwifi-alive settings set --tc <11-haneli-tc> --password 'sifre'`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_AUTO_UPDATE`, `GSBWIFI_TC_KIMLIK`, and `GSBWIFI_SIFRE` are supported. Old `config.ini`, `--speed`, and `--full-cycle` are not.
 
 ## 6. Usage and Commands
 
@@ -117,7 +120,8 @@ gsbwifi-alive stop                    # stop a running `run` (exit 6: nothing wa
 gsbwifi-alive once                    # one check; --json for contract output
 gsbwifi-alive check                   # diagnostics (alias: doctor); --test-login, --test-logout, --json
 gsbwifi-alive quota                   # portal quota; --json
-gsbwifi-alive update                  # check for newer release (--apply installs with SHA-256)
+gsbwifi-alive update                  # check for newer release (--apply verifies and installs now)
+gsbwifi-alive self-test               # offline check of the program itself; --json
 gsbwifi-alive status                  # human status; --json for machine output
 gsbwifi-alive paths                   # --json prints contract paths (schema_version, app, version, os, arch, lock_file)
 gsbwifi-alive open logs               # open config, logs, or state dir in file manager
@@ -161,7 +165,7 @@ The program works only while its terminal window is open. Closing the window or 
 Start at [`docs/STRUCTURE.md`](./docs/STRUCTURE.md). Root-level:
 
 - [`cmd/`](./cmd/) thin CLI entrypoints; [`cmd/gsbwifi-alive/`](./cmd/gsbwifi-alive/) calls `internal/cli`.
-- [`internal/`](./internal/) `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `open`, `plugin`, `portal`, `update`.
+- [`internal/`](./internal/) `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `open`, `plugin`, `portal`, `selftest`, `supervisor`, `update`.
 - [`launchers/`](./launchers/) Windows, macOS, Linux double-click files.
 - [`scripts/`](./scripts/) release signing; [`release-signers`](./release-signers) public key of the maintainer signature.
 - [`docs/`](./docs/) `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `ASK` + `ASKED/`, and [`docs/features/`](./docs/features/) (`command-line`, `double-click-launch`, `keep-alive`, `single-instance`, `settings`, `status-contract`, `diagnostics`, `logging`, `quota-logout`, `usage-history`, `update-check`, `release-verification`).

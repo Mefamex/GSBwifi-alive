@@ -32,5 +32,5 @@
 | [Logging](./logging.md) | Full structured log schema, phase/error/reason map, and safe sharing guide. | Active | No |
 | [Quota and logout](./quota-logout.md) | Shows portal quota and ends the internet session via End Session. | Active | No |
 | [Usage history](./usage-history.md) | Shows today's and yesterday's outages, logins and quota use, and forecasts when the quota runs out. | Active | No |
-| [Update check](./update-check.md) | Checks for newer GitHub releases and supports SHA-256 verified `update --apply`. | Active | No |
+| [Update check and automatic update](./update-check.md) | Signed releases install themselves after 72 hours, with a way back; `update --apply` installs at once. | Active | No |
 | [Release verification](./release-verification.md) | Lets a user check that a download was built by this repository and signed by the maintainer. | Active | No |

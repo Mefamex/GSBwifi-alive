@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
 	"runtime"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/update"
@@ -40,7 +39,7 @@ func cmdVersion(args []string, stdout, stderr io.Writer) int {
 			Current:  version,
 			CacheDir: cacheDir,
 			Force:    true,
-			URL:      os.Getenv("GSBWIFI_UPDATE_URL"),
+			URL:      update.EndpointOverride(),
 		})
 		upd = &res
 	}

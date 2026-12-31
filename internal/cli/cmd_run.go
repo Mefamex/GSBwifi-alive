@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
+	"github.com/Mefamex/GSBwifi-alive/internal/supervisor"
+	"github.com/Mefamex/GSBwifi-alive/internal/update"
 )
 
 func cmdRun(args []string, stdout, stderr io.Writer) int {
@@ -29,10 +31,19 @@ func runForeground(args []string, stdout, stderr io.Writer, reask bool) int {
 	if err := fs.Parse(args); err != nil {
 		return flagExit(err)
 	}
+	body := func() int { return runLocked(*configPath, *logLevel, *replace, reask, started, stdout, stderr) }
+	if reask {
+		return body() // the double-click flow is guarded as a whole
+	}
+	return guardUpdate(body, stdout, stderr)
+}
 
+// runLocked prepares and runs the daemon while holding run.lock. It returns the
+// exit codes of guardUpdate.
+func runLocked(configPath, logLevel string, replace, reask bool, started time.Time, stdout, stderr io.Writer) int {
 	env, code := prepare(prepareOpts{
-		configPath: *configPath,
-		logLevel:   *logLevel,
+		configPath: configPath,
+		logLevel:   logLevel,
 		component:  "run",
 		allowSetup: true,
 		stdout:     stdout,
@@ -46,10 +57,16 @@ func runForeground(args []string, stdout, stderr io.Writer, reask bool) int {
 	var lock *plugin.Lock
 	var meta plugin.InstanceMeta
 	var lockErr error
-	if *replace {
+	if replace && !supervisor.Supervised() {
 		lock, meta, lockErr = plugin.AcquireLockWithReplace(context.Background(), env.cfg.Paths.StateDir, 15*time.Second)
 	} else {
-		lock, lockErr = plugin.AcquireLock(env.cfg.Paths.StateDir)
+		var wait time.Duration
+		if supervisor.Supervised() {
+			// The previous version has just released the lock. If another
+			// run took it meanwhile, that one was started later: leave it.
+			wait = 5 * time.Second
+		}
+		lock, lockErr = plugin.AcquireLockWait(context.Background(), env.cfg.Paths.StateDir, wait)
 		if lockErr == nil {
 			meta = plugin.NewInstanceMeta()
 			_ = plugin.WriteMeta(env.cfg.Paths.StateDir, meta)
@@ -57,14 +74,20 @@ func runForeground(args []string, stdout, stderr io.Writer, reask bool) int {
 	}
 	if lockErr != nil {
 		reportLockError(stderr, lockErr, plugin.LockPath(env.cfg.Paths.StateDir))
+		if errors.Is(lockErr, plugin.ErrReplaceTimeout) || errors.Is(lockErr, plugin.ErrUnverifiedInstance) ||
+			errors.As(lockErr, new(*plugin.AlreadyRunningError)) {
+			return supervisor.ExitAlreadyRunning
+		}
 		return exitError
 	}
+	plugin.EndRestart(env.cfg.Paths.StateDir)
+	update.CleanLeftovers(env.cfg.Paths.StateDir)
 	defer func() {
 		plugin.RemoveMetaIfMatch(env.cfg.Paths.StateDir, meta.InstanceID)
 		_ = lock.Release()
 	}()
 
-	return runDaemon(env, stdout, stderr, *configPath, started, reask, meta.InstanceID)
+	return runDaemon(env, stdout, stderr, configPath, started, reask, meta.InstanceID)
 }
 
 func reportLockError(stderr io.Writer, err error, lockPath string) {

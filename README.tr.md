@@ -8,7 +8,7 @@
 | **Web**      | [https://www.mefamex.com/](https://www.mefamex.com/)                            |
 | **Lisans**   | MIT                                                                             |
 | **Oluşturma** | 2026-12-08                                                                     |
-| **Güncelleme** | 2026-12-30                                                                    |
+| **Güncelleme** | 2026-12-31                                                                    |
 | **Teknoloji** | Go 1.26, `go.yaml.in/yaml/v3`, `golang.org/x/term`, `CGO_ENABLED=0`            |
 | **Platform** | Linux, macOS, Windows                                                           |
 | **Durum**    | Aktif Geliştirme                                                                |
@@ -29,7 +29,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 
 ## 2. Temel Yetenekler
 
-- **Sürekli koruma:** `run`, `stop`, `once`, `check` (`doctor`), `quota`, `logout`, `status`, `settings`, `paths`, `open`, `logs`, `version`, `update`, argümansız etkileşimli başlatma.
+- **Sürekli koruma:** `run`, `stop`, `once`, `check` (`doctor`), `quota`, `logout`, `status`, `settings`, `paths`, `open`, `logs`, `version`, `update`, `self-test`, argümansız etkileşimli başlatma.
 - **Güvenli giriş:** Yalnızca HTTPS, sertifika doğrulama, yönlendirme takibi yok, proxy alınmaz, kimlik yalnızca yapılandırılmış portal host'una gider.
 - **Güvenli hata yönetimi:** Kimlik reddinde otomatik deneme durur (çift tıklamayla açılan pencere TC ve şifreyi orada yeniden sorar); CAPTCHA geri çekilir; hata kodları sınıflandırılır; portal gövdesi basılmaz; tek süreç kilidi durumu korur.
 - **Güncel durum:** `status`, `status --json`, `schema_version: 1`, `state`, `last_check_at`, `last_error`, `details`, `running`, `stale`, `internet_online`, `last_login_at`, PID kontrolü. Çalışmayan sürecin eski durumu `disconnected`, `stale` olur; portal hatası gibi okunmaz.
@@ -38,6 +38,8 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 - **Çift tıklama:** Windows `.cmd`, macOS `.command`, Linux `.desktop`, shell başlatıcıları; eksik kimlik sorulur, ön plan koruması başlar, ilerleme basılır, gerekirse Enter beklenir.
 
 - **Kota tahmini ve günlük özet:** `run` en az 12 saatlik veri toplayınca `status`, `quota` ve `run` penceresi günlük ortalama kullanımı gösterir, kota yenilenmeden bitecekse uyarır (JSON'da `daily_usage_mb`, `estimated_empty_at`); biten kota "kota bitti" olarak yazılır. `status` ayrıca bugünü ve dünü gösterir: kesinti, çevrimdışı süre, giriş, kullanılan kota.
+
+- **Otomatik güncelleme:** `run` açık ve bağlıyken günde bir kez yeni sürüme bakar; ilk gördüğü andan 72 saat sonra, yalnızca geliştirici imzası, SHA-256 özeti ve yeni sürümün kendi çevrimdışı `self-test` denetimi sorunsuzsa kurar. Program aynı pencerede yeniden başlar. Yeni sürüm 90 saniye içinde hata verirse eski sürüme dönülür ve o sürüm bir daha denenmez. Kapatmak için `auto_update: false`; `update --apply` beklemeden kurar.
 
 ## 3. Teknoloji Yığını ve Gereksinimler
 
@@ -74,7 +76,7 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 
 **İndirmeyi doğrulama (v0.1.9 sonrası sürümler):** her arşiv ve `checksums.txt` GitHub derleme kaynağı kanıtı (build provenance) taşır; bu repodaki release iş akışından çıktığını `gh attestation verify <dosya> --repo Mefamex/GSBwifi-alive` ile kontrol edebilirsiniz. Eski sürümlerde yoktur. SmartScreen veya Gatekeeper uyarılarını kaldırmaz; kod imzalama değildir.
 
-**Geliştirici imzası (v0.1.12'den itibaren):** `checksums.txt.sig`, `checksums.txt` dosyasının geliştirici tarafından SSH anahtarıyla atılmış imzasıdır; açık anahtar [`release-signers`](https://github.com/Mefamex/GSBwifi-alive/blob/main/release-signers) dosyasındadır. `checksums.txt`, `checksums.txt.sig` ve `release-signers` aynı klasördeyken, Linux veya Git Bash'te (macOS'ta `sha256sum` yerine `shasum -a 256`): `ssh-keygen -Y verify -f release-signers -I mefamex -n file -s checksums.txt.sig < checksums.txt`, ardından `sha256sum -c checksums.txt --ignore-missing`. Windows PowerShell'de: `cmd /c "ssh-keygen -Y verify -f release-signers -I mefamex -n file -s checksums.txt.sig < checksums.txt"`, ardından `Get-FileHash <dosya>` sonucunu `checksums.txt` içindeki satırıyla karşılaştırın. Bu, Windows veya macOS kod imzalaması değildir; `update --apply` yalnızca SHA-256 özetini denetler, bu imzayı denetlemez.
+**Geliştirici imzası (v0.1.12'den itibaren):** `checksums.txt.sig`, `checksums.txt` dosyasının geliştirici tarafından SSH anahtarıyla atılmış imzasıdır; açık anahtar [`release-signers`](https://github.com/Mefamex/GSBwifi-alive/blob/main/release-signers) dosyasındadır. `checksums.txt`, `checksums.txt.sig` ve `release-signers` aynı klasördeyken, Linux veya Git Bash'te (macOS'ta `sha256sum` yerine `shasum -a 256`): `ssh-keygen -Y verify -f release-signers -I mefamex -n file -s checksums.txt.sig < checksums.txt`, ardından `sha256sum -c checksums.txt --ignore-missing`. Windows PowerShell'de: `cmd /c "ssh-keygen -Y verify -f release-signers -I mefamex -n file -s checksums.txt.sig < checksums.txt"`, ardından `Get-FileHash <dosya>` sonucunu `checksums.txt` içindeki satırıyla karşılaştırın. Bu, Windows veya macOS kod imzalaması değildir; `update --apply` ve otomatik güncelleme bu imzayı programın içindeki anahtarla denetler, imzasız sürümü kurmaz (v0.1.14 ve öncesi yalnızca SHA-256 özetini denetler).
 
 ## 5. Yapılandırma
 
@@ -92,7 +94,8 @@ Her döngü yapılandırılmış bağlantı ucunu kontrol eder. Portal host'una 
 target_ssid: ""            # boş = SSID filtresi yok
 check_interval: 60         # saniye, en az 5
 log_level: info
-update_check: true        # günde bir yeni sürüm kontrolü (yalnız bildirim)
+update_check: true         # günde bir yeni sürüm kontrolü
+auto_update: true          # 72 saat sonra kurar; update_check false ise etkisiz
 portal:
   login_url: "https://wifi.gsb.gov.tr/j_spring_security_check"
   logout_url: "https://wifi.gsb.gov.tr/logout"
@@ -106,7 +109,7 @@ portal:
   success_text: "giriş başarılı"
 ```
 
-Etkileşimli `settings set` veya `--password-stdin` tercih edin. `--password`, komut geçmişine ve `ps` çıktısına düşer; yardımda son sıradadır. `--password 'sifre'` yerine `--password-stdin` ya da etkileşimli giriş kullanın. Örnek: `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin`. `--tc-stdin`, TC numarasını süreç listesinden uzak tutar (`--password-stdin` ile ilk satır TC, ikinci satır şifre). Bayraklar `gsbwifi-alive settings set --help`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`. `config.ini`, `--speed`, `--full-cycle` desteklenmez.
+Etkileşimli `settings set` veya `--password-stdin` tercih edin. `--password`, komut geçmişine ve `ps` çıktısına düşer; yardımda son sıradadır. `--password 'sifre'` yerine `--password-stdin` ya da etkileşimli giriş kullanın. Örnek: `gsbwifi-alive settings set --tc <11-haneli-tc> --password-stdin`. `--tc-stdin`, TC numarasını süreç listesinden uzak tutar (`--password-stdin` ile ilk satır TC, ikinci satır şifre). Bayraklar `gsbwifi-alive settings set --help`. `GSBWIFI_TARGET_SSID`, `GSBWIFI_CHECK_INTERVAL`, `GSBWIFI_LOGIN_URL`, `GSBWIFI_LOGOUT_URL`, `GSBWIFI_TEST_URL`, `GSBWIFI_TEST_URLS`, `GSBWIFI_USERNAME_FIELD`, `GSBWIFI_PASSWORD_FIELD`, `GSBWIFI_SUCCESS_TEXT`, `GSBWIFI_LOG_LEVEL`, `GSBWIFI_UPDATE_CHECK`, `GSBWIFI_AUTO_UPDATE`, `GSBWIFI_TC_KIMLIK`, `GSBWIFI_SIFRE`. `config.ini`, `--speed`, `--full-cycle` desteklenmez.
 
 ## 6. Kullanım ve Komutlar
 
@@ -117,7 +120,8 @@ gsbwifi-alive stop                    # çalışan `run` oturumunu durdur (çık
 gsbwifi-alive once                    # tek kontrol; --json
 gsbwifi-alive check                   # teşhis (takma ad: doctor); --test-login; --test-logout; --json
 gsbwifi-alive quota                   # kota; --json
-gsbwifi-alive update                  # yeni sürüm kontrolü (--apply SHA-256 ile kurar)
+gsbwifi-alive update                  # yeni sürüm kontrolü (--apply doğrulayıp şimdi kurar)
+gsbwifi-alive self-test               # programın çevrimdışı denetimi; --json
 gsbwifi-alive status                  # insan çıktısı; --json
 gsbwifi-alive paths                   # --json (schema_version, app, version, os, arch, lock_file)
 gsbwifi-alive open logs               # config, logs veya state dizinini dosya yöneticisinde aç
@@ -161,7 +165,7 @@ Program yalnızca terminal penceresi açıkken çalışır. Pencereyi kapatmak v
 [`docs/STRUCTURE.md`](./docs/STRUCTURE.md). Kök:
 
 - [`cmd/`](./cmd/); [`cmd/gsbwifi-alive/`](./cmd/gsbwifi-alive/) ince giriş noktası, `internal/cli` paketini çağırır.
-- [`internal/`](./internal/): `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `open`, `plugin`, `portal`, `update`.
+- [`internal/`](./internal/): `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `open`, `plugin`, `portal`, `selftest`, `supervisor`, `update`.
 - [`launchers/`](./launchers/) Windows, macOS, Linux çift tıklama dosyaları.
 - [`scripts/`](./scripts/) sürüm imzalama; [`release-signers`](./release-signers) geliştirici imzasının açık anahtarı.
 - [`docs/`](./docs/): `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `ASK` + `ASKED/`, [`docs/features/`](./docs/features/) (`command-line`, `double-click-launch`, `keep-alive`, `single-instance`, `settings`, `status-contract`, `diagnostics`, `logging`, `quota-logout`, `usage-history`, `update-check`, `release-verification`).

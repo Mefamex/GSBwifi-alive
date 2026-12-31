@@ -27,7 +27,7 @@
 - cmd/                   # Application entrypoints
     - gsbwifi-alive/     # Thin `main.go`; `version`; calls `internal/cli.Main`
 - internal/              # Private application packages
-    - cli/               # CLI dispatch, run/once/check(doctor)/quota/status/logout/logs/paths/open/update/version, settings, usage
+    - cli/               # CLI dispatch, run/once/check(doctor)/quota/status/logout/logs/paths/open/update/version/self-test, settings, usage
     - config/            # Config loading, config.yaml, atomic key editing, validation, env, .env parser, platform paths
     - daemon/            # Keep-alive loop, verify retries, backoff, quota refresh, outage + daily history, runtime state
     - fsutil/            # Atomic file write/replace (POSIX rename, Windows MoveFileExW)
@@ -36,7 +36,9 @@
     - open/              # Cross-platform file manager launcher (explorer.exe, open, xdg-open)
     - plugin/            # NerveDispatch/wifiSentinel JSON schemas + status + history + run.lock (OS file lock)
     - portal/            # Hardened captive-portal HTTP client (multi-URL check, login, quota, End Session)
-    - update/            # GitHub Releases check + SHA-256 verified self-update (`update --apply`), semver + git-describe compare
+    - selftest/          # Offline checks of `self-test`
+    - supervisor/        # Runs the updated version as a child in the same terminal, undoes a failed update
+    - update/            # GitHub Releases check + signature and SHA-256 verified self-update (automatic, `update --apply`), semver + git-describe compare
 - scripts/               # `sign-release.sh`: maintainer signature of a release's `checksums.txt` (public key: `release-signers`)
 - launchers/             # Double-click launcher templates (`gsbwifi-alive.cmd`, `.command`, `.desktop`, `-launcher.sh`)
 - docs/                  # TODO, NOTES, STRUCTURE, ASK + ASKED/ decisions, features/ (one file per feature), completion log, archive/ (older completion log, first plan)
@@ -73,8 +75,8 @@
 - `internal/config/config_file.go` # `config.yaml` reading; `internal/config/validate.go` # `Validate`, `Secrets`, placeholders.
 - `internal/config/edit.go`, `internal/config/edit_keys.go` # atomic non-secret `config.yaml` key editing and key metadata (`EditableKeys`, `SetConfigKey`).
 - `internal/fsutil/atomic.go` # atomic write; `rename_other.go` / `rename_windows.go` replace; `acl{,_windows,_other}.go` `.env` ACL hardening.
-- `internal/cli/cmd_update.go` # `update` (`--apply`, `--json`); `internal/cli/cmd_update_notify.go` # healthy-only background notice in `run`.
-- `internal/update/check.go` # GitHub Releases request, 24 h cache; `apply.go`, `archive.go`, `download.go` # HTTPS + SHA-256 verified self-update; `semver.go` # `Newer`.
+- `internal/cli/cmd_update.go` # `update` (`--apply`, `--json`); `internal/cli/cmd_update_auto.go` # background check, restart and rollback messages of `run`; `internal/cli/cmd_selftest.go` # `self-test`.
+- `internal/update/check.go` # GitHub Releases request, 24 h cache; `release.go`, `sshsig.go` # signed release; `apply.go`, `archive.go`, `download.go`, `swap.go` # verified install; `auto.go` # 72 h wait; `pending.go` # way back; `semver.go` # `Newer`.
 - `internal/cli/terminal_pause.go` # no-args pause + conditions.
 - `internal/cli/terminal_pause_windows.go` # Windows `GetConsoleProcessList`.
 - `internal/cli/terminal_pause_other.go` # non-Windows no-op.

@@ -16,6 +16,7 @@
 - Never remove an old line from `release-signers`: older releases must stay verifiable.
 - Never publish a draft whose release run is not fully green: its files may have no attestation.
 - Never call this code signing; no paid certificate is used (`docs/ASK.md` D-21).
+- Never publish without `checksums.txt.sig`: installed programs refuse an unsigned release.
 - Never move or rewrite a published tag.
 
 ---
@@ -39,7 +40,8 @@
 ## 4. Limits and Gotchas
 
 - SmartScreen and Gatekeeper still warn; neither check changes that.
-- `update --apply` checks the SHA-256 from `checksums.txt` only ([`update-check`](./update-check.md)).
+- `update --apply` and the automatic update check signature and SHA-256 with the key built into the program ([`update-check`](./update-check.md)); versions up to v0.1.14 check the SHA-256 only. The attestation is never checked by the program.
+- A new key goes into `release-signers` and `trustedSigners` (`internal/update/sshsig.go`; a test compares them) in a release still signed with the old key.
 - Releases up to v0.1.9 have no attestation, up to v0.1.11 no signature. On 2026-12-27 the signing script had not run on a real release yet; v0.1.12 is the first. Revision 2026-12-27: v0.1.12 is the first signed release; the script ran on it.
 
 ---

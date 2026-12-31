@@ -68,6 +68,7 @@ type Config struct {
 	TargetSSID    string
 	CheckInterval time.Duration
 	UpdateCheck   bool
+	AutoUpdate    bool // no effect while UpdateCheck is false
 	LogLevel      string
 	Portal        Portal
 	Paths         Paths
@@ -90,6 +91,7 @@ func Defaults() *Config {
 	return &Config{
 		CheckInterval: DefaultCheckInterval,
 		UpdateCheck:   true,
+		AutoUpdate:    true,
 		LogLevel:      "info",
 		Portal: Portal{
 			LoginURL:      DefaultLoginURL,
