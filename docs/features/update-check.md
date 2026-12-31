@@ -1,6 +1,6 @@
 # Update check and automatic update
 
-> **What It Does:** Finds newer GitHub releases; `run` installs them by itself after 72 hours, `update --apply` at once, both only with a valid maintainer signature.  
+> **What It Does:** Finds newer GitHub releases; `run` installs them by itself after 72 hours, `update --apply` at once, both only when the SHA-256 and the new version's self-test are fine.  
 > **Status:** Active  
 > **Private notes:** No  
 > **Last verified:** 2026-12-31 on Linux (tests and a scripted terminal; Windows and macOS only compiled)  
@@ -12,7 +12,7 @@
 
 ## 1. Invariants (DO NOT)
 
-- Never install anything whose `checksums.txt` is not signed by a key in `trustedSigners` (`internal/update/sshsig.go`). There is no flag or setting to skip it.
+- Never install an archive that does not match its SHA-256 in the release's `checksums.txt`, or a program that fails `version` or `self-test`. There is no flag or setting to skip it.
 - Only official release builds (`update.official=true`, set by `.goreleaser.yaml`) replace themselves without being asked. No setting or environment variable shortens the 72 hours or the 90 seconds; only the build tag `gsbwifi_testupdate` does, and releases never use it.
 - Never a service, a detached process or more than one supervisor: the new version runs as a child in the same terminal and ends with it.
 - `gsbwifi-alive <tag>` as the first line of `version`, the `self-test` flags `--json`, `--settings`, `--config`, and `ok` in its JSON are used by older versions. Never change them.
@@ -32,7 +32,7 @@
 
 **Install** (automatic and `--apply`):
 
-1. `checksums.txt.sig` is verified: SSH signature, ed25519, namespace `file`, key built into the program.
+1. `checksums.txt` of the release is downloaded.
 2. The archive must match its SHA-256 in `checksums.txt`.
 3. The new program is written beside the old one and run: first line of `version`, then `self-test --json`, with `--settings` if the settings are valid for the running version: the new one must accept them too.
 4. The old program becomes `<program>.old-X.Y.Z`; the new one takes its place. `update-pending.json` remembers how to go back.
@@ -53,8 +53,7 @@
 
 ## 4. Limits and Gotchas
 
-- **Unsigned releases cannot be installed.** Sign the draft before publishing it ([`release-verification`](./release-verification.md)).
-- **Key change:** installed programs trust only the keys they were built with. Publish one release signed with the old key that contains both keys before signing with a new one. Without the old key, users must download by hand.
+- **No signature:** the SHA-256 comes from the same release as the archive, so it catches a damaged download, not a taken-over GitHub account or token; such a release would install itself after 72 hours. Accepted (Mefamex, 2026-12-31).
 - Versions up to v0.1.14 have no automatic update: they need one manual update.
 - Only the program file is replaced; `plugin.yaml`, launchers and READMEs beside it stay old.
 - No automatic update for `dev`, snapshot and `go install` builds, in folders that cannot be written, and in folders of package managers (`/usr/bin`, Homebrew, Scoop, `Program Files`). `--apply` refuses only `dev` builds and folders it cannot write.
@@ -74,7 +73,7 @@ The verification command above builds real programs and updates them over loopba
 
 ## 6. Related Files
 
-- `internal/update/check.go`, `semver.go` - query and comparison; `release.go`, `sshsig.go`, `download.go`, `archive.go` - verified download; `auto.go` - wait; `apply.go`, `candidate.go`, `swap.go` - install; `pending.go` - way back; `official.go` - build flag; `testhooks.go` - test build only.
+- `internal/update/check.go`, `semver.go` - query and comparison; `release.go`, `download.go`, `archive.go` - verified download; `auto.go` - wait; `apply.go`, `candidate.go`, `swap.go` - install; `pending.go` - way back; `official.go` - build flag; `testhooks.go` - test build only.
 - `internal/supervisor/`, `internal/selftest/`, `internal/plugin/restart.go`.
 - `internal/cli/cmd_update.go`, `cmd_update_auto.go`, `cmd_selftest.go`, `cmd_version.go`.
 

@@ -12,8 +12,7 @@ import (
 
 const (
 	checksumsName = "checksums.txt"
-	signatureName = checksumsName + ".sig"
-	// smallTimeout bounds the release JSON, checksums.txt and its signature;
+	// smallTimeout bounds the release JSON and checksums.txt;
 	// only the archive gets the full applyTimeout.
 	smallTimeout = 30 * time.Second
 )
@@ -104,26 +103,11 @@ func (s source) asset(ctx context.Context, rel releaseWithAssets, name string, l
 	return data, nil
 }
 
-// checksums returns checksums.txt after verifying its signature. Nothing of a
-// release may be used before this succeeds.
+// checksums returns checksums.txt of rel.
 func (s source) checksums(ctx context.Context, rel releaseWithAssets) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, smallTimeout)
 	defer cancel()
-	sums, err := s.asset(ctx, rel, checksumsName, maxChecksumFile)
-	if err != nil {
-		return nil, err
-	}
-	if _, ok := rel.assetURL(signatureName); !ok {
-		return nil, fmt.Errorf("%w: sürümde %s yok", ErrSignature, signatureName)
-	}
-	sig, err := s.asset(ctx, rel, signatureName, maxChecksumFile)
-	if err != nil {
-		return nil, err
-	}
-	if err := verifySignature(sums, sig); err != nil {
-		return nil, err
-	}
-	return sums, nil
+	return s.asset(ctx, rel, checksumsName, maxChecksumFile)
 }
 
 func expectedAssetName(tag, goos, goarch string) string {

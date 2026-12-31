@@ -52,7 +52,7 @@ func AutoDue(stateDir string, now time.Time) bool {
 	return st.Version != "" && !now.Before(ready) && st.CheckedAt.Before(ready)
 }
 
-// Auto looks for a newer signed release and installs it once it has been public
+// Auto looks for a newer release and installs it once it has been public
 // for 72 hours without a change. The wait is measured with GitHub's clock at
 // both ends, so a wrong local clock neither shortens nor extends it.
 func Auto(ctx context.Context, opts ApplyOptions) (AutoResult, error) {

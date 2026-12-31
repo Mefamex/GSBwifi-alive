@@ -149,7 +149,7 @@ Komutlar:
   config     Kimlik bilgisi ve ayarları yönet (set, show, init, keys, path)
   settings   config için kısa kullanıcı komutu; argümansız show
   version    Sürümü yazdır (--json, --check)
-  update     Yeni sürüm var mı kontrol et (--apply: imzayı doğrulayıp şimdi kur)
+  update     Yeni sürüm var mı kontrol et (--apply: SHA-256 doğrulayıp şimdi kur)
   self-test  Programın kendi çevrimdışı denetimi (--json)
   help       Bu metni göster; help <komut> ile komut yardımı
 

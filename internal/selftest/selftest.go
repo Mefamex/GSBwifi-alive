@@ -15,7 +15,6 @@ import (
 	"github.com/Mefamex/GSBwifi-alive/internal/logx"
 	"github.com/Mefamex/GSBwifi-alive/internal/plugin"
 	"github.com/Mefamex/GSBwifi-alive/internal/portal"
-	"github.com/Mefamex/GSBwifi-alive/internal/update"
 )
 
 // Check is the result of one check.
@@ -59,7 +58,6 @@ func Run(version string) Report {
 	report.Add("run_lock", checkLock(dir))
 	report.Add("status", checkStatus(dir, version))
 	report.Add("log_masking", checkMasking())
-	report.Add("update_signature", update.SelfCheck())
 	return report
 }
 

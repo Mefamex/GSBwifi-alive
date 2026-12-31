@@ -3,7 +3,6 @@ package update
 import (
 	"bytes"
 	"crypto/sha256"
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -21,7 +20,7 @@ import (
 )
 
 // The end-to-end test builds the real program (tag gsbwifi_testupdate, see
-// testhooks.go), serves signed releases on loopback and lets `run` update
+// testhooks.go), serves releases on loopback and lets `run` update
 // itself. HOME and all settings are temporary.
 
 const crashingProgram = `package main
@@ -127,8 +126,7 @@ func newE2E(t *testing.T, program []byte) *e2e {
 		"GSBWIFI_TEST_URL="+srv.URL+"/generate_204",
 		"GSBWIFI_LOGIN_URL=https://127.0.0.1:1/j_spring_security_check",
 		"GSBWIFI_LOGOUT_URL=https://127.0.0.1:1/logout",
-		"GSBWIFI_TESTHOOK_ENDPOINT="+srv.URL+"/latest",
-		"GSBWIFI_TESTHOOK_SIGNER="+base64.StdEncoding.EncodeToString(testPublicBlob()))
+		"GSBWIFI_TESTHOOK_ENDPOINT="+srv.URL+"/latest")
 	var paths plugin.Paths
 	if err := json.Unmarshal([]byte(e.command("paths", "--json")), &paths); err != nil {
 		t.Fatal(err)
@@ -171,7 +169,7 @@ func (e *e2e) publish(tag string, program []byte) {
 	sums := fmt.Appendf(nil, "%x  %s\n", sha256.Sum256(data), asset)
 	e.mu.Lock()
 	e.tag = tag
-	e.files = map[string][]byte{asset: data, checksumsName: sums, signatureName: signForTest(sums)}
+	e.files = map[string][]byte{asset: data, checksumsName: sums}
 	e.mu.Unlock()
 	_ = os.Remove(filepath.Join(e.stateDir, soakName))
 }

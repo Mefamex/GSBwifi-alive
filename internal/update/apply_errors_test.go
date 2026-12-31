@@ -28,11 +28,10 @@ const (
 // fakeRelease is a release server whose parts can be broken one at a time.
 type fakeRelease struct {
 	tag          string
-	assets       func(base string) []releaseAsset // nil -> asset + checksums.txt; the signature is added
+	assets       func(base string) []releaseAsset // nil -> asset + checksums.txt
 	latestBody   string                           // overrides the JSON when set
 	checksums    func(hash string) string         // nil -> valid line for testAsset
 	checksumCode int                              // 0 -> 200
-	signature    func(sums []byte) []byte         // nil -> signed by the test key; returning nil leaves it out
 	date         func() time.Time                 // nil -> now
 	archive      []byte
 	archiveCode  int // 0 -> 200
@@ -47,12 +46,6 @@ func (f *fakeRelease) serve(t *testing.T) *httptest.Server {
 			return []byte(f.checksums(hash))
 		}
 		return []byte(hash + "  " + testAsset + "\n")
-	}
-	sig := func() []byte {
-		if f.signature != nil {
-			return f.signature(sums())
-		}
-		return signForTest(sums())
 	}
 	var srv *httptest.Server
 	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -76,9 +69,6 @@ func (f *fakeRelease) serve(t *testing.T) *httptest.Server {
 			if f.assets != nil {
 				assets = f.assets(srv.URL)
 			}
-			if sig() != nil {
-				assets = append(assets, releaseAsset{Name: "checksums.txt.sig", BrowserDownloadURL: srv.URL + "/checksums.txt.sig"})
-			}
 			_ = json.NewEncoder(w).Encode(releaseWithAssets{TagName: tag, Assets: assets})
 		case "/checksums.txt":
 			if f.checksumCode != 0 {
@@ -86,8 +76,6 @@ func (f *fakeRelease) serve(t *testing.T) *httptest.Server {
 				return
 			}
 			_, _ = w.Write(sums())
-		case "/checksums.txt.sig":
-			_, _ = w.Write(sig())
 		case "/pkg":
 			if f.archiveCode != 0 {
 				w.WriteHeader(f.archiveCode)
@@ -202,20 +190,6 @@ func TestApplyErrorPaths(t *testing.T) {
 				}}
 			},
 			wantErr: `refusing non-HTTPS URL scheme "ftp"`,
-		},
-		{
-			name: "release without a signature",
-			release: func(t *testing.T) *fakeRelease {
-				return &fakeRelease{archive: goodArchive(t), signature: func([]byte) []byte { return nil }}
-			},
-			wantErr: "sürümde checksums.txt.sig yok",
-		},
-		{
-			name: "signature of another file",
-			release: func(t *testing.T) *fakeRelease {
-				return &fakeRelease{archive: goodArchive(t), signature: func([]byte) []byte { return signForTest([]byte("other")) }}
-			},
-			wantErr: "imza dosyayla uyuşmuyor",
 		},
 		{
 			name: "checksums.txt download fails",

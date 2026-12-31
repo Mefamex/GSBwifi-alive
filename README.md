@@ -39,7 +39,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 
 - **Quota forecast and daily summary:** once `run` has at least 12 hours of data, `status`, `quota` and the `run` window show the average daily use and warn when the quota would run out before its renewal (`daily_usage_mb`, `estimated_empty_at` in JSON); a used-up quota is shown as "kota bitti". `status` also shows today and yesterday: outages, offline time, logins, quota used.
 
-- **Automatic update:** while `run` is open and connected, it looks for a new release once a day and installs it 72 hours after it first saw it, only if the maintainer's signature, the SHA-256 and the new version's own offline `self-test` are fine. The program restarts in the same window. If the new version fails within 90 seconds, the previous one comes back and that release is not tried again. Turn it off with `auto_update: false`; `update --apply` installs at once.
+- **Automatic update:** while `run` is open and connected, it looks for a new release once a day and installs it 72 hours after it first saw it, only if the SHA-256 and the new version's own offline `self-test` are fine. The program restarts in the same window. If the new version fails within 90 seconds, the previous one comes back and that release is not tried again. Turn it off with `auto_update: false`; `update --apply` installs at once.
 
 ## 3. Tech Stack and Requirements
 
@@ -76,7 +76,7 @@ Each cycle checks the configured connectivity endpoint. A matching redirect to t
 
 **Verify a download (releases after v0.1.9):** each archive and `checksums.txt` carries GitHub build provenance, so you can check it came from this repository's release workflow: `gh attestation verify <file> --repo Mefamex/GSBwifi-alive`. Older releases have none. This does not remove SmartScreen or Gatekeeper warnings; it is not code signing.
 
-**Maintainer signature (from v0.1.12):** `checksums.txt.sig` is the maintainer's SSH signature of `checksums.txt`; [`release-signers`](https://github.com/Mefamex/GSBwifi-alive/blob/main/release-signers) holds the public key. With `checksums.txt`, `checksums.txt.sig` and `release-signers` in one folder, on Linux or Git Bash (macOS: `shasum -a 256` instead of `sha256sum`): `ssh-keygen -Y verify -f release-signers -I mefamex -n file -s checksums.txt.sig < checksums.txt`, then `sha256sum -c checksums.txt --ignore-missing`. In Windows PowerShell: `cmd /c "ssh-keygen -Y verify -f release-signers -I mefamex -n file -s checksums.txt.sig < checksums.txt"`, then compare `Get-FileHash <file>` with its line in `checksums.txt`. This is not Windows or macOS code signing; `update --apply` and the automatic update check this signature with the key built into the program and refuse a release without it (versions up to v0.1.14 check SHA-256 only).
+**Checksum:** with the archive and `checksums.txt` in one folder, on Linux or Git Bash: `sha256sum -c checksums.txt --ignore-missing` (macOS: `shasum -a 256` instead of `sha256sum`). In Windows PowerShell compare `Get-FileHash <file>` with its line in `checksums.txt`. `update --apply` and the automatic update check this SHA-256, not the attestation. Releases carry no maintainer signature, so someone who took over the repository owner's GitHub account or token could publish a release that installs itself after 72 hours; `auto_update: false` turns that off.
 
 ## 5. Configuration
 
@@ -167,7 +167,6 @@ Start at [`docs/STRUCTURE.md`](./docs/STRUCTURE.md). Root-level:
 - [`cmd/`](./cmd/) thin CLI entrypoints; [`cmd/gsbwifi-alive/`](./cmd/gsbwifi-alive/) calls `internal/cli`.
 - [`internal/`](./internal/) `cli`, `config`, `daemon`, `fsutil`, `logx`, `netinfo`, `open`, `plugin`, `portal`, `selftest`, `supervisor`, `update`.
 - [`launchers/`](./launchers/) Windows, macOS, Linux double-click files.
-- [`scripts/`](./scripts/) release signing; [`release-signers`](./release-signers) public key of the maintainer signature.
 - [`docs/`](./docs/) `TODO`, `TODO.DONE`, `NOTES`, `STRUCTURE`, `ASK` + `ASKED/`, and [`docs/features/`](./docs/features/) (`command-line`, `double-click-launch`, `keep-alive`, `single-instance`, `settings`, `status-contract`, `diagnostics`, `logging`, `quota-logout`, `usage-history`, `update-check`, `release-verification`).
 - `dist/` generated artifacts, not tracked; [`config.example.yaml`](./config.example.yaml); [`.env.example`](./.env.example).
 - [`plugin.yaml`](./plugin.yaml); [`Makefile`](./Makefile); [`CHANGELOG.md`](./CHANGELOG.md); [`LICENSE`](./LICENSE); [`docs/archive/plan-2026-12-08.md`](./docs/archive/plan-2026-12-08.md).
